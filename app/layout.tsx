@@ -1,3 +1,4 @@
+import FloatingHubNav from "@/components/tanami/FloatingHubNav";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -24,7 +25,8 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={`${inter.className} bg-snow text-midnight`}>{children}</body>
+      <body className={`${inter.className} bg-snow text-midnight`}>{children}        <FloatingHubNav />
+</body>
     </html>
   );
 }

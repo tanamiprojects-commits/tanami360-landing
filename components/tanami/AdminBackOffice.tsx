@@ -1,5 +1,5 @@
-import { OrganicMarketingStudio } from "./OrganicMarketingStudio";
 "use client";
+import { OrganicMarketingStudio } from "./OrganicMarketingStudio";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Users, FileText, Wrench, Download, Plus, Trash2, Printer, Shield, CheckCircle, ArrowRight } from "lucide-react";

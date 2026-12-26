@@ -7,6 +7,7 @@ import { StudioTopBar, StudioPromoSidebar, StudioLegalFooter } from "./StudioChr
 import { ToolControlsPanel } from "./ToolControlsPanel";
 import { ToolOutputPanel } from "./ToolOutputPanel";
 import { MobileBottomDock } from "./MobileBottomDock";
+import { BrandAuthoritySection } from "./BrandAuthoritySection";
 
 export default function SmartToolsWorkspace({ initialSlug }: { initialSlug?: string }) {
   const [cat, setCat] = useState<ToolCategory | "all">("all");
@@ -152,6 +153,7 @@ export default function SmartToolsWorkspace({ initialSlug }: { initialSlug?: str
           <div className="lg:col-span-4"><StudioPromoSidebar tool={tool} /></div>
         </div>
       </main>
+      <BrandAuthoritySection />
       <StudioLegalFooter />
       <MobileBottomDock activeCat={cat} onSelectCat={setCat} />
     </div>

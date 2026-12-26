@@ -25,7 +25,7 @@ export function StudioTopBar() {
             <Coffee className="w-4 h-4" />
             <span>תמיכה בפרויקט</span>
           </Link>
-          <Link href="/" className="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold transition">
+          <Link href="#studio-services" className="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold transition">
             פיתוח מערכת לעסק
           </Link>
         </nav>

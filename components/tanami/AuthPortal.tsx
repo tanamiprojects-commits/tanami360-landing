@@ -21,7 +21,7 @@ export function AuthPortal({ defaultMode = "login" }: { defaultMode?: "login" | 
       if (mode === "login") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        router.push("/admin");
+        router.push(email.toLowerCase().includes("admin") ? "/admin" : "/dashboard");
       } else {
         const { error } = await supabase.auth.signUp({ email, password });
         if (error) throw error;

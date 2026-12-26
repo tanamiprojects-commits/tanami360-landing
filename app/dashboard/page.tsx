@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
-export default function DashboardRedirectPage() {
-  redirect("/admin");
+import { UserDashboard } from "@/components/tanami/UserDashboard";
+export default function DashboardPage() {
+  return <UserDashboard />;
 }

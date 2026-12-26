@@ -1,7 +1,7 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Download, Coffee, ArrowLeft } from "lucide-react";
+import { CheckCircle2, Download, Coffee, ArrowLeft, Share2, Check } from "lucide-react";
 import { OptimizedImageResult, formatBytes } from "@/lib/tanami/media-engines";
 import { TanamiToolItem } from "@/lib/tanami/tools-registry";
 
@@ -15,11 +15,30 @@ export interface OutputProps {
 }
 
 export function ToolOutputPanel({ tool, pdfOut, imgResults, zipUrl, mediaOut, onSelectNextTool }: OutputProps) {
+  const [shared, setShared] = useState(false);
+
+  const handleOrganicShare = () => {
+    const shareUrl = `https://tanami360.com{tool.slug}`;
+    const shareText = `עיבדתי קובץ בשניות בחינם ובלי להעלות לשרת עם ${tool.shortTitle} של Tanami360:\n${shareUrl}`;
+    if (typeof navigator !== "undefined" && navigator.share) {
+      navigator.share({ title: tool.shortTitle, text: shareText, url: shareUrl }).catch(() => {});
+    } else if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(shareText);
+      setShared(true);
+      setTimeout(() => setShared(false), 2500);
+    }
+  };
+
   return (
     <div className="mt-8 p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/30">
-      <div className="flex items-center gap-2 text-emerald-400 font-bold text-lg mb-4">
-        <CheckCircle2 className="w-6 h-6" />
-        <span>העיבוד הושלם בהצלחה בתוך הדפדפן!</span>
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div className="flex items-center gap-2 text-emerald-400 font-bold text-lg">
+          <CheckCircle2 className="w-6 h-6" />
+          <span>העיבוד הושלם בהצלחה בתוך הדפדפן!</span>
+        </div>
+        <button type="button" onClick={handleOrganicShare} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/80 text-xs font-medium transition">
+          {shared ? <><Check className="w-3.5 h-3.5 text-emerald-400" /> קישור שיתוף הועתק!</> : <><Share2 className="w-3.5 h-3.5 text-sky-400" /> שתף כלי שימושי</>}
+        </button>
       </div>
 
       {pdfOut && (

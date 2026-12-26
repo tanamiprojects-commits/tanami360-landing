@@ -1,6 +1,4 @@
-"use client";
-import { OrganicMarketingStudio } from "./OrganicMarketingStudio";
-import React, { useState, useEffect } from "react";
+"use client";import { OrganicMarketingStudio } from "./OrganicMarketingStudio";import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Users, FileText, Wrench, Download, Plus, Trash2, Printer, Shield, CheckCircle, ArrowRight } from "lucide-react";
 import { TANAMI_TOOLS } from "@/lib/tanami/tools-registry";
@@ -86,8 +84,7 @@ export default function AdminBackOffice() {
     a.href = URL.createObjectURL(blob);
     a.download = `Tanami360_Full_Backup_${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
-  };
-  return (
+  };  return (
     <div dir="rtl" className="min-h-screen bg-[#070B14] text-slate-100 pb-16">
       <header className="border-b border-slate-800 bg-slate-950/90 sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
@@ -150,8 +147,7 @@ export default function AdminBackOffice() {
               ))}
             </div>
           </div>
-        )}
-        {tab === "quotes" && (
+        )}        {tab === "quotes" && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <form onSubmit={addQuote} className="lg:col-span-4 bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4">
               <h2 className="text-lg font-bold text-white">הפקת הצעת מחיר / דרישת תשלום</h2>

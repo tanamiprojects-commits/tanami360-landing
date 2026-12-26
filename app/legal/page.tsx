@@ -20,6 +20,9 @@ export default function LegalPage() {
         <section id="terms" className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 space-y-3">
           <h2 className="text-xl font-bold text-sky-400">1. תנאי שימוש והגבלת אחריות (Terms of Use)</h2>
           <p className="text-sm text-slate-300 leading-relaxed">
+            <strong>הסרת אחריות מקצועית (No Legal / Financial Advice):</strong> המידע, התבניות, מחולל קורות החיים ומרכז הזכויות והרשויות באתר מוצגים כשירות מידע ועזר טכנולוגי בלבד, ואינם מהווים ייעוץ משפטי, ייעוץ מס, ראיית חשבון או ייצוג מוסמך מול רשויות המדינה. באחריות המשתמש לוודא את נכונות הנתונים והתאמתם מול גורם מקצועי מוסמך לפני הגשה רשמית.
+          </p>
+          <p className="text-sm text-slate-300 leading-relaxed">
             האתר והכלים מופעלים על ידי <strong>Tanami360 Studio</strong> (עוסק פטור רשום בישראל, בניהול עמנואל תנמי, אזור הרצליה). הכלים החינמיים באתר מסופקים לשימוש אישי ועסקי כמות שהם (AS-IS). המשתמש מצהיר כי הוא בעל הזכויות או ההרשאה החוקית לעבד כל קובץ, מסמך, תמונה או וידאו שהוא טוען למערכת.
           </p>
           <p className="text-sm text-slate-300 leading-relaxed">

@@ -1,12 +1,7 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ShieldCheck, Cpu, Layers, Building2, Mail, Phone, MapPin, CheckCircle2, Code2, Lock, FileCheck2 } from "lucide-react";
 import { StudioTopBar, StudioLegalFooter } from "@/components/tanami/StudioChrome";
 
-export const metadata: Metadata = {
-  title: "אודות Tanami360 Studio | בית תוכנה, מערכות AI ומשרדים אחוריים לעסקים",
-  description: "הכירו את Tanami360 Studio (עוסק פטור רשום בישראל, הרצליה): פיתוח מערכות AI, פלטפורמות SaaS, משרדים אחוריים וכלי עיבוד מאובטחים בדפדפן.",
-};
 
 export default function AboutPage() {
   return (

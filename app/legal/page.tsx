@@ -1,11 +1,6 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { StudioTopBar, StudioLegalFooter } from "@/components/tanami/StudioChrome";
 
-export const metadata: Metadata = {
-  title: "תנאי שימוש, מדיניות פרטיות והצהרת נגישות | Tanami360 Studio",
-  description: "מסמכים משפטיים, מדיניות פרטיות (תיקון 13 ו-GDPR), תנאי שימוש לכלי עיבוד מקומי בדפדפן והצהרת נגישות של Tanami360 Studio.",
-};
 
 export default function LegalPage() {
   return (

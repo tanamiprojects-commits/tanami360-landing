@@ -14,14 +14,13 @@ export async function GET() {
   const auth = await verifyAdmin();
   if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const { data, error } = await auth.supabase
-    .from("tanami_os_state")
-    .select("payload, updated_at")
-    .eq("user_id", auth.user.id)
-    .maybeSingle();
+  const [{ data, error }, { data: leads }] = await Promise.all([
+    auth.supabase.from("tanami_os_state").select("payload, updated_at").eq("user_id", auth.user.id).maybeSingle(),
+    auth.supabase.from("tanami_leads").select("*").order("created_at", { ascending: false }).limit(100),
+  ]);
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ payload: data?.payload || null, updated_at: data?.updated_at || null });
+  return NextResponse.json({ payload: data?.payload || null, inboundLeads: leads || [], updated_at: data?.updated_at || null });
 }
 
 export async function POST(req: Request) {

@@ -1,7 +1,9 @@
-"use client";import { OrganicMarketingStudio } from "./OrganicMarketingStudio";import React, { useState, useEffect } from "react";
+"use client";
+import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { Users, FileText, Wrench, Download, Plus, Trash2, Printer, Shield, CheckCircle, ArrowRight } from "lucide-react";
 import { TANAMI_TOOLS } from "@/lib/tanami/tools-registry";
+import { OrganicMarketingStudio } from "./OrganicMarketingStudio";
 
 export interface CrmRecord {
   id: string;
@@ -11,6 +13,7 @@ export interface CrmRecord {
   status: "ליד חדש" | "באפיון" | "הצעת מחיר" | "פעיל" | "הושלם";
   notes: string;
   nextFollowUp: string;
+  source?: string;
 }
 
 export interface QuoteRecord {
@@ -29,7 +32,6 @@ export default function AdminBackOffice() {
   const [quotes, setQuotes] = useState<QuoteRecord[]>([]);
   const [telemetry, setTelemetry] = useState<Record<string, number | string>>({});
 
-  // CRM Form
   const [cName, setCName] = useState("");
   const [cContact, setCContact] = useState("");
   const [cScope, setCScope] = useState<"עסקי" | "אישי" | "שותף">("עסקי");
@@ -37,26 +39,58 @@ export default function AdminBackOffice() {
   const [cNotes, setCNotes] = useState("");
   const [cDate, setCDate] = useState("");
 
-  // Quote Form
   const [qClient, setQClient] = useState("");
   const [qTitle, setQTitle] = useState("");
   const [qAmount, setQAmount] = useState<number>(3500);
   const [qVat, setQVat] = useState(true);
 
-  useEffect(() => {
+  const hydrateFromStorage = useCallback(() => {
     try {
-      const savedCrm = localStorage.getItem("tanami_admin_crm");
-      const savedQuotes = localStorage.getItem("tanami_admin_quotes");
-      const savedTel = localStorage.getItem("tanami_tools_telemetry");
-      if (savedCrm) setCrmList(JSON.parse(savedCrm));
-      if (savedQuotes) setQuotes(JSON.parse(savedQuotes));
-      if (savedTel) setTelemetry(JSON.parse(savedTel));
+      const savedCrm: CrmRecord[] = JSON.parse(localStorage.getItem("tanami_admin_crm") || "[]");
+      const inboundRaw: Record<string, unknown>[] = JSON.parse(localStorage.getItem("tanami_admin_inbound_leads") || "[]");
+      const savedQuotes: QuoteRecord[] = JSON.parse(localStorage.getItem("tanami_admin_quotes") || "[]");
+      const savedTel = JSON.parse(localStorage.getItem("tanami_tools_telemetry") || "{}");
+
+      const existingIds = new Set(savedCrm.map((x) => x.id));
+      const mappedInbound: CrmRecord[] = inboundRaw
+        .map((l, idx) => {
+          const id = `lead-${String(l.id ?? l.created_at ?? idx)}`;
+          const contact = [l.phone, l.email].filter(Boolean).join(" | ");
+          const notes = [l.platform && `פלטפורמה: ${l.platform}`, l.budget && `תקציב: ${l.budget}`, Array.isArray(l.features) && l.features.length ? `פיצ׳רים: ${l.features.join(", ")}` : ""].filter(Boolean).join(" • ");
+          return {
+            id,
+            name: String(l.name || "ליד מהאתר"),
+            contact,
+            scope: (l.scope === "אישי" || l.scope === "שותף" ? l.scope : "עסקי") as CrmRecord["scope"],
+            status: "ליד חדש" as const,
+            notes,
+            nextFollowUp: l.created_at ? String(l.created_at).slice(0, 10) : "",
+            source: "טופס אתר",
+          };
+        })
+        .filter((item) => !existingIds.has(item.id));
+
+      const mergedCrm = mappedInbound.length > 0 ? [...mappedInbound, ...savedCrm] : savedCrm;
+      if (mappedInbound.length > 0) {
+        localStorage.setItem("tanami_admin_crm", JSON.stringify(mergedCrm));
+        window.dispatchEvent(new Event("tanami:cloud-push"));
+      }
+      setCrmList(mergedCrm);
+      setQuotes(savedQuotes);
+      setTelemetry(savedTel);
     } catch {}
   }, []);
+
+  useEffect(() => {
+    hydrateFromStorage();
+    window.addEventListener("tanami:cloud-pulled", hydrateFromStorage);
+    return () => window.removeEventListener("tanami:cloud-pulled", hydrateFromStorage);
+  }, [hydrateFromStorage]);
 
   const saveCrm = (next: CrmRecord[]) => {
     setCrmList(next);
     localStorage.setItem("tanami_admin_crm", JSON.stringify(next));
+    window.dispatchEvent(new Event("tanami:cloud-push"));
   };
 
   const addCrm = (e: React.FormEvent) => {
@@ -74,6 +108,7 @@ export default function AdminBackOffice() {
     const next = [item, ...quotes];
     setQuotes(next);
     localStorage.setItem("tanami_admin_quotes", JSON.stringify(next));
+    window.dispatchEvent(new Event("tanami:cloud-push"));
     setQClient(""); setQTitle("");
   };
 
@@ -84,7 +119,8 @@ export default function AdminBackOffice() {
     a.href = URL.createObjectURL(blob);
     a.download = `Tanami360_Full_Backup_${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
-  };  return (
+  };
+  return (
     <div dir="rtl" className="min-h-screen bg-[#070B14] text-slate-100 pb-16">
       <header className="border-b border-slate-800 bg-slate-950/90 sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
@@ -105,7 +141,8 @@ export default function AdminBackOffice() {
         <div className="flex flex-wrap gap-2.5 mb-8">
           <button onClick={() => setTab("crm")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "crm" ? "bg-sky-600 text-white" : "bg-slate-900 text-slate-300 border border-slate-800"}`}><Users className="w-4 h-4" /> מעקב לקוחות ואישי ({crmList.length})</button>
           <button onClick={() => setTab("quotes")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "quotes" ? "bg-sky-600 text-white" : "bg-slate-900 text-slate-300 border border-slate-800"}`}><FileText className="w-4 h-4" /> הצעות מחיר ({quotes.length})</button>
-          <button onClick={() => setTab("marketing")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "marketing" ? "bg-amber-500 text-slate-950" : "bg-slate-900 text-amber-300 border border-amber-500/30"}`}>שיווק אורגני ומערבל תכנים</button>`r`n          `<button onClick={() => setTab("tools")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "tools" ? "bg-sky-600 text-white" : "bg-slate-900 text-slate-300 border border-slate-800"}`}><Wrench className="w-4 h-4" /> כלים ואנליטיקה ({TANAMI_TOOLS.length})</button>
+          <button onClick={() => setTab("marketing")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "marketing" ? "bg-amber-500 text-slate-950" : "bg-slate-900 text-amber-300 border border-amber-500/30"}`}>שיווק אורגני ומערבל תכנים</button>
+          <button onClick={() => setTab("tools")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "tools" ? "bg-sky-600 text-white" : "bg-slate-900 text-slate-300 border border-slate-800"}`}><Wrench className="w-4 h-4" /> כלים ואנליטיקה ({TANAMI_TOOLS.length})</button>
           <button onClick={() => setTab("backup")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "backup" ? "bg-emerald-600 text-white" : "bg-slate-900 text-slate-300 border border-slate-800"}`}><Download className="w-4 h-4" /> גיבוי וסנכרון</button>
         </div>
 
@@ -131,23 +168,30 @@ export default function AdminBackOffice() {
               </div>
               <input type="date" value={cDate} onChange={(e) => setCDate(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-300" />
               <textarea rows={3} value={cNotes} onChange={(e) => setCNotes(e.target.value)} placeholder="פרטים חשובים, סיכום שיחה ומשימות..." className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm" />
-              <button type="submit" className="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm inline-flex items-center justify-center gap-2"><Plus className="w-4 h-4" /> שמור בתיק מעקב</button>
+              <button type="submit" className="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm inline-flex items-center justify-center gap-2"><Plus className="w-4 h-4" /> שמור בתיק מעקב (Auto-Sync)</button>
             </form>
             <div className="lg:col-span-8 space-y-3">
               {crmList.length === 0 ? <div className="bg-slate-900/40 border border-slate-800 rounded-2xl p-10 text-center text-slate-400 text-sm">אין עדיין רשומות. הוסף רשומה מימין.</div> : crmList.map((item) => (
                 <div key={item.id} className="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 flex items-start justify-between gap-4">
                   <div>
-                    <div className="flex items-center gap-2"><span className="font-bold text-white">{item.name}</span><span className="text-xs px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300">{item.scope}</span><span className="text-xs px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">{item.status}</span></div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-bold text-white">{item.name}</span>
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300">{item.scope}</span>
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">{item.status}</span>
+                      {item.source && <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">{item.source}</span>}
+                    </div>
                     {item.contact && <p className="text-xs text-slate-400 mt-1">{item.contact}</p>}
                     {item.notes && <p className="text-sm text-slate-300 mt-1">{item.notes}</p>}
-                    {item.nextFollowUp && <p className="text-xs text-amber-400 mt-1">מעקב הבא: {item.nextFollowUp}</p>}
+                    {item.nextFollowUp && <p className="text-xs text-amber-400 mt-1">מעקב / תאריך: {item.nextFollowUp}</p>}
                   </div>
                   <button onClick={() => saveCrm(crmList.filter((x) => x.id !== item.id))} className="p-2 rounded-lg bg-slate-800 text-slate-400 hover:text-red-400"><Trash2 className="w-4 h-4" /></button>
                 </div>
               ))}
             </div>
           </div>
-        )}        {tab === "quotes" && (
+        )}
+
+        {tab === "quotes" && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <form onSubmit={addQuote} className="lg:col-span-4 bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4">
               <h2 className="text-lg font-bold text-white">הפקת הצעת מחיר / דרישת תשלום</h2>
@@ -178,7 +222,8 @@ export default function AdminBackOffice() {
           </div>
         )}
 
-        {tab === "marketing" && <OrganicMarketingStudio />}`r`n        `{tab === "tools" && (
+        {tab === "marketing" && <OrganicMarketingStudio />}
+        {tab === "tools" && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {TANAMI_TOOLS.map((t) => (
               <div key={t.slug} className="bg-slate-900/70 border border-slate-800 rounded-2xl p-5">

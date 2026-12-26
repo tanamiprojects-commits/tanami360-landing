@@ -1,0 +1,206 @@
+"use client";import { OrganicMarketingStudio } from "./OrganicMarketingStudio";import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import { Users, FileText, Wrench, Download, Plus, Trash2, Printer, Shield, CheckCircle, ArrowRight } from "lucide-react";
+import { TANAMI_TOOLS } from "@/lib/tanami/tools-registry";
+
+export interface CrmRecord {
+  id: string;
+  name: string;
+  contact: string;
+  scope: "עסקי" | "אישי" | "שותף";
+  status: "ליד חדש" | "באפיון" | "הצעת מחיר" | "פעיל" | "הושלם";
+  notes: string;
+  nextFollowUp: string;
+}
+
+export interface QuoteRecord {
+  id: string;
+  clientName: string;
+  projectTitle: string;
+  amount: number;
+  includeVat: boolean;
+  date: string;
+  status: "טיוטה" | "נשלח" | "אושר ושולם";
+}
+
+export default function AdminBackOffice() {
+  const [tab, setTab] = useState<"crm" | "quotes" | "marketing" | "tools" | "backup">("crm");
+  const [crmList, setCrmList] = useState<CrmRecord[]>([]);
+  const [quotes, setQuotes] = useState<QuoteRecord[]>([]);
+  const [telemetry, setTelemetry] = useState<Record<string, number | string>>({});
+
+  // CRM Form
+  const [cName, setCName] = useState("");
+  const [cContact, setCContact] = useState("");
+  const [cScope, setCScope] = useState<"עסקי" | "אישי" | "שותף">("עסקי");
+  const [cStatus, setCStatus] = useState<CrmRecord["status"]>("ליד חדש");
+  const [cNotes, setCNotes] = useState("");
+  const [cDate, setCDate] = useState("");
+
+  // Quote Form
+  const [qClient, setQClient] = useState("");
+  const [qTitle, setQTitle] = useState("");
+  const [qAmount, setQAmount] = useState<number>(3500);
+  const [qVat, setQVat] = useState(true);
+
+  useEffect(() => {
+    try {
+      const savedCrm = localStorage.getItem("tanami_admin_crm");
+      const savedQuotes = localStorage.getItem("tanami_admin_quotes");
+      const savedTel = localStorage.getItem("tanami_tools_telemetry");
+      if (savedCrm) setCrmList(JSON.parse(savedCrm));
+      if (savedQuotes) setQuotes(JSON.parse(savedQuotes));
+      if (savedTel) setTelemetry(JSON.parse(savedTel));
+    } catch {}
+  }, []);
+
+  const saveCrm = (next: CrmRecord[]) => {
+    setCrmList(next);
+    localStorage.setItem("tanami_admin_crm", JSON.stringify(next));
+  };
+
+  const addCrm = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!cName.trim()) return;
+    const item: CrmRecord = { id: String(Date.now()), name: cName, contact: cContact, scope: cScope, status: cStatus, notes: cNotes, nextFollowUp: cDate };
+    saveCrm([item, ...crmList]);
+    setCName(""); setCContact(""); setCNotes(""); setCDate("");
+  };
+
+  const addQuote = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!qClient.trim() || !qTitle.trim()) return;
+    const item: QuoteRecord = { id: `Q-${Date.now().toString().slice(-5)}`, clientName: qClient, projectTitle: qTitle, amount: qAmount, includeVat: qVat, date: new Date().toLocaleDateString("he-IL"), status: "נשלח" };
+    const next = [item, ...quotes];
+    setQuotes(next);
+    localStorage.setItem("tanami_admin_quotes", JSON.stringify(next));
+    setQClient(""); setQTitle("");
+  };
+
+  const exportBackup = () => {
+    const payload = { exportedAt: new Date().toISOString(), brand: "Tanami360", crmList, quotes, telemetry };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `Tanami360_Full_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+  };  return (
+    <div dir="rtl" className="min-h-screen bg-[#070B14] text-slate-100 pb-16">
+      <header className="border-b border-slate-800 bg-slate-950/90 sticky top-0 z-30">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <Shield className="w-6 h-6 text-sky-400" />
+            <div>
+              <h1 className="text-lg sm:text-xl font-extrabold text-white">משרד אחורי מאוחד — Tanami360 OS</h1>
+              <p className="text-xs text-slate-400">ניהול קשרים אישי ועסקי, הצעות מחיר, אנליטיקת כלים וגיבויים</p>
+            </div>
+          </div>
+          <Link href="/tools" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm text-sky-300 font-semibold">
+            <ArrowRight className="w-4 h-4" /> חזרה לאולר הכלים
+          </Link>
+        </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-8">
+        <div className="flex flex-wrap gap-2.5 mb-8">
+          <button onClick={() => setTab("crm")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "crm" ? "bg-sky-600 text-white" : "bg-slate-900 text-slate-300 border border-slate-800"}`}><Users className="w-4 h-4" /> מעקב לקוחות ואישי ({crmList.length})</button>
+          <button onClick={() => setTab("quotes")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "quotes" ? "bg-sky-600 text-white" : "bg-slate-900 text-slate-300 border border-slate-800"}`}><FileText className="w-4 h-4" /> הצעות מחיר ({quotes.length})</button>
+          <button onClick={() => setTab("marketing")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "marketing" ? "bg-amber-500 text-slate-950" : "bg-slate-900 text-amber-300 border border-amber-500/30"}`}>שיווק אורגני ומערבל תכנים</button>`r`n          `<button onClick={() => setTab("tools")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "tools" ? "bg-sky-600 text-white" : "bg-slate-900 text-slate-300 border border-slate-800"}`}><Wrench className="w-4 h-4" /> כלים ואנליטיקה ({TANAMI_TOOLS.length})</button>
+          <button onClick={() => setTab("backup")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "backup" ? "bg-emerald-600 text-white" : "bg-slate-900 text-slate-300 border border-slate-800"}`}><Download className="w-4 h-4" /> גיבוי וסנכרון</button>
+        </div>
+
+        {tab === "crm" && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <form onSubmit={addCrm} className="lg:col-span-4 bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4">
+              <h2 className="text-lg font-bold text-white">הוספת אינטראקציה חדשה</h2>
+              <input required value={cName} onChange={(e) => setCName(e.target.value)} placeholder="שם מלא / חברה" className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm" />
+              <input value={cContact} onChange={(e) => setCContact(e.target.value)} placeholder="טלפון / אימייל / טלגרם" className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm" />
+              <div className="grid grid-cols-2 gap-3">
+                <select value={cScope} onChange={(e) => setCScope(e.target.value as CrmRecord["scope"])} className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm">
+                  <option value="עסקי">סיווג: עסקי</option>
+                  <option value="אישי">סיווג: אישי</option>
+                  <option value="שותף">סיווג: שותף</option>
+                </select>
+                <select value={cStatus} onChange={(e) => setCStatus(e.target.value as CrmRecord["status"])} className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm">
+                  <option value="ליד חדש">ליד חדש</option>
+                  <option value="באפיון">באפיון</option>
+                  <option value="הצעת מחיר">הצעת מחיר</option>
+                  <option value="פעיל">פעיל</option>
+                  <option value="הושלם">הושלם</option>
+                </select>
+              </div>
+              <input type="date" value={cDate} onChange={(e) => setCDate(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-300" />
+              <textarea rows={3} value={cNotes} onChange={(e) => setCNotes(e.target.value)} placeholder="פרטים חשובים, סיכום שיחה ומשימות..." className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm" />
+              <button type="submit" className="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm inline-flex items-center justify-center gap-2"><Plus className="w-4 h-4" /> שמור בתיק מעקב</button>
+            </form>
+            <div className="lg:col-span-8 space-y-3">
+              {crmList.length === 0 ? <div className="bg-slate-900/40 border border-slate-800 rounded-2xl p-10 text-center text-slate-400 text-sm">אין עדיין רשומות. הוסף רשומה מימין.</div> : crmList.map((item) => (
+                <div key={item.id} className="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 flex items-start justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2"><span className="font-bold text-white">{item.name}</span><span className="text-xs px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300">{item.scope}</span><span className="text-xs px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">{item.status}</span></div>
+                    {item.contact && <p className="text-xs text-slate-400 mt-1">{item.contact}</p>}
+                    {item.notes && <p className="text-sm text-slate-300 mt-1">{item.notes}</p>}
+                    {item.nextFollowUp && <p className="text-xs text-amber-400 mt-1">מעקב הבא: {item.nextFollowUp}</p>}
+                  </div>
+                  <button onClick={() => saveCrm(crmList.filter((x) => x.id !== item.id))} className="p-2 rounded-lg bg-slate-800 text-slate-400 hover:text-red-400"><Trash2 className="w-4 h-4" /></button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}        {tab === "quotes" && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <form onSubmit={addQuote} className="lg:col-span-4 bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4">
+              <h2 className="text-lg font-bold text-white">הפקת הצעת מחיר / דרישת תשלום</h2>
+              <input required value={qClient} onChange={(e) => setQClient(e.target.value)} placeholder="שם הלקוח / העסק" className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm" />
+              <input required value={qTitle} onChange={(e) => setQTitle(e.target.value)} placeholder="תיאור הפרויקט" className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm" />
+              <input type="number" min={0} value={qAmount} onChange={(e) => setQAmount(Number(e.target.value))} placeholder="סכום בש״ח (לפני מע״מ)" className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm" />
+              <label className="flex items-center gap-2 text-sm text-slate-300">
+                <input type="checkbox" checked={qVat} onChange={(e) => setQVat(e.target.checked)} className="accent-sky-500" />
+                <span>תוספת מע״מ כחוק (18%)</span>
+              </label>
+              <button type="submit" className="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm">צור מסמך ממותג Tanami360</button>
+            </form>
+            <div className="lg:col-span-8 space-y-3">
+              {quotes.map((q) => {
+                const total = q.includeVat ? Math.round(q.amount * 1.18) : q.amount;
+                return (
+                  <div key={q.id} className="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 flex items-center justify-between gap-4">
+                    <div>
+                      <div className="text-xs text-sky-400 font-semibold">{q.id} • {q.date}</div>
+                      <h3 className="font-bold text-white">{q.clientName} — {q.projectTitle}</h3>
+                      <p className="text-sm text-emerald-400 font-bold mt-1">סה״כ לתשלום: ₪{total.toLocaleString()} {q.includeVat ? "(כולל מע״מ)" : ""}</p>
+                    </div>
+                    <button onClick={() => window.print()} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold"><Printer className="w-4 h-4" /> הדפסה / PDF</button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {tab === "marketing" && <OrganicMarketingStudio />}`r`n        `{tab === "tools" && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {TANAMI_TOOLS.map((t) => (
+              <div key={t.slug} className="bg-slate-900/70 border border-slate-800 rounded-2xl p-5">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="font-bold text-white">{t.shortTitle}</span>
+                  <span className="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300">שימושים: {Number(telemetry[t.slug] || 0)}</span>
+                </div>
+                <p className="text-xs text-slate-400 mb-3">{t.description}</p>
+                <Link href={`/tools/${t.slug}`} className="text-xs text-sky-400 hover:underline">פתח דף כלי חי ←</Link>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {tab === "backup" && (
+          <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-8 max-w-2xl">
+            <div className="flex items-center gap-2 text-emerald-400 font-bold text-lg mb-2"><CheckCircle className="w-5 h-5" /><span>מרכז גיבויים והגנת נתונים</span></div>
+            <p className="text-sm text-slate-300 mb-6">ייצא בלחיצת כפתור קובץ גיבוי מלא (JSON) של כל לקוחות ה-CRM, המשימות האישיות, הצעות המחיר ונתוני השימוש.</p>
+            <button onClick={exportBackup} className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm"><Download className="w-4 h-4" /> הורד גיבוי מלא למחשב עכשיו</button>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}

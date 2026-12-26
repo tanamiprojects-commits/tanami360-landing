@@ -5,6 +5,8 @@ import { Users, FileText, Wrench, Download, Plus, Trash2, Printer, Shield, Check
 import { TANAMI_TOOLS } from "@/lib/tanami/tools-registry";
 import { OrganicMarketingStudio } from "./OrganicMarketingStudio";
 import { BrandOperationsHub } from "./BrandOperationsHub";
+import { RightsAndGovHub } from "./RightsAndGovHub";
+import { AccountingLedgerPanel, LedgerEntry } from "./AccountingLedgerPanel";
 
 export interface CrmRecord {
   id: string;
@@ -28,10 +30,10 @@ export interface QuoteRecord {
 }
 
 export default function AdminBackOffice() {
-  const [tab, setTab] = useState<"crm" | "quotes" | "marketing" | "tools" | "ops" | "backup">("crm");
+  const [tab, setTab] = useState<"crm" | "quotes" | "ledger" | "rights" | "marketing" | "tools" | "ops" | "backup">("crm");
   const [crmList, setCrmList] = useState<CrmRecord[]>([]);
   const [quotes, setQuotes] = useState<QuoteRecord[]>([]);
-  const [telemetry, setTelemetry] = useState<Record<string, number | string>>({});
+  const [telemetry, setTelemetry] = useState<Record<string, number | string>>({}); const [ledger, setLedger] = useState<LedgerEntry[]>([]); const [bizType, setBizType] = useState<"עוסק מורשה" | "עוסק פטור" | "חברה בע״מ">("עוסק מורשה");
 
   const [cName, setCName] = useState("");
   const [cContact, setCContact] = useState("");
@@ -78,7 +80,7 @@ export default function AdminBackOffice() {
       }
       setCrmList(mergedCrm);
       setQuotes(savedQuotes);
-      setTelemetry(savedTel);
+      setTelemetry(savedTel); setLedger(JSON.parse(localStorage.getItem("tanami_admin_ledger") || "[]"));
     } catch {}
   }, []);
 
@@ -141,8 +143,8 @@ export default function AdminBackOffice() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-8">
         <div className="flex flex-wrap gap-2.5 mb-8">
           <button onClick={() => setTab("crm")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "crm" ? "bg-sky-600 text-white" : "bg-slate-900 text-slate-300 border border-slate-800"}`}><Users className="w-4 h-4" /> מעקב לקוחות ואישי ({crmList.length})</button>
-          <button onClick={() => setTab("quotes")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "quotes" ? "bg-sky-600 text-white" : "bg-slate-900 text-slate-300 border border-slate-800"}`}><FileText className="w-4 h-4" /> הצעות מחיר ({quotes.length})</button>
-          <button onClick={() => setTab("marketing")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "marketing" ? "bg-amber-500 text-slate-950" : "bg-slate-900 text-amber-300 border border-amber-500/30"}`}>שיווק אורגני ומערבל תכנים</button><button onClick={() => setTab("ops")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "ops" ? "bg-indigo-600 text-white" : "bg-slate-900 text-indigo-300 border border-indigo-500/30"}`}>מרכז שליטה ותחזוקת מותג</button>
+          <button onClick={() => setTab("quotes")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "quotes" ? "bg-sky-600 text-white" : "bg-slate-900 text-slate-300 border border-slate-800"}`}><FileText className="w-4 h-4" /> הצעות מחיר ({quotes.length})</button><button onClick={() => setTab("ledger")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "ledger" ? "bg-sky-600 text-white" : "bg-slate-900 text-slate-300 border border-slate-800"}`}>הנה״ח ודיווחים ({ledger.length})</button>
+          <button onClick={() => setTab("marketing")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "marketing" ? "bg-amber-500 text-slate-950" : "bg-slate-900 text-amber-300 border border-amber-500/30"}`}>שיווק אורגני ומערבל תכנים</button><button onClick={() => setTab("ops")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "ops" ? "bg-indigo-600 text-white" : "bg-slate-900 text-indigo-300 border border-indigo-500/30"}`}>מרכז שליטה ותחזוקת מותג</button><button onClick={() => setTab("rights")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "rights" ? "bg-emerald-600 text-white" : "bg-slate-900 text-emerald-300 border border-emerald-500/30"}`}>זכויות, רשויות ותבניות</button>
           <button onClick={() => setTab("tools")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "tools" ? "bg-sky-600 text-white" : "bg-slate-900 text-slate-300 border border-slate-800"}`}><Wrench className="w-4 h-4" /> כלים ואנליטיקה ({TANAMI_TOOLS.length})</button>
           <button onClick={() => setTab("backup")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "backup" ? "bg-emerald-600 text-white" : "bg-slate-900 text-slate-300 border border-slate-800"}`}><Download className="w-4 h-4" /> גיבוי וסנכרון</button>
         </div>
@@ -223,7 +225,7 @@ export default function AdminBackOffice() {
           </div>
         )}
 
-        {tab === "marketing" && <OrganicMarketingStudio />}{tab === "ops" && <BrandOperationsHub />}
+        {tab === "marketing" && <OrganicMarketingStudio />}{tab === "ops" && <BrandOperationsHub />}{tab === "rights" && <RightsAndGovHub />}{tab === "ledger" && <AccountingLedgerPanel entries={ledger} onSaveEntries={(n) => { setLedger(n); localStorage.setItem("tanami_admin_ledger", JSON.stringify(n)); window.dispatchEvent(new Event("tanami:cloud-push")); }} businessType={bizType} onChangeBusinessType={setBizType} />}
         {tab === "tools" && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {TANAMI_TOOLS.map((t) => (

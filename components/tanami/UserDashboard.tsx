@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Sparkles, ShieldCheck, ArrowLeft, LogOut, Wrench, Crown, CheckCircle2, LayoutDashboard } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { TANAMI_TOOLS } from "@/lib/tanami/tools-registry";
+import { RightsAndGovHub } from "./RightsAndGovHub";
 
 export function UserDashboard() {
   const router = useRouter();
@@ -108,6 +109,7 @@ export function UserDashboard() {
             ))}
           </div>
         </div>
+        <div className="pt-4"><RightsAndGovHub /></div>
       </main>
     </div>
   );

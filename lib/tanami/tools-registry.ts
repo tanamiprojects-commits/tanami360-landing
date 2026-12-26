@@ -93,7 +93,7 @@ export const TANAMI_TOOLS: TanamiToolItem[] = [
     nextStepSlug: "pdf-studio",
     nextStepLabel: "רוצה להפוך מסמכים סרוקים לקובץ PDF מאוחד? עבור לסטודיו PDF",
     promoContextTitle: "רוצה אתר מהיר שמדורג גבוה בגוגל?",
-    promoContextDesc: "צוות Tanami360 Studio בונה אתרי מוצר ופלטפורמות Next.js מהירות במיוחד עם ארכיטקטורת SEO מובנית.",
+    promoContextDesc: "Tanami360 Studio (בהובלת עמנואל תנמי) בונה אתרי מוצר ופלטפורמות Next.js מהירות במיוחד עם ארכיטקטורת SEO מובנית.",
     promoCtaText: "לתיאום אפיון אתר או מערכת",
     promoCtaUrl: "https://tanami360.com#studio-services",
     faqs: [

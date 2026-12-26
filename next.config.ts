@@ -24,6 +24,10 @@ const nextConfig: NextConfig = {
       { source: "/demo", destination: "/tools", permanent: true },
       { source: "/contact", destination: "/#studio-services", permanent: true },
       { source: "/accessibility", destination: "/legal#accessibility", permanent: true },
+      { source: "/how-it-works", destination: "/about#faq", permanent: true },
+      { source: "/refunds", destination: "/legal#cancellation", permanent: true },
+      { source: "/documents-retention", destination: "/legal#privacy", permanent: true },
+      { source: "/affiliate", destination: "/proofcraft", permanent: true },
     ];
   },
   async headers() {

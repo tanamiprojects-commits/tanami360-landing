@@ -1,5 +1,3 @@
-import { getActiveUserProfile } from "./cloud-store";
-import { fetchAffiliateHubState } from "./affiliate-store";
 import { supabase } from "./supabase";
 
 export type GrowthAssetKind = "affiliate_link" | "ai_system" | "context_pack" | "pro_service";
@@ -258,22 +256,7 @@ export function loadPersistentPosts(isHe: boolean): UnifiedGrowthPost[] {
   } catch { return []; }
 }
 
-export async function syncFeedFromCloud(isHe: boolean): Promise<UnifiedGrowthPost[]> {
-  const local = loadPersistentPosts(isHe);
-  const deleted = readDeletedIds();
-  try {
-    const res = await fetch("/api/feed-hub", { cache: "no-store" });
-    if (!res.ok) return local;
-    const data = await res.json();
-    const remote: UnifiedGrowthPost[] = (Array.isArray(data?.posts) ? data.posts : []).filter((p: UnifiedGrowthPost) => p?.id && !deleted.has(p.id));
-    if (remote.length === 0 && local.length > 0) { return local; }
-    const mergedMap = new Map<string, UnifiedGrowthPost>();
-    [...local, ...remote].forEach((p) => { if (p?.id && !mergedMap.has(p.id)) mergedMap.set(p.id, p); });
-    const merged = Array.from(mergedMap.values());
-    if (typeof window !== "undefined") window.localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-    return merged;
-  } catch { return local; }
-}
+export async function syncFeedFromCloud(isHe: boolean): Promise<UnifiedGrowthPost[]> { return loadPersistentPosts(isHe); }
 
 export function savePersistentPosts(posts: UnifiedGrowthPost[]): void {
   if (typeof window === "undefined") return;
@@ -288,12 +271,6 @@ export function savePersistentPosts(posts: UnifiedGrowthPost[]): void {
     const portfolioSync = posts.flatMap((p) => (p.feedbacks || []).map((f) => ({ postTitle: p.projectTitle, author: f.author, text: f.text, createdAt: f.createdAt })));
     window.localStorage.setItem("proofcraft_portfolio_feedback_sync", JSON.stringify(portfolioSync));
     queueMicrotask(() => window.dispatchEvent(new Event("proofcraft:sync-now")));
-    supabase.auth.getSession().then(({ data }) => {
-      const token = data?.session?.access_token;
-      const headers: Record<string, string> = { "Content-Type": "application/json" };
-      if (token) headers.Authorization = `Bearer ${token}`;
-      fetch("/api/feed-hub", { method: "POST", headers, body: JSON.stringify({ posts: stripHeavyAudioForSync(posts) }) }).catch((e) => console.error("[savePersistentPosts] error:", e));
-    }).catch((e) => console.error("[savePersistentPosts] error:", e));
   } catch {}
 }
 
@@ -316,28 +293,7 @@ export function loadPlatformImports(isHe: boolean): PlatformImportItem[] {
   return items;
 }
 
-export async function fetchLivePlatformImports(isHe: boolean): Promise<PlatformImportItem[]> {
-  const base = loadPlatformImports(isHe);
-  try {
-    const profileRes = await getActiveUserProfile();
-    if (profileRes?.trackProjects) Object.entries(profileRes.trackProjects).forEach(([lvl, entry]) => {
-      if (entry?.url && entry?.title) base.unshift({ id: "proj-lvl-" + lvl, source: "portfolio", title: entry.title, url: entry.url, summary: entry.summary || (isHe ? "פרויקט חי מאומת ברמה " + lvl + " מתוך הסטודיו." : "Verified live project (Tier " + lvl + ") from Studio."), badge: isHe ? "🚀 פרויקט רמה " + lvl : "🚀 Tier " + lvl + " Project" });
-    });
-    if (profileRes?.userId) {
-      const hub = await fetchAffiliateHubState(profileRes.userId);
-      (hub.links || []).slice(0, 8).forEach((rawLnk, idx) => {
-        const lnk = rawLnk as unknown as Record<string, string | undefined>;
-        const linkUrl = lnk.affiliate_url || lnk.target_url || lnk.url || lnk.destination_url || "";
-        const linkTitle = lnk.title || lnk.product_name || lnk.folder_name || (isHe ? "קישור שותפים מאומת" : "Verified Affiliate Link");
-        if (linkUrl) base.unshift({ id: "cloud-aff-" + (lnk.id || idx), source: "affiliate", title: linkTitle, url: linkUrl, summary: lnk.summary || lnk.notes || (isHe ? "קישור שותפים פעיל ומאומת מהענן." : "Active verified affiliate link from cloud hub."), badge: isHe ? "💎 שותפים מאומת" : "💎 Verified Affiliate" });
-      });
-    }
-  } catch {}
-  const dedup = new Map<string, PlatformImportItem>();
-  base.forEach((item) => { if (!dedup.has(item.id)) dedup.set(item.id, item); });
-  return Array.from(dedup.values());
-}
-
+export async function fetchLivePlatformImports(isHe: boolean): Promise<PlatformImportItem[]> { return loadPlatformImports(isHe); }
 export function getHealthStatus(expiresAt: string): "active" | "expiring" | "expired" {
   const diff = new Date(expiresAt).getTime() - Date.now();
   if (diff <= 0) return "expired";

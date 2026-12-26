@@ -35,9 +35,9 @@ export async function GET() {
     const payload = (data?.payload as Record<string, unknown>) || {};
     const allReviews = Array.isArray(payload.reviews) ? payload.reviews : [];
     const approved = allReviews.filter((r: Record<string, unknown>) => r?.status === "approved");
-    const monetization = payload.monetizationConfig || null;
+    const monetization = payload.monetizationConfig || null; const guides = Array.isArray(payload.seoGuides) ? payload.seoGuides : [];
 
-    return NextResponse.json({ reviews: approved, monetization });
+    return NextResponse.json({ reviews: approved, monetization, guides });
   } catch {
     return NextResponse.json({ reviews: [], monetization: null });
   }

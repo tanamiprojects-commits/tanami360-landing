@@ -18,7 +18,7 @@ export function StudioTopBar() {
           </span>
         </div>
         <nav aria-label="ניווט ראשי" className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
-          <Link href="/tools" className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition">כלי עבודה</Link>
+          <Link href="/tools" className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition">כלי עבודה</Link><Link href="/guides" className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition">מדריכים</Link>
           <Link href="/about" className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition">אודות</Link>
           <Link href="/pricing" className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition">מסלולים</Link>
           <Link href="/dashboard" className="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition">אזור אישי</Link>

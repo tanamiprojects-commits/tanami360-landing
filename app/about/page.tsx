@@ -57,7 +57,7 @@ export default function AboutPage() {
             </div>
             <div className="pt-3 border-t border-slate-800 flex flex-col gap-2">
               <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="w-full text-center px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white transition">
-                מאגר הקוד הרשמי ב-GitHub ↗
+                פרופיל המפתח הרשמי ב-GitHub ↗
               </a>
               <Link href="/legal" className="w-full text-center px-4 py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition">
                 תקנון, פרטיות והצהרת נגישות

@@ -1,13 +1,41 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Sparkles, CheckCircle2, Rocket, ShieldCheck, Layers, Phone, FileSignature } from "lucide-react";
+import { Sparkles, CheckCircle2, Rocket, ShieldCheck, Layers, Phone, FileSignature, ExternalLink } from "lucide-react";
 import { StudioTopBar, StudioLegalFooter } from "@/components/tanami/StudioChrome";
+
+interface MonetizationConfig {
+  enabled?: boolean;
+  planName?: string;
+  monthlyPriceIls?: number;
+  providerName?: string;
+  checkoutUrl?: string;
+  ctaLabel?: string;
+}
 
 export default function PricingAndPlansPage() {
   const [loading, setLoading] = useState(false);
+  const [remoteConfig, setRemoteConfig] = useState<MonetizationConfig | null>(null);
+
+  useEffect(() => {
+    fetch("/api/reviews")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.monetization) setRemoteConfig(d.monetization);
+      })
+      .catch(() => {});
+  }, []);
+
+  const planTitle = remoteConfig?.planName || "ניהול ותחזוקה (Pro)";
+  const planPrice = remoteConfig?.monthlyPriceIls || 190;
+  const customCheckoutUrl = remoteConfig?.enabled && remoteConfig?.checkoutUrl ? remoteConfig.checkoutUrl : "";
+  const ctaText = remoteConfig?.ctaLabel || "הצטרפות למסלול Pro ←";
 
   const handleSubscribe = async () => {
+    if (customCheckoutUrl) {
+      window.open(customCheckoutUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
     setLoading(true);
     try {
       const priceId = "price_1Ts1UxHaU1rZ5s1kJCYGBObR";
@@ -83,12 +111,12 @@ export default function PricingAndPlansPage() {
                   <Rocket className="w-6 h-6 text-sky-400" />
                 </div>
                 <span className="text-xs font-bold px-3 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
-                  ריטיינר חודשי
+                  מסונכרן מהמשרד האחורי
                 </span>
               </div>
               <div className="flex items-baseline justify-between mb-2">
-                <h2 className="text-2xl font-extrabold text-white">ניהול ותחזוקה (Pro)</h2>
-                <span className="text-2xl font-extrabold text-sky-400">₪190 <span className="text-xs font-normal text-slate-400">/ חודש</span></span>
+                <h2 className="text-2xl font-extrabold text-white">{planTitle}</h2>
+                <span className="text-2xl font-extrabold text-sky-400">₪{planPrice} <span className="text-xs font-normal text-slate-400">/ חודש</span></span>
               </div>
               <p className="text-sm text-slate-300 leading-relaxed mb-6">
                 אירוח ענן מנוהל, גיבויים מוצפנים, עדכוני אבטחה שוטפים וגישה מורחבת לכלי הניהול והמשרד האחורי.
@@ -96,11 +124,12 @@ export default function PricingAndPlansPage() {
               <ul className="space-y-2.5 text-xs sm:text-sm text-slate-300 mb-8">
                 <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0" /> אחסון ענן מהיר, תעודת SSL וניטור זמינות</li>
                 <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0" /> גיבויים אוטומטיים ועדכוני תשתית ואבטחה</li>
-                <li className="flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" /> סליקה מאובטחת ב-Stripe • ביטול בכל עת ללא התחייבות</li>
+                <li className="flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" /> סליקה מאובטחת • ביטול בכל עת ללא התחייבות</li>
               </ul>
             </div>
-            <button onClick={handleSubscribe} disabled={loading} className="w-full py-3.5 px-5 rounded-xl bg-gradient-to-l from-sky-500 to-indigo-600 hover:opacity-95 text-white font-bold text-sm transition disabled:opacity-50">
-              {loading ? "מעביר לסליקה מאובטחת..." : "הצטרפות למסלול Pro ←"}
+            <button onClick={handleSubscribe} disabled={loading} className="w-full py-3.5 px-5 rounded-xl bg-gradient-to-l from-sky-500 to-indigo-600 hover:opacity-95 text-white font-bold text-sm transition disabled:opacity-50 inline-flex items-center justify-center gap-2">
+              <span>{loading ? "מעביר לסליקה מאובטחת..." : ctaText}</span>
+              {customCheckoutUrl && <ExternalLink className="w-4 h-4" />}
             </button>
           </div>
         </div>

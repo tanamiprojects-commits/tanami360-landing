@@ -33,13 +33,13 @@ const nextConfig: NextConfig = {
       { source: "/projects", destination: "/about", permanent: true },
       {
         source: "/:path*",
-        has: [{ type: "host", value: "https://tanami360.com" }],
+        has: [{ type: "host", value: "studio.tanami360.com" }],
         destination: "https://tanami360.com",
         permanent: true,
       },
       {
         source: "/:path*",
-        has: [{ type: "host", value: "https://tanami360.com" }],
+        has: [{ type: "host", value: "forms.tanami360.com" }],
         destination: "https://tanami360.com",
         permanent: true,
       },

@@ -8,6 +8,7 @@ import { ToolControlsPanel } from "./ToolControlsPanel";
 import { ToolOutputPanel } from "./ToolOutputPanel";
 import { MobileBottomDock } from "./MobileBottomDock";
 import { BrandAuthoritySection } from "./BrandAuthoritySection";
+import { PlatformWorkspaces } from "./PlatformWorkspaces";
 
 export default function SmartToolsWorkspace({ initialSlug }: { initialSlug?: string }) {
   const [cat, setCat] = useState<ToolCategory | "all">("all");
@@ -117,14 +118,7 @@ export default function SmartToolsWorkspace({ initialSlug }: { initialSlug?: str
               {files.length > 0 && <button onClick={() => { setFiles([]); resetOut(); }} className="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300"><RefreshCw className="w-3.5 h-3.5" /> איפוס</button>}
             </div>
 
-            {tool.isExternalPlatform ? (
-              <div className="rounded-2xl bg-slate-950/80 border border-slate-800 p-8 text-center">
-                <Sparkles className="w-10 h-10 text-amber-400 mx-auto mb-3" />
-                <h3 className="text-xl font-bold text-white mb-2">{tool.shortTitle}</h3>
-                <p className="text-sm text-slate-300 max-w-xl mx-auto mb-6">{tool.longDescription}</p>
-                {tool.externalUrl && !tool.externalUrl.includes("tanami360.com#") ? <a href={tool.externalUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold"><span>כניסה לפלטפורמה החיה</span><ExternalLink className="w-4 h-4" /></a> : <button type="button" onClick={() => { window.dispatchEvent(new CustomEvent("tanami:select-platform", { detail: tool.shortTitle })); document.getElementById("studio-brief-form")?.scrollIntoView({ behavior: "smooth" }); }} className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold"><span>הזמן אפיון והדגמה לפלטפורמה</span></button>}
-              </div>
-            ) : (
+            {tool.isExternalPlatform ? (<PlatformWorkspaces slug={tool.slug} />) : (
               <>
                 <div onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); onFiles(e.dataTransfer.files); }} onClick={() => inputRef.current?.click()} className="cursor-pointer border-2 border-dashed border-slate-700 hover:border-sky-500 bg-slate-950/60 rounded-2xl p-8 text-center mb-6">
                   <input ref={inputRef} type="file" multiple className="hidden" onChange={(e) => onFiles(e.target.files)} />

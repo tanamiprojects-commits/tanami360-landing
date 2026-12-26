@@ -23,7 +23,7 @@ export function StudioTopBar() {
           </Link>
           <Link href="/pricing" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 transition">
             <Coffee className="w-4 h-4" />
-            <span>תמיכה בפרויקט</span>
+            <span>מסלולים ותמחור</span>
           </Link>
           <Link href="#studio-services" className="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold transition">
             פיתוח מערכת לעסק
@@ -69,7 +69,7 @@ export function StudioLegalFooter() {
   return (
     <footer className="border-t border-slate-800/80 mt-16 pt-8 pb-10 text-xs text-slate-400">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <p>© 2026 Tanami360 Studio · הרצליה. כל הזכויות שמורות. עיבוד קבצים מקומי 100% בדפדפן.</p>
+        <p>© 2026 עמנואל תנמי · Tanami360 Studio, הרצליה · hello@tanami360.com · כל הזכויות שמורות.</p>
         <div className="flex flex-wrap items-center gap-4">
           <Link href="/about" className="hover:text-slate-300">אודות הסטודיו</Link><Link href="/legal#terms" className="hover:text-white transition">תנאי שימוש והגבלת אחריות</Link>
           <Link href="/legal#privacy" className="hover:text-white transition">מדיניות פרטיות</Link>

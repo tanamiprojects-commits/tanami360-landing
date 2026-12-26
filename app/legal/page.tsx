@@ -46,6 +46,15 @@ export default function LegalPage() {
             אנו ב-Tanami360 רואים חשיבות עליונה בהנגשת הכלים והפלטפורמות לכלל האוכלוסייה, כולל אנשים עם מוגבלויות. האתר תומך בניווט מקלדת מלא, ניגודיות צבעים גבוהה, תגיות סמנטיות וטקסטים ברורים בעברית ובאנגלית.
           </p>
         </section>
+        <section id="cancellation" className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 space-y-3">
+          <h2 className="text-xl font-bold text-purple-400">4. מדיניות ביטול עסקה, החזרים ויצירת קשר</h2>
+          <p className="text-sm text-slate-300 leading-relaxed">
+            ביטול עסקה עבור מנוי דיגיטלי או שירותי פיתוח ייעשה בהתאם להוראות חוק הגנת הצרכן, התשמ״א-1981 ותקנות ביטול עסקה. בגין מנוי חודשי ניתן לבטל חידוש עתידי בכל עת ללא קנסות.
+          </p>
+          <p className="text-sm text-slate-300 leading-relaxed">
+            לכל שאלה, בקשת עיון/מחיקת מידע לפי תיקון 13 או פניית שירות: <a href="mailto:hello@tanami360.com" className="text-sky-400 underline font-semibold">hello@tanami360.com</a> · Tanami360 Studio, הרצליה.
+          </p>
+        </section>
       </div>
     </div>
   );

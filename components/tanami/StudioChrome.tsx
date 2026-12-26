@@ -18,7 +18,7 @@ export function StudioTopBar() {
           </span>
         </div>
         <nav className="flex items-center gap-2.5 text-xs sm:text-sm">
-          <Link href="/dashboard" className="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-semibold transition">אזור אישי</Link><Link href="/admin" className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+          <Link href="/about" className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition">אודות</Link><Link href="/dashboard" className="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-semibold transition">אזור אישי</Link><Link href="/admin" className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
             משרד אחורי
           </Link>
           <Link href="/pricing" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 transition">
@@ -71,7 +71,7 @@ export function StudioLegalFooter() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
         <p>© 2026 Tanami360 Studio · הרצליה. כל הזכויות שמורות. עיבוד קבצים מקומי 100% בדפדפן.</p>
         <div className="flex flex-wrap items-center gap-4">
-          <Link href="/legal#terms" className="hover:text-white transition">תנאי שימוש והגבלת אחריות</Link>
+          <Link href="/about" className="hover:text-slate-300">אודות הסטודיו</Link><Link href="/legal#terms" className="hover:text-white transition">תנאי שימוש והגבלת אחריות</Link>
           <Link href="/legal#privacy" className="hover:text-white transition">מדיניות פרטיות</Link>
           <Link href="/legal#accessibility" className="hover:text-white transition">הצהרת נגישות</Link>
         </div>

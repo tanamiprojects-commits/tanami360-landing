@@ -31,6 +31,21 @@ const nextConfig: NextConfig = {
       { source: "/studio/:path*", destination: "/about", permanent: true },
       { source: "/cv", destination: "/smartform", permanent: true },
       { source: "/projects", destination: "/about", permanent: true },
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "https://tanami360.com" }],
+        destination: "https://tanami360.com",
+        permanent: true,
+      },
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "https://tanami360.com" }],
+        destination: "https://tanami360.com",
+        permanent: true,
+      },
+      { source: "/studio/:path*", destination: "/about", permanent: true },
+      { source: "/cv", destination: "/smartform", permanent: true },
+      { source: "/projects", destination: "/about", permanent: true },
     ];
   },
   async headers() {

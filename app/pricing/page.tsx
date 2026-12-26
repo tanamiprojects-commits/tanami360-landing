@@ -1,12 +1,10 @@
 "use client";
 import React, { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Sparkles, ArrowRight, CheckCircle2, Rocket, ShieldCheck, Layers } from "lucide-react";
+import { Sparkles, CheckCircle2, Rocket, ShieldCheck, Layers, Phone, FileSignature } from "lucide-react";
 import { StudioTopBar, StudioLegalFooter } from "@/components/tanami/StudioChrome";
 
 export default function PricingAndPlansPage() {
-  const router = useRouter();
   const [loading, setLoading] = useState(false);
 
   const handleSubscribe = async () => {
@@ -22,10 +20,10 @@ export default function PricingAndPlansPage() {
       if (data.url) {
         window.location.href = data.url;
       } else {
-        alert("מערכת הסליקה בהגדרה — ניתן להשאיר פנייה ישירה בטופס האפיון בעמוד הבית.");
+        alert("ניתן להשאיר פנייה בטופס האפיון או ליצור קשר ישיר בטלפון 050-609-4445.");
       }
     } catch {
-      alert("שגיאה בחיבור לשרת הסליקה.");
+      alert("שגיאה זמנית בחיבור לסליקה. ניתן לפנות ישירות ל-hello@tanami360.com.");
     } finally {
       setLoading(false);
     }
@@ -34,56 +32,71 @@ export default function PricingAndPlansPage() {
   return (
     <div dir="rtl" className="min-h-screen bg-gradient-to-br from-slate-950 via-[#070B14] to-sky-950/40 text-slate-100">
       <StudioTopBar />
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-12">
-        <button onClick={() => router.back()} className="inline-flex items-center gap-2 text-xs sm:text-sm text-sky-400 hover:text-sky-300 mb-6 font-semibold">
-          <ArrowRight className="w-4 h-4" /> חזרה למסך הקודם
-        </button>
-
-        <div className="text-center max-w-2xl mx-auto mb-12">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-12">
+        <div className="text-center max-w-3xl mx-auto mb-12">
           <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 mb-3">
-            <Sparkles className="w-3.5 h-3.5" /> Tanami360 Studio · מסלולי פיתוח ותחזוקה לעסקים
+            <Sparkles className="w-3.5 h-3.5" /> Tanami360 Studio · מודל התקשרות שקוף לעסקים
           </span>
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-white mb-3">פתרונות תוכנה ו-AI בהתאמה אישית</h1>
-          <p className="text-slate-400 text-sm sm:text-base">כל כלי העיבוד החינמיים פתוחים ללא עלות. בחר מסלול להקמת מערכת מותאמת לעסק שלך או אירוח ותחזוקה מנוהלים.</p>
+          <h1 className="text-3xl sm:text-5xl font-extrabold text-white mb-3">פיתוח מערכות ותשתיות בהתאמה אישית</h1>
+          <p className="text-slate-400 text-sm sm:text-base">
+            כלי העיבוד המקומיים באתר פתוחים לשימוש חופשי. עבור פרויקטים עסקיים — אנו עובדים במודל של אפיון הנדסי מסודר, אבני דרך ברורות והסכם התקשרות חתום כחוק (עוסק פטור — פטור ממע״מ).
+          </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
           <div className="rounded-3xl bg-gradient-to-b from-slate-900 to-slate-950 border border-emerald-500/35 p-7 flex flex-col justify-between shadow-2xl">
             <div>
-              <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mb-4">
-                <Layers className="w-6 h-6 text-emerald-400" />
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
+                  <Layers className="w-6 h-6 text-emerald-400" />
+                </div>
+                <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                  תמחור לפי אפיון
+                </span>
               </div>
-              <h2 className="text-2xl font-extrabold text-white mb-2">הקמת מערכת ומשרד אחורי (Turnkey)</h2>
+              <h2 className="text-2xl font-extrabold text-white mb-2">פיתוח מערכת Turnkey בהתאמה אישית</h2>
               <p className="text-sm text-slate-300 leading-relaxed mb-6">
-                אפיון, עיצוב ופיתוח מלא של מערכת ניהול (BackOffice OS), פלטפורמת AI או אתר מוצר מהיר — עם בעלות מלאה על הקוד ומסד הנתונים.
+                אפיון, עיצוב ופיתוח מלא של מערכת ניהול (BackOffice OS), פלטפורמת AI, אוטומציות ארגוניות או אתר מוצר — בבעלות מלאה שלך.
               </p>
               <ul className="space-y-2.5 text-xs sm:text-sm text-slate-300 mb-8">
-                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400" /> אפיון הנדסי מלא ותכנון חוויית משתמש (RTL)</li>
-                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400" /> אבטחת RLS, הגנת פרטיות ו-SEO מלא</li>
-                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400" /> הדרכה ומסירה מסודרת מקצה לקצה</li>
+                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> מסמך אפיון מפורט והסכם התקשרות לפי אבני דרך</li>
+                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> ארכיטקטורת אבטחה מלאה (CSP, HSTS, RLS, TLS 1.3)</li>
+                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> הנגשה מלאה בעברית (RTL) ומסירת קוד מלאה</li>
+                <li className="flex items-center gap-2"><FileSignature className="w-4 h-4 text-amber-400 shrink-0" /> הפקת קבלת עוסק פטור רשמית (ללא תוספת מע״מ)</li>
               </ul>
             </div>
-            <Link href="/#studio-services" className="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm text-center transition">
-              תיאום אפיון והצעת מחיר ←
-            </Link>
+            <div className="space-y-2.5">
+              <Link href="/#studio-services" className="block w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm text-center transition">
+                תיאום שיחת אפיון והצעת מחיר ←
+              </Link>
+              <a href="tel:+972506094445" className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-200 text-xs font-semibold transition">
+                <Phone className="w-3.5 h-3.5 text-emerald-400" />
+                <span>התייעצות טלפונית ישירה: 050-609-4445</span>
+              </a>
+            </div>
           </div>
 
           <div className="rounded-3xl bg-gradient-to-b from-slate-900 to-sky-950/30 border border-sky-500/40 p-7 flex flex-col justify-between shadow-2xl">
             <div>
-              <div className="w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center mb-4">
-                <Rocket className="w-6 h-6 text-sky-400" />
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center">
+                  <Rocket className="w-6 h-6 text-sky-400" />
+                </div>
+                <span className="text-xs font-bold px-3 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                  ריטיינר חודשי
+                </span>
               </div>
               <div className="flex items-baseline justify-between mb-2">
                 <h2 className="text-2xl font-extrabold text-white">ניהול ותחזוקה (Pro)</h2>
                 <span className="text-2xl font-extrabold text-sky-400">₪190 <span className="text-xs font-normal text-slate-400">/ חודש</span></span>
               </div>
               <p className="text-sm text-slate-300 leading-relaxed mb-6">
-                אירוח מנוהל, תחזוקה שוטפת, גיבויים מוצפנים, עדכוני אבטחה וליווי טכנולוגי רציף לפלטפורמה או למשרד האחורי שלך.
+                אירוח ענן מנוהל, גיבויים מוצפנים, עדכוני אבטחה שוטפים וגישה מורחבת לכלי הניהול והמשרד האחורי.
               </p>
               <ul className="space-y-2.5 text-xs sm:text-sm text-slate-300 mb-8">
-                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-sky-400" /> אחסון ענן מהיר, SSL וניטור זמינות 24/7</li>
-                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-sky-400" /> גיבויים אוטומטיים ועדכוני אבטחה שוטפים</li>
-                <li className="flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-emerald-400" /> סליקה מאובטחת ב-Stripe • ביטול בכל עת</li>
+                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0" /> אחסון ענן מהיר, תעודת SSL וניטור זמינות</li>
+                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0" /> גיבויים אוטומטיים ועדכוני תשתית ואבטחה</li>
+                <li className="flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" /> סליקה מאובטחת ב-Stripe • ביטול בכל עת ללא התחייבות</li>
               </ul>
             </div>
             <button onClick={handleSubscribe} disabled={loading} className="w-full py-3.5 px-5 rounded-xl bg-gradient-to-l from-sky-500 to-indigo-600 hover:opacity-95 text-white font-bold text-sm transition disabled:opacity-50">

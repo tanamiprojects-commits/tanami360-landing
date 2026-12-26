@@ -15,6 +15,17 @@ const cspHeader = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      { source: "/catalog", destination: "/tools", permanent: true },
+      { source: "/donate", destination: "/pricing", permanent: true },
+      { source: "/studio", destination: "/about", permanent: true },
+      { source: "/faq", destination: "/about#faq", permanent: true },
+      { source: "/demo", destination: "/tools", permanent: true },
+      { source: "/contact", destination: "/#studio-services", permanent: true },
+      { source: "/accessibility", destination: "/legal#accessibility", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

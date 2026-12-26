@@ -43,6 +43,12 @@ const nextConfig: NextConfig = {
         destination: "https://tanami360.com",
         permanent: true,
       },
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "app.tanami360.com" }],
+        destination: "https://www.tanami360.com",
+        permanent: true,
+      },
     ];
   },
   async headers() {

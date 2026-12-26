@@ -1,4 +1,5 @@
 "use client";
+import SocialProofHub from "@/components/tanami/SocialProofHub";
 import React, { useState, useRef } from "react";
 import { FileText, Image as ImageIcon, Video, Sparkles, UploadCloud, Search, ExternalLink, RefreshCw } from "lucide-react";
 import { TANAMI_TOOLS, TOOL_CATEGORIES, ToolCategory, TanamiToolItem } from "@/lib/tanami/tools-registry";
@@ -154,6 +155,7 @@ export default function SmartToolsWorkspace({ initialSlug }: { initialSlug?: str
         </div>
       </main>
       <BrandAuthoritySection />
+      <SocialProofHub />
       <StudioLegalFooter />
       <MobileBottomDock activeCat={cat} onSelectCat={setCat} />
     </div>

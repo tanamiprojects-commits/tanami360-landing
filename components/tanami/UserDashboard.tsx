@@ -1,116 +1,225 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Sparkles, ShieldCheck, ArrowLeft, LogOut, Wrench, Crown, CheckCircle2, LayoutDashboard } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
-import { TANAMI_TOOLS } from "@/lib/tanami/tools-registry";
-import { RightsAndGovHub } from "./RightsAndGovHub";
+import {
+  FileText, Image as ImageIcon, Video, Lock, ShieldCheck,
+  Sparkles, CheckSquare, Plus, Trash2, Rocket, ExternalLink, Clock
+} from "lucide-react";
+import { StudioTopBar, StudioLegalFooter } from "@/components/tanami/StudioChrome";
+import SocialProofHub from "@/components/tanami/SocialProofHub";
+
+interface DailyTask {
+  id: string;
+  text: string;
+  done: boolean;
+  createdAt: string;
+}
+
+interface MonetizationConfig {
+  enabled?: boolean;
+  planName?: string;
+  monthlyPriceIls?: number;
+  checkoutUrl?: string;
+  providerName?: string;
+  ctaLabel?: string;
+}
 
 export function UserDashboard() {
-  const router = useRouter();
-  const [userEmail, setUserEmail] = useState<string | null>(null);
-  const [telemetry, setTelemetry] = useState<Record<string, number>>({});
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [tasks, setTasks] = useState<DailyTask[]>([]);
+  const [newTask, setNewTask] = useState("");
+  const [quickNotes, setQuickNotes] = useState("");
+  const [monetization, setMonetization] = useState<MonetizationConfig | null>(null);
 
   useEffect(() => {
     try {
-      setTelemetry(JSON.parse(localStorage.getItem("tanami_tools_telemetry") || "{}"));
+      const savedTasks = localStorage.getItem("tanami_user_daily_tasks");
+      if (savedTasks) setTasks(JSON.parse(savedTasks));
+      const savedNotes = localStorage.getItem("tanami_user_scratchpad");
+      if (savedNotes) setQuickNotes(savedNotes);
     } catch {}
-    createClient().auth.getUser().then(({ data }) => {
-      if (data.user?.email) {
-        setUserEmail(data.user.email);
-        if (data.user.email.toLowerCase().includes("admin")) setIsAdmin(true);
-      }
-    });
+
+    fetch("/api/reviews")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.monetization) setMonetization(d.monetization);
+      })
+      .catch(() => {});
   }, []);
 
-  const handleLogout = async () => {
-    await createClient().auth.signOut();
-    router.push("/");
+  const persistTasks = (next: DailyTask[]) => {
+    setTasks(next);
+    try {
+      localStorage.setItem("tanami_user_daily_tasks", JSON.stringify(next));
+    } catch {}
   };
 
-  const totalUses = Object.values(telemetry).reduce((a, b) => a + Number(b || 0), 0);
+  const addTask = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTask.trim()) return;
+    const item: DailyTask = {
+      id: `t_${Date.now()}`,
+      text: newTask.trim(),
+      done: false,
+      createdAt: new Date().toLocaleDateString("he-IL"),
+    };
+    persistTasks([item, ...tasks]);
+    setNewTask("");
+  };
+
+  const toggleTask = (id: string) => {
+    persistTasks(tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+  };
+
+  const removeTask = (id: string) => {
+    persistTasks(tasks.filter((t) => t.id !== id));
+  };
+
+  const handleNotesChange = (val: string) => {
+    setQuickNotes(val);
+    try {
+      localStorage.setItem("tanami_user_scratchpad", val);
+    } catch {}
+  };
+
+  const quickTools = [
+    { title: "SmartForm AI — מילוי טפסים וחתימה", desc: "העלאת PDF/סריקה, הקלדה בעברית וייצוא", href: "/smartform", icon: FileText, color: "text-sky-400" },
+    { title: "סטודיו PDF ומסמכים מקומי", desc: "איחוד, פיצול וחילוץ עמודים בדפדפן", href: "/tools", icon: ShieldCheck, color: "text-emerald-400" },
+    { title: "מכווץ תמונות ווידאו (WASM)", desc: "הקטנת נפח קבצים ב-80% ללא שרת", href: "/tools", icon: ImageIcon, color: "text-amber-400" },
+    { title: "ProofCraft OS — כספת מוצפנת", desc: "אריזת פרומפטים והצפנת Zero-Knowledge", href: "/proofcraft", icon: Lock, color: "text-purple-400" },
+  ];
 
   return (
-    <div dir="rtl" className="min-h-screen bg-[#070B14] text-slate-100 pb-20">
-      <header className="border-b border-slate-800 bg-slate-950/90 sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-500/20 to-emerald-500/20 border border-sky-500/30 flex items-center justify-center">
-              <LayoutDashboard className="w-5 h-5 text-sky-400" />
-            </div>
-            <div>
-              <h1 className="text-lg sm:text-xl font-extrabold text-white">האזור האישי שלך — Tanami360</h1>
-              <p className="text-xs text-slate-400">{userEmail ? `מחובר כ: ${userEmail}` : "סביבת עבודה אישית מאובטחת • עיבוד מקומי 100%"}</p>
-            </div>
+    <div dir="rtl" className="min-h-screen bg-[#070B14] text-slate-100">
+      <StudioTopBar />
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-8 space-y-10">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-6">
+          <div>
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 mb-2">
+              <Sparkles className="w-3.5 h-3.5" /> האזור האישי של Tanami360 • שמירה מקומית מאובטחת
+            </span>
+            <h1 className="text-3xl font-extrabold text-white">סביבת העבודה היומיומית שלך</h1>
+            <p className="text-sm text-slate-400 mt-1">
+              כל המשימות, הפתקים וקיצורי הדרך נשמרים מקומית אצלך בדפדפן בפרטיות מלאה.
+            </p>
           </div>
-          <div className="flex items-center gap-2.5">
-            {isAdmin && (
-              <Link href="/admin" className="px-3.5 py-2 rounded-xl bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 text-xs font-bold hover:bg-indigo-600/30">
-                משרד אחורי מנהל
-              </Link>
-            )}
-            <Link href="/tools" className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-sky-300">
-              אולר הכלים ←
+
+          {monetization?.enabled && monetization?.checkoutUrl ? (
+            <a
+              href={monetization.checkoutUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-l from-amber-500 to-orange-600 text-slate-950 font-extrabold text-sm shadow-lg hover:opacity-95 transition"
+            >
+              <Rocket className="w-4 h-4" />
+              <span>{monetization.ctaLabel || `שדרוג ל-${monetization.planName || "Pro"}`}</span>
+              <ExternalLink className="w-4 h-4" />
+            </a>
+          ) : (
+            <Link
+              href="/#studio-services"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition"
+            >
+              <Rocket className="w-4 h-4" />
+              <span>הזמנת משרד אחורי מותאם לעסק ←</span>
             </Link>
-            {userEmail && (
-              <button onClick={handleLogout} className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-400 hover:text-red-400">
-                <LogOut className="w-3.5 h-3.5" /> יציאה
+          )}
+        </div>
+
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {quickTools.map((tool, i) => {
+            const Icon = tool.icon;
+            return (
+              <Link
+                key={i}
+                href={tool.href}
+                className="rounded-2xl bg-slate-900/75 border border-slate-800 hover:border-sky-500/40 p-5 space-y-2 transition group"
+              >
+                <Icon className={`w-6 h-6 ${tool.color}`} />
+                <h2 className="text-sm font-bold text-white group-hover:text-sky-300 transition">{tool.title}</h2>
+                <p className="text-xs text-slate-400">{tool.desc}</p>
+              </Link>
+            );
+          })}
+        </section>
+
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="rounded-3xl bg-slate-900/70 border border-slate-800 p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                <CheckSquare className="w-5 h-5 text-emerald-400" /> רשימת משימות יומית
+              </h2>
+              <span className="text-xs text-slate-400">{tasks.filter((t) => !t.done).length} פתוחות</span>
+            </div>
+
+            <form onSubmit={addTask} className="flex gap-2">
+              <input
+                type="text"
+                value={newTask}
+                onChange={(e) => setNewTask(e.target.value)}
+                placeholder="הוסף משימה חדשה (לדוגמה: למלא טופס 101, לאחד חוזים)..."
+                className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-sky-500 outline-none"
+              />
+              <button
+                type="submit"
+                className="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm flex items-center gap-1"
+              >
+                <Plus className="w-4 h-4" /> הוסף
               </button>
-            )}
-          </div>
-        </div>
-      </header>
+            </form>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 space-y-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6">
-            <div className="text-xs text-slate-400 mb-1">פעולות שביצעת בדפדפן</div>
-            <div className="text-3xl font-extrabold text-emerald-400">{totalUses}</div>
-            <p className="text-xs text-slate-400 mt-2 flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> אפס קבצים נשלחו לשרת</p>
-          </div>
-          <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6">
-            <div className="text-xs text-slate-400 mb-1">סטטוס חשבון</div>
-            <div className="text-xl font-extrabold text-white flex items-center gap-2">
-              <span>{userEmail ? "חבר רשום ב-Tanami360" : "גלישה חופשית מאובטחת"}</span>
-            </div>
-            <Link href="/pricing" className="inline-flex items-center gap-1 text-xs text-amber-400 hover:underline mt-2">
-              <Crown className="w-3.5 h-3.5" /> שדרוג למנוי Pro / תמיכה בפרויקט
-            </Link>
-          </div>
-          <div className="bg-gradient-to-br from-sky-950/60 to-emerald-950/50 border border-sky-500/30 rounded-2xl p-6">
-            <div className="text-xs text-sky-300 font-bold mb-1 flex items-center gap-1"><Sparkles className="w-3.5 h-3.5" /> רוצה מערכת כזו לעסק שלך?</div>
-            <p className="text-xs text-slate-300 leading-relaxed mb-3">אנו בונים משרדים אחוריים, מחוללי PDF ואוטומציות AI מותאמות אישית.</p>
-            <Link href="/#studio-services" className="inline-flex items-center gap-1 text-xs font-bold text-white bg-sky-600 hover:bg-sky-500 px-3.5 py-2 rounded-xl">
-              לתיאום אפיון מקצועי <ArrowLeft className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </div>
-
-        <div>
-          <h2 className="text-lg font-extrabold text-white mb-4 flex items-center gap-2"><Wrench className="w-5 h-5 text-sky-400" /> כל הכלים והפלטפורמות של Tanami360</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {TANAMI_TOOLS.map((t) => (
-              <Link key={t.slug} href={`/tools/${t.slug}`} className="bg-slate-900/70 hover:bg-slate-800/90 border border-slate-800 hover:border-sky-500/40 rounded-2xl p-5 transition group flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 font-semibold">{t.categoryLabel}</span>
-                    <span className="text-xs text-slate-400">{Number(telemetry[t.slug] || 0)} שימושים</span>
+            <div className="space-y-2 max-h-64 overflow-y-auto">
+              {tasks.length === 0 ? (
+                <p className="text-xs text-slate-500 py-6 text-center">אין עדיין משימות. הוסף משימה למעלה כדי להתחיל.</p>
+              ) : (
+                tasks.map((t) => (
+                  <div
+                    key={t.id}
+                    className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-950/70 border border-slate-800/80"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => toggleTask(t.id)}
+                      className={`text-right text-xs sm:text-sm flex-1 ${t.done ? "line-through text-slate-500" : "text-slate-200"}`}
+                    >
+                      {t.text}
+                    </button>
+                    <span className="text-[10px] text-slate-500 flex items-center gap-1">
+                      <Clock className="w-3 h-3" /> {t.createdAt}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => removeTask(t.id)}
+                      className="text-slate-500 hover:text-rose-400 p-1"
+                      aria-label="מחק משימה"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
-                  <h3 className="font-bold text-white group-hover:text-sky-300 transition">{t.shortTitle}</h3>
-                  <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">{t.description}</p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-emerald-400 font-semibold">
-                  <span className="flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5" /> מוכן לשימוש מיידי</span>
-                  <span>פתח כלי ←</span>
-                </div>
-              </Link>
-            ))}
+                ))
+              )}
+            </div>
           </div>
-        </div>
-        <div className="pt-4"><RightsAndGovHub /></div>
+
+          <div className="rounded-3xl bg-slate-900/70 border border-slate-800 p-6 flex flex-col justify-between space-y-3">
+            <div className="space-y-1">
+              <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                <Video className="w-5 h-5 text-amber-400" /> פנקס טיוטות והערות מהיר (Local Vault)
+              </h2>
+              <p className="text-xs text-slate-400">נשמר אוטומטית בדפדפן שלך בלבד — אידיאלי להעתקת טקסטים, סיכומי שיחות ופרומפטים.</p>
+            </div>
+            <textarea
+              rows={9}
+              value={quickNotes}
+              onChange={(e) => handleNotesChange(e.target.value)}
+              placeholder="הקלד כאן הערות, טיוטות למסמכים או קישורים חשובים..."
+              className="w-full flex-1 p-4 rounded-2xl bg-slate-950 border border-slate-800 text-sm text-slate-200 focus:border-sky-500 outline-none resize-none"
+            />
+          </div>
+        </section>
       </main>
+
+      <SocialProofHub />
+      <StudioLegalFooter />
     </div>
   );
 }

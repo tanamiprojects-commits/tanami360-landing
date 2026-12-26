@@ -1,3 +1,4 @@
+import SocialProofHub from "@/components/tanami/SocialProofHub";
 import Link from "next/link";
 import { ShieldCheck, Cpu, Layers, Building2, Mail, Phone, MapPin, CheckCircle2, Code2, Lock, FileCheck2 } from "lucide-react";
 import { StudioTopBar, StudioLegalFooter } from "@/components/tanami/StudioChrome";
@@ -107,6 +108,7 @@ export default function AboutPage() {
           </div>
         </section>
       </main>
+      <SocialProofHub />
       <StudioLegalFooter />
     </div>
   );

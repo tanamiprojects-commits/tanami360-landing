@@ -164,25 +164,6 @@ export const TANAMI_TOOLS: TanamiToolItem[] = [
     faqs: [
       { q: "האם פתיחת חשבון ב-ProofCraft OS כרוכה בעלות?", a: "לא, ניתן להתחיל ללא עלות הקמה ולנהל קישורים חכמים ותיק עבודות מאומת." }
     ]
-  },
-  {
-    slug: "ai-builder-toolkit",
-    title: "AI Builder Toolkit — ארגז כלים הנדסי לבניית מוצרי SaaS ואוטומציות AI",
-    shortTitle: "AI Builder Toolkit",
-    description: "תבניות ארכיטקטורה, סקריפטים לניהול הקשר חכם (Smart Context) וכלי פיתוח מהירים ליזמים ובוני מערכות.",
-    longDescription: "ערכת הכלים המקצועית של Tanami360 לבניית מוצרים דיגיטליים במהירות: ניהול הקשר נקי מול מודלי AI, תבניות Full-Stack מאובטחות ושיטות עבודה מוכחות.",
-    category: "ai-platforms",
-    categoryLabel: "פלטפורמות AI של הסטודיו",
-    badge: "מערכת דגל",
-    isExternalPlatform: true,
-    externalUrl: "https://tanami360.com#studio-services",
-    keywords: ["AI Builder Toolkit", "בניית מוצרי SaaS", "ניהול הקשר AI", "פיתוח מהיר"],
-    accentColor: "from-sky-400 to-indigo-600",
-    promoContextTitle: "יש לך רעיון למוצר SaaS או כלי AI?",
-    promoContextDesc: "נהפוך את הרעיון שלך למוצר חי באוויר עם סליקה, אבטחה ו-SEO תוך שבועות ספורים.",
-    promoCtaText: "התחל לבנות איתנו",
-    promoCtaUrl: "https://tanami360.com#studio-services",
-    faqs: [{ q: "למי מיועד ארגז הכלים?", a: "ליזמים, מפתחים ובעלי עסקים שרוצים לבנות מערכות AI יציבות ומאובטחות." }]
   }
 ];
 

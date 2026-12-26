@@ -28,6 +28,9 @@ const nextConfig: NextConfig = {
       { source: "/refunds", destination: "/legal#cancellation", permanent: true },
       { source: "/documents-retention", destination: "/legal#privacy", permanent: true },
       { source: "/affiliate", destination: "/proofcraft", permanent: true },
+      { source: "/studio/:path*", destination: "/about", permanent: true },
+      { source: "/cv", destination: "/smartform", permanent: true },
+      { source: "/projects", destination: "/about", permanent: true },
     ];
   },
   async headers() {

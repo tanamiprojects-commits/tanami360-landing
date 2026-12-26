@@ -20,6 +20,7 @@ const nextConfig: NextConfig = {
       { source: "/catalog", destination: "/tools", permanent: true },
       { source: "/donate", destination: "/pricing", permanent: true },
       { source: "/studio", destination: "/about", permanent: true },
+      { source: "/studio/:path*", destination: "/about", permanent: true },
       { source: "/faq", destination: "/about#faq", permanent: true },
       { source: "/demo", destination: "/tools", permanent: true },
       { source: "/contact", destination: "/#studio-services", permanent: true },
@@ -28,7 +29,6 @@ const nextConfig: NextConfig = {
       { source: "/refunds", destination: "/legal#cancellation", permanent: true },
       { source: "/documents-retention", destination: "/legal#privacy", permanent: true },
       { source: "/affiliate", destination: "/proofcraft", permanent: true },
-      { source: "/studio/:path*", destination: "/about", permanent: true },
       { source: "/cv", destination: "/smartform", permanent: true },
       { source: "/projects", destination: "/about", permanent: true },
       {
@@ -43,9 +43,6 @@ const nextConfig: NextConfig = {
         destination: "https://tanami360.com",
         permanent: true,
       },
-      { source: "/studio/:path*", destination: "/about", permanent: true },
-      { source: "/cv", destination: "/smartform", permanent: true },
-      { source: "/projects", destination: "/about", permanent: true },
     ];
   },
   async headers() {

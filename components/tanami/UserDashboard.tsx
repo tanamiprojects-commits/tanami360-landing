@@ -82,7 +82,7 @@ export function UserDashboard() {
           <div className="bg-gradient-to-br from-sky-950/60 to-emerald-950/50 border border-sky-500/30 rounded-2xl p-6">
             <div className="text-xs text-sky-300 font-bold mb-1 flex items-center gap-1"><Sparkles className="w-3.5 h-3.5" /> רוצה מערכת כזו לעסק שלך?</div>
             <p className="text-xs text-slate-300 leading-relaxed mb-3">אנו בונים משרדים אחוריים, מחוללי PDF ואוטומציות AI מותאמות אישית.</p>
-            <Link href="/#contact" className="inline-flex items-center gap-1 text-xs font-bold text-white bg-sky-600 hover:bg-sky-500 px-3.5 py-2 rounded-xl">
+            <Link href="/#studio-services" className="inline-flex items-center gap-1 text-xs font-bold text-white bg-sky-600 hover:bg-sky-500 px-3.5 py-2 rounded-xl">
               לתיאום אפיון מקצועי <ArrowLeft className="w-3.5 h-3.5" />
             </Link>
           </div>

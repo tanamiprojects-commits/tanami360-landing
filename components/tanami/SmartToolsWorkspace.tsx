@@ -122,7 +122,7 @@ export default function SmartToolsWorkspace({ initialSlug }: { initialSlug?: str
                 <Sparkles className="w-10 h-10 text-amber-400 mx-auto mb-3" />
                 <h3 className="text-xl font-bold text-white mb-2">{tool.shortTitle}</h3>
                 <p className="text-sm text-slate-300 max-w-xl mx-auto mb-6">{tool.longDescription}</p>
-                <a href={tool.externalUrl || "/"} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold"><span>מעבר לפלטפורמה</span><ExternalLink className="w-4 h-4" /></a>
+                {tool.externalUrl && !tool.externalUrl.includes("tanami360.com#") ? <a href={tool.externalUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold"><span>כניסה לפלטפורמה החיה</span><ExternalLink className="w-4 h-4" /></a> : <button type="button" onClick={() => { window.dispatchEvent(new CustomEvent("tanami:select-platform", { detail: tool.shortTitle })); document.getElementById("studio-brief-form")?.scrollIntoView({ behavior: "smooth" }); }} className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold"><span>הזמן אפיון והדגמה לפלטפורמה</span></button>}
               </div>
             ) : (
               <>

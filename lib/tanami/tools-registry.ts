@@ -46,13 +46,13 @@ export const TANAMI_TOOLS: TanamiToolItem[] = [
     categoryLabel: "פלטפורמות AI של הסטודיו",
     badge: "מערכת דגל",
     isExternalPlatform: true,
-    externalUrl: "https://tanami360.com#contact",
+    externalUrl: "https://tanami360.com#studio-services",
     keywords: ["בניית משרד אחורי", "מערכת ניהול אישית", "פיתוח CRM מותאם", "Tanami360 OS"],
     accentColor: "from-amber-500 to-orange-600",
     promoContextTitle: "הסדר והארגון של Tanami360 — אצלך בעסק",
     promoContextDesc: "במקום להתפזר בין עשרות קובצי אקסל ופתקים, נקים עבורך מערכת שליטה אחת מאובטחת ומותאמת בדיוק לדרך העבודה שלך.",
     promoCtaText: "לתיאום אפיון המערכת שלך",
-    promoCtaUrl: "https://tanami360.com#contact",
+    promoCtaUrl: "https://tanami360.com#studio-services",
     faqs: [
       { q: "האם המערכת מתאימה גם לניהול אישי וגם לעסק?", a: "כן. אנו מתאימים את המודולים בדיוק לצרכים שלך — מניהול משימות וקשרים יומיומיים ועד הצעות מחיר ושיווק." }
     ]
@@ -73,7 +73,7 @@ export const TANAMI_TOOLS: TanamiToolItem[] = [
     promoContextTitle: "ממלאים טפסים ידנית בעסק?",
     promoContextDesc: "ב-Tanami360 Studio פיתחנו את SmartForm AI — מערכת למילוי וחתימה על טפסי PDF בעברית תקינה על גבי המסמך המקורי.",
     promoCtaText: "נסה את SmartForm AI בחינם",
-    promoCtaUrl: "https://tanami360.com#contact",
+    promoCtaUrl: "https://tanami360.com#studio-services",
     faqs: [
       { q: "האם הקבצים שלי נשמרים בשרת?", a: "לא. כל פעולת האיחוד והפיצול מתבצעת בזיכרון הדפדפן שלך בלבד. הקובץ לעולם לא נשלח לרשת." },
       { q: "האם הכלי חינמי וללא הגבלה?", a: "כן, הכלי פתוח לשימוש חופשי ויומיומי ללא צורך בהרשמה או השארת אימייל." }
@@ -95,7 +95,7 @@ export const TANAMI_TOOLS: TanamiToolItem[] = [
     promoContextTitle: "רוצה אתר מהיר שמדורג גבוה בגוגל?",
     promoContextDesc: "צוות Tanami360 Studio בונה אתרי מוצר ופלטפורמות Next.js מהירות במיוחד עם ארכיטקטורת SEO מובנית.",
     promoCtaText: "לתיאום אפיון אתר או מערכת",
-    promoCtaUrl: "https://tanami360.com#contact",
+    promoCtaUrl: "https://tanami360.com#studio-services",
     faqs: [
       { q: "כמה תמונות אפשר לכווץ בבת אחת?", a: "ניתן לגרור עשרות תמונות במקביל, לבחור איכות דחיסה ופורמט יעד (WebP, JPEG, PNG) ולהוריד את כולן בקובץ ZIP." },
       { q: "האם איכות התמונה נפגעת?", a: "המנוע מאזן חכם בין רמת הדחיסה לחדות התמונה, כך שהחיסכון בנפח מקסימלי ללא ירידה מורגשת לעין." }
@@ -117,7 +117,7 @@ export const TANAMI_TOOLS: TanamiToolItem[] = [
     promoContextTitle: "מייצר תוכן וידאו או מנהל שיווק?",
     promoContextDesc: "גלה את מערכות האוטומציה ויצירת התוכן של Tanami360 והפוך תהליכים ידניים למכונה משומנת.",
     promoCtaText: "הכר את פתרונות הסטודיו",
-    promoCtaUrl: "https://tanami360.com#contact",
+    promoCtaUrl: "https://tanami360.com#studio-services",
     faqs: [
       { q: "האם הסרטון עולה לשרת חיצוני?", a: "לעולם לא. העיבוד מתבצע בדפדפן שלך בלבד, כך שסרטונים פרטיים ועסקיים נשארים מאובטחים אצלך." },
       { q: "איך מכווצים סרטון לגודל שמתאים למייל?", a: "בחר במצב 'גודל יעד', הגדר 20MB (מתחת למגבלת ה-25MB של Gmail) והמנוע יתאים את קצב הנתונים אוטומטית." }
@@ -139,7 +139,7 @@ export const TANAMI_TOOLS: TanamiToolItem[] = [
     promoContextTitle: "רוצה מערכת טפסים או פורטל לקוחות לעסק שלך?",
     promoContextDesc: "אנו מטמיעים מנועי PDF וטפסים דיגיטליים בהתאמה אישית מלאה לארגונים, משרדים ועצמאים.",
     promoCtaText: "הזמן מערכת מותאמת",
-    promoCtaUrl: "https://tanami360.com#contact",
+    promoCtaUrl: "https://tanami360.com#studio-services",
     faqs: [
       { q: "האם המערכת תומכת בעברית מימין לשמאל (RTL)?", a: "כן, המערכת נבנתה מהיסוד לעברית תקינה על גבי טפסים רשמיים." }
     ]
@@ -154,13 +154,13 @@ export const TANAMI_TOOLS: TanamiToolItem[] = [
     categoryLabel: "פלטפורמות AI של הסטודיו",
     badge: "מערכת דגל",
     isExternalPlatform: true,
-    externalUrl: "https://tanami360.com#contact",
+    externalUrl: "https://tanami360.com#studio-services",
     keywords: ["ProofCraft OS", "כספת פרומפטים", "שיווק שותפים חכם", "סטודיו AI"],
     accentColor: "from-violet-500 to-purple-600",
     promoContextTitle: "רוצה להפיץ כלים ומוצרים כשותף?",
     promoContextDesc: "הצטרף בחינם למרכז השותפים של ProofCraft OS וקבל קישורים חכמים עם מעקב ואנליטיקה בזמן אמת.",
     promoCtaText: "כניסה ל-ProofCraft OS",
-    promoCtaUrl: "https://tanami360.com#contact",
+    promoCtaUrl: "https://tanami360.com#studio-services",
     faqs: [
       { q: "האם פתיחת חשבון ב-ProofCraft OS כרוכה בעלות?", a: "לא, ניתן להתחיל ללא עלות הקמה ולנהל קישורים חכמים ותיק עבודות מאומת." }
     ]
@@ -175,13 +175,13 @@ export const TANAMI_TOOLS: TanamiToolItem[] = [
     categoryLabel: "פלטפורמות AI של הסטודיו",
     badge: "חדש",
     isExternalPlatform: true,
-    externalUrl: "https://tanami360.com#contact",
+    externalUrl: "https://tanami360.com#studio-services",
     keywords: ["תפריט דיגיטלי QR", "SmartQR", "FeastQR", "תפריט למסעדה במובייל"],
     accentColor: "from-emerald-500 to-lime-600",
     promoContextTitle: "רוצה תפריט דיגיטלי או מערכת הזמנות לעסק?",
     promoContextDesc: "נשיק עבורך מערכת SmartQR מותאמת למיתוג העסק שלך תוך ימים ספורים.",
     promoCtaText: "לתיאום הדגמה לעסק",
-    promoCtaUrl: "https://tanami360.com#contact",
+    promoCtaUrl: "https://tanami360.com#studio-services",
     faqs: [{ q: "האם אפשר לעדכן מחירים ומנות לבד?", a: "כן, דרך ממשק ניהול פשוט בעברית מכל טלפון או מחשב." }]
   },
   {
@@ -194,13 +194,13 @@ export const TANAMI_TOOLS: TanamiToolItem[] = [
     categoryLabel: "פלטפורמות AI של הסטודיו",
     badge: "פופולרי",
     isExternalPlatform: true,
-    externalUrl: "https://tanami360.com#contact",
+    externalUrl: "https://tanami360.com#studio-services",
     keywords: ["איתור דילים AI", "DealSniper Pro", "מעקב ירידת מחירים", "השוואת מחירים חכמה"],
     accentColor: "from-rose-500 to-amber-500",
     promoContextTitle: "רוצה מנוע סריקה או אוטומציית מחירים לעסק?",
     promoContextDesc: "אנו בונים סוכני ניטור ואיסוף נתונים (Scraping & Alerts) מותאמים לכל נישה.",
     promoCtaText: "הזמן אוטומציית נתונים",
-    promoCtaUrl: "https://tanami360.com#contact",
+    promoCtaUrl: "https://tanami360.com#studio-services",
     faqs: [{ q: "איך המערכת מזהה הנחה אמיתית?", a: "היא משווה את המחיר הנוכחי להיסטוריית המחירים לאורך זמן ולא רק לאחוז ההנחה המוצהר." }]
   },
   {
@@ -213,13 +213,13 @@ export const TANAMI_TOOLS: TanamiToolItem[] = [
     categoryLabel: "פלטפורמות AI של הסטודיו",
     badge: "חדש",
     isExternalPlatform: true,
-    externalUrl: "https://tanami360.com#contact",
+    externalUrl: "https://tanami360.com#studio-services",
     keywords: ["יצירת Shorts עם AI", "DevShorts AI", "תסריטים לטיקטוק ורילס", "אוטומציית וידאו"],
     accentColor: "from-fuchsia-500 to-purple-600",
     promoContextTitle: "רוצה מכונת תוכן אורגני לעסק שלך?",
     promoContextDesc: "נבנה עבורך מערכת תוכן מותאמת למותג שמייצרת פוסטים ותסריטים בלחיצת כפתור.",
     promoCtaText: "לתיאום אפיון מערכת תוכן",
-    promoCtaUrl: "https://tanami360.com#contact",
+    promoCtaUrl: "https://tanami360.com#studio-services",
     faqs: [{ q: "האם התסריטים מותאמים לעברית?", a: "כן, כולל ניסוח שיווקי טבעי ומבנה פתיחה שמחזיק צופים." }]
   },
   {
@@ -232,13 +232,13 @@ export const TANAMI_TOOLS: TanamiToolItem[] = [
     categoryLabel: "פלטפורמות AI של הסטודיו",
     badge: "מערכת דגל",
     isExternalPlatform: true,
-    externalUrl: "https://tanami360.com#contact",
+    externalUrl: "https://tanami360.com#studio-services",
     keywords: ["AI Builder Toolkit", "בניית מוצרי SaaS", "ניהול הקשר AI", "פיתוח מהיר"],
     accentColor: "from-sky-400 to-indigo-600",
     promoContextTitle: "יש לך רעיון למוצר SaaS או כלי AI?",
     promoContextDesc: "נהפוך את הרעיון שלך למוצר חי באוויר עם סליקה, אבטחה ו-SEO תוך שבועות ספורים.",
     promoCtaText: "התחל לבנות איתנו",
-    promoCtaUrl: "https://tanami360.com#contact",
+    promoCtaUrl: "https://tanami360.com#studio-services",
     faqs: [{ q: "למי מיועד ארגז הכלים?", a: "ליזמים, מפתחים ובעלי עסקים שרוצים לבנות מערכות AI יציבות ומאובטחות." }]
   }
 ];

@@ -18,7 +18,7 @@ export function StudioTopBar() {
           </span>
         </div>
         <nav className="flex items-center gap-2.5 text-xs sm:text-sm">
-          <Link href="/admin" className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+          <Link href="/dashboard" className="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-semibold transition">אזור אישי</Link><Link href="/admin" className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
             משרד אחורי
           </Link>
           <Link href="/pricing" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 transition">
@@ -44,7 +44,7 @@ export function StudioPromoSidebar({ tool }: { tool: TanamiToolItem }) {
         </div>
         <h3 className="text-lg font-bold text-white mb-2">{tool.promoContextTitle}</h3>
         <p className="text-sm text-slate-300 leading-relaxed mb-5">{tool.promoContextDesc}</p>
-        <Link href={tool.promoCtaUrl} className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold transition">
+        <Link href={tool.promoCtaUrl} onClick={() => window.dispatchEvent(new CustomEvent("tanami:select-platform", { detail: tool.shortTitle }))} className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold transition">
           <span>{tool.promoCtaText}</span>
           <ArrowLeft className="w-4 h-4" />
         </Link>

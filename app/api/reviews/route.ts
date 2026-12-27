@@ -25,23 +25,27 @@ export async function GET() {
   try {
     const supabase = getServiceClient();
     if (!supabase) {
-      return NextResponse.json({ reviews: [], monetization: null });
+      return NextResponse.json({ reviews: [], monetization: null, guides: [] });
     }
     const { data } = await supabase
-      .from("tanami_os_state")
-      .select("payload")
-      .order("updated_at", { ascending: false })
+      .from("tanami_leads")
+      .select("notes")
+      .eq("source", "public_site_config")
+      .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle();
 
-    const payload = (data?.payload as Record<string, unknown>) || {};
-    const allReviews = Array.isArray(payload.reviews) ? payload.reviews : [];
-    const approved = allReviews.filter((r: Record<string, unknown>) => r?.status === "approved");
-    const monetization = payload.monetizationConfig || null; const guides = Array.isArray(payload.seoGuides) ? payload.seoGuides : [];
-
-    return NextResponse.json({ reviews: approved, monetization, guides });
+    if (data?.notes) {
+      const parsed = JSON.parse(data.notes);
+      return NextResponse.json({
+        reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
+        monetization: parsed.monetization || null,
+        guides: Array.isArray(parsed.guides) ? parsed.guides : [],
+      });
+    }
+    return NextResponse.json({ reviews: [], monetization: null, guides: [] });
   } catch {
-    return NextResponse.json({ reviews: [], monetization: null });
+    return NextResponse.json({ reviews: [], monetization: null, guides: [] });
   }
 }
 

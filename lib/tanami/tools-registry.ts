@@ -36,6 +36,28 @@ export const TOOL_CATEGORIES: { id: ToolCategory | "all"; label: string }[] = [
 ];
 
 export const TANAMI_TOOLS: TanamiToolItem[] = [
+{
+    slug: "pdf-studio",
+    title: "איחוד, פיצול והקטנת קובצי PDF בדפדפן",
+    shortTitle: "סטודיו PDF מקומי",
+    description: "אחד מספר קובצי PDF למסמך אחד או חלץ עמודים נבחרים ישירות בדפדפן — בלי שהמסמכים הרגישים עוזבים את המחשב.",
+    longDescription: "כלי מקצועי לטיפול במסמכי PDF בצד הלקוח (Client-Side). מושלם לחוזים, חשבוניות, דוחות ומסמכים אישיים. אפס העלאה לשרת, אפס הגבלת שימוש ופרטיות מוחלטת.",
+    category: "pdf",
+    categoryLabel: "מסמכים ו-PDF",
+    badge: "100% מקומי",
+    keywords: ["איחוד PDF חינם", "פיצול PDF בעברית", "עריכת PDF מאובטחת", "Tanami360 PDF"],
+    accentColor: "from-sky-500 to-blue-600",
+    nextStepSlug: "smartform-ai",
+    nextStepLabel: "צריך למלא פרטים או לחתום בעברית על המסמך? המשך ל-SmartForm AI",
+    promoContextTitle: "ממלאים טפסים ידנית בעסק?",
+    promoContextDesc: "ב-Tanami360 Studio פיתחנו את SmartForm AI — מערכת למילוי וחתימה על טפסי PDF בעברית תקינה על גבי המסמך המקורי.",
+    promoCtaText: "נסה את SmartForm AI בחינם",
+    promoCtaUrl: "https://tanami360.com#studio-services",
+    faqs: [
+      { q: "האם הקבצים שלי נשמרים בשרת?", a: "לא. כל פעולת האיחוד והפיצול מתבצעת בזיכרון הדפדפן שלך בלבד. הקובץ לעולם לא נשלח לרשת." },
+      { q: "האם הכלי חינמי וללא הגבלה?", a: "כן, הכלי פתוח לשימוש חופשי ויומיומי ללא צורך בהרשמה או השארת אימייל." }
+    ]
+  },
   {
     slug: "smart-backup",
     title: "מרכז גיבוי חכם, סינון כפילויות וחיבור כונן חיצוני",
@@ -77,28 +99,6 @@ export const TANAMI_TOOLS: TanamiToolItem[] = [
     promoCtaUrl: "https://tanami360.com#studio-services",
     faqs: [
       { q: "האם המערכת מתאימה גם לניהול אישי וגם לעסק?", a: "כן. אנו מתאימים את המודולים בדיוק לצרכים שלך — מניהול משימות וקשרים יומיומיים ועד הצעות מחיר ושיווק." }
-    ]
-  },
-  {
-    slug: "pdf-studio",
-    title: "איחוד, פיצול והקטנת קובצי PDF בדפדפן",
-    shortTitle: "סטודיו PDF מקומי",
-    description: "אחד מספר קובצי PDF למסמך אחד או חלץ עמודים נבחרים ישירות בדפדפן — בלי שהמסמכים הרגישים עוזבים את המחשב.",
-    longDescription: "כלי מקצועי לטיפול במסמכי PDF בצד הלקוח (Client-Side). מושלם לחוזים, חשבוניות, דוחות ומסמכים אישיים. אפס העלאה לשרת, אפס הגבלת שימוש ופרטיות מוחלטת.",
-    category: "pdf",
-    categoryLabel: "מסמכים ו-PDF",
-    badge: "100% מקומי",
-    keywords: ["איחוד PDF חינם", "פיצול PDF בעברית", "עריכת PDF מאובטחת", "Tanami360 PDF"],
-    accentColor: "from-sky-500 to-blue-600",
-    nextStepSlug: "smartform-ai",
-    nextStepLabel: "צריך למלא פרטים או לחתום בעברית על המסמך? המשך ל-SmartForm AI",
-    promoContextTitle: "ממלאים טפסים ידנית בעסק?",
-    promoContextDesc: "ב-Tanami360 Studio פיתחנו את SmartForm AI — מערכת למילוי וחתימה על טפסי PDF בעברית תקינה על גבי המסמך המקורי.",
-    promoCtaText: "נסה את SmartForm AI בחינם",
-    promoCtaUrl: "https://tanami360.com#studio-services",
-    faqs: [
-      { q: "האם הקבצים שלי נשמרים בשרת?", a: "לא. כל פעולת האיחוד והפיצול מתבצעת בזיכרון הדפדפן שלך בלבד. הקובץ לעולם לא נשלח לרשת." },
-      { q: "האם הכלי חינמי וללא הגבלה?", a: "כן, הכלי פתוח לשימוש חופשי ויומיומי ללא צורך בהרשמה או השארת אימייל." }
     ]
   },
   {

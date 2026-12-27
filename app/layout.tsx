@@ -52,11 +52,11 @@ export default function RootLayout({
                   "url": "https://tanami360.com",
                   "logo": {
                     "@type": "ImageObject",
-                    "url": "https://tanami360.com",
+                    "url": "https://tanami360.com" + "/brand/logo-mark.webp",
                     "width": 512,
                     "height": 512
                   },
-                  "image": "https://tanami360.com",
+                  "image": "https://tanami360.com" + "/brand/hero-studio.webp",
                   "telephone": "+972-50-609-4445",
                   "email": "contact@tanami360.com",
                   "address": {

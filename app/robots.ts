@@ -9,6 +9,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/admin", "/dashboard", "/login", "/signup", "/api/"],
       },
     ],
-    sitemap: "https://tanami360.com",
+    sitemap: "https://tanami360.com" + "/sitemap.xml",
   };
 }

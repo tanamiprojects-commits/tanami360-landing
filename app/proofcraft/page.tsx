@@ -8,6 +8,7 @@ import ProofCraftDevToolkit from "@/components/proofcraft/ProofCraftDevToolkit";
 import AffiliatePortfolioHub from "@/components/proofcraft/AffiliatePortfolioHub";
 import BuilderPortfolioHub from "@/components/proofcraft/BuilderPortfolioHub";
 import { StudioTopBar, StudioLegalFooter } from "@/components/tanami/StudioChrome";
+import { playSensoryCue } from "@/lib/tanami/sensory-engine";
 
 export default function ProofCraftUnifiedPage() {
   const [tab, setTab] = useState<"context" | "prompts" | "vault" | "affiliate" | "portfolio" | "toolkit">("context");
@@ -17,6 +18,7 @@ export default function ProofCraftUnifiedPage() {
       <StudioTopBar />
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-8 pb-16 space-y-8">
         <div className="rounded-3xl bg-slate-900/75 border border-slate-800 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <img src="/brand/module-proofcraft.webp" alt="ProofCraft OS" className="w-full lg:w-56 h-36 rounded-2xl object-cover border border-emerald-500/30 shadow-lg shrink-0" />
           <div className="space-y-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
               <ShieldCheck className="w-3.5 h-3.5" /> ProofCraft OS • סביבת עבודה, כספת ותיק הכנסות

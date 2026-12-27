@@ -6,6 +6,7 @@ import { CvBuilder } from "@/components/smartform/CvBuilder";
 import { SignaturePad } from "@/components/smartform/SignaturePad";
 import { RightsAndGovHub } from "@/components/tanami/RightsAndGovHub";
 import { StudioTopBar, StudioLegalFooter } from "@/components/tanami/StudioChrome";
+import { playSensoryCue } from "@/lib/tanami/sensory-engine";
 
 export default function SmartFormUnifiedPage() {
   const [tab, setTab] = useState<"pdf" | "cv" | "rights">("pdf");
@@ -17,6 +18,7 @@ export default function SmartFormUnifiedPage() {
       <StudioTopBar />
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-8 pb-16 space-y-8">
         <div className="rounded-3xl bg-slate-900/75 border border-slate-800 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <img src="/brand/module-smartform.webp" alt="SmartForm AI" className="w-full lg:w-56 h-36 rounded-2xl object-cover border border-sky-500/30 shadow-lg shrink-0" />
           <div className="space-y-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
               <ShieldCheck className="w-3.5 h-3.5" /> SmartForm AI • עיבוד 100% מקומי בדפדפן
@@ -28,7 +30,7 @@ export default function SmartFormUnifiedPage() {
           </div>
           <button
             type="button"
-            onClick={() => setSigOpen(true)}
+            onClick={() => { playSensoryCue("start"); setSigOpen(true); }}
             className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-lg transition shrink-0"
           >
             <PenTool className="w-4 h-4" /> יצירת חתימה דיגיטלית

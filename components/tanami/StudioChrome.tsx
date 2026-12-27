@@ -1,30 +1,111 @@
 "use client";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ShieldCheck, Sparkles, ArrowLeft, Phone, Mail, MapPin, Building2 } from "lucide-react";
+import {
+  ShieldCheck,
+  Sparkles,
+  ArrowLeft,
+  Phone,
+  Mail,
+  MapPin,
+  Building2,
+  Volume2,
+  VolumeX,
+  BookOpen,
+} from "lucide-react";
 import { TanamiToolItem } from "@/lib/tanami/tools-registry";
+import {
+  SensoryProfile,
+  getSavedSensoryProfile,
+  saveSensoryProfile,
+  playSensoryCue,
+} from "@/lib/tanami/sensory-engine";
 
 export function StudioTopBar() {
+  const [sensoryProfile, setSensoryProfile] = useState<SensoryProfile>("studio-pro");
+
+  useEffect(() => {
+    setSensoryProfile(getSavedSensoryProfile());
+    const handler = (e: Event) => {
+      const next = (e as CustomEvent<SensoryProfile>).detail;
+      if (next) setSensoryProfile(next);
+    };
+    window.addEventListener("tanami:sensory-change", handler);
+    return () => window.removeEventListener("tanami:sensory-change", handler);
+  }, []);
+
+  const toggleQuickMute = () => {
+    const next: SensoryProfile = sensoryProfile === "silent" ? "studio-pro" : "silent";
+    setSensoryProfile(next);
+    saveSensoryProfile(next);
+    if (next === "studio-pro") {
+      playSensoryCue("success", "studio-pro");
+    }
+    fetch("/api/user/workspace", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ workspace: { sensoryProfile: next } }),
+    }).catch(() => {});
+  };
+
   return (
     <header className="border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md sticky top-0 z-30">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <Link href="/" className="text-lg sm:text-xl font-extrabold bg-gradient-to-l from-sky-400 to-indigo-400 bg-clip-text text-transparent">
-            Tanami360 Studio
+          <Link
+            href="/"
+            onClick={() => playSensoryCue("click")}
+            className="inline-flex items-center gap-2.5 group"
+          >
+            <img
+              src="/brand/logo-mark.webp"
+              alt="Tanami360 Studio Logo"
+              className="w-9 h-9 rounded-xl border border-sky-500/40 object-cover shadow-md group-hover:scale-105 transition"
+            />
+            <span className="text-lg sm:text-xl font-extrabold bg-gradient-to-l from-sky-400 to-indigo-400 bg-clip-text text-transparent">
+              Tanami360 Studio
+            </span>
           </Link>
-          <span className="hidden lg:inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <span className="hidden xl:inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
             <ShieldCheck className="w-3.5 h-3.5" />
-            100% עיבוד מקומי בדפדפן • אפס העלאה לשרת
+            100% עיבוד מקומי בדפדפן
           </span>
         </div>
-        <nav aria-label="ניווט ראשי" className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
-          <Link href="/tools" className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition">כלי עבודה</Link><Link href="/tools/smart-backup" className="px-3 py-1.5 rounded-lg text-emerald-300 hover:text-emerald-200 font-semibold transition">גיבוי חכם</Link><Link href="/tools/message-studio" className="px-3 py-1.5 rounded-lg text-amber-300 hover:text-amber-200 font-semibold transition">מחולל מסרים</Link><Link href="/proofcraft" className="px-3 py-1.5 rounded-lg text-sky-300 hover:text-sky-200 font-semibold transition">כספת AI</Link><Link href="/guides" className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition">מדריכים</Link>
-          <Link href="/about" className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition">אודות</Link>
-          <Link href="/pricing" className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition">מסלולים</Link>
-          <Link href="/dashboard" className="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition">אזור אישי</Link>
-          <Link href="/#studio-services" className="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold transition">
-            תיאום אפיון
-          </Link>
+
+        <nav aria-label="ניווט ראשי" className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
+          <Link href="/tools" onClick={() => playSensoryCue("click")} className="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white transition">כלי עבודה</Link>
+          <Link href="/smartform" onClick={() => playSensoryCue("click")} className="px-2.5 py-1.5 rounded-lg text-sky-300 hover:text-sky-200 font-semibold transition">טפסים וחתימה</Link>
+          <Link href="/tools/message-studio" onClick={() => playSensoryCue("click")} className="px-2.5 py-1.5 rounded-lg text-amber-300 hover:text-amber-200 font-semibold transition">מחולל מסרים</Link>
+          <Link href="/proofcraft" onClick={() => playSensoryCue("click")} className="px-2.5 py-1.5 rounded-lg text-emerald-300 hover:text-emerald-200 font-semibold transition">כספת AI</Link>
+          <Link href="/pricing" onClick={() => playSensoryCue("click")} className="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white transition">מסלולים</Link>
+          <Link href="/dashboard" onClick={() => playSensoryCue("click")} className="px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition">אזור אישי</Link>
+
+          <button
+            type="button"
+            onClick={() => {
+              playSensoryCue("click");
+              window.dispatchEvent(new CustomEvent("tanami:open-sensory-dict"));
+            }}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10 text-sky-300 hover:bg-sky-500/20 text-xs font-semibold transition"
+            title="מילון אפקטים, צלילים ופעולות"
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            <span className="hidden md:inline">מילון אפקטים</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleQuickMute}
+            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition ${
+              sensoryProfile === "silent"
+                ? "border-rose-500/40 bg-rose-500/15 text-rose-300"
+                : "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+            }`}
+            title={sensoryProfile === "silent" ? "מצב שקט מוחלט פעיל — לחץ להפעלת חוויה" : "חוויית סאונד ואפקטים פעילה — לחץ לשקט מוחלט"}
+          >
+            {sensoryProfile === "silent" ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+            <span className="hidden sm:inline">{sensoryProfile === "silent" ? "שקט מוחלט" : "חוויה פעילה"}</span>
+          </button>
         </nav>
       </div>
     </header>
@@ -34,17 +115,27 @@ export function StudioTopBar() {
 export function StudioPromoSidebar({ tool }: { tool: TanamiToolItem }) {
   return (
     <aside className="space-y-6">
-      <div className="rounded-2xl p-6 bg-gradient-to-b from-slate-900 to-slate-950 border border-sky-500/30 shadow-xl">
-        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-400 mb-3">
-          <Sparkles className="w-4 h-4" />
-          <span>Tanami360 Studio · הרצליה</span>
+      <div className="rounded-2xl overflow-hidden bg-gradient-to-b from-slate-900 to-slate-950 border border-sky-500/30 shadow-xl">
+        <img src="/brand/module-tools.webp" alt={tool.shortTitle} className="w-full h-36 object-cover border-b border-slate-800" />
+        <div className="p-6">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-400 mb-3">
+            <Sparkles className="w-4 h-4" />
+            <span>Tanami360 Studio · הרצליה</span>
+          </div>
+          <h3 className="text-lg font-bold text-white mb-2">{tool.promoContextTitle}</h3>
+          <p className="text-sm text-slate-300 leading-relaxed mb-5">{tool.promoContextDesc}</p>
+          <Link
+            href={tool.promoCtaUrl}
+            onClick={() => {
+              playSensoryCue("start");
+              window.dispatchEvent(new CustomEvent("tanami:select-platform", { detail: tool.shortTitle }));
+            }}
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold transition"
+          >
+            <span>{tool.promoCtaText}</span>
+            <ArrowLeft className="w-4 h-4" />
+          </Link>
         </div>
-        <h3 className="text-lg font-bold text-white mb-2">{tool.promoContextTitle}</h3>
-        <p className="text-sm text-slate-300 leading-relaxed mb-5">{tool.promoContextDesc}</p>
-        <Link href={tool.promoCtaUrl} onClick={() => window.dispatchEvent(new CustomEvent("tanami:select-platform", { detail: tool.shortTitle }))} className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold transition">
-          <span>{tool.promoCtaText}</span>
-          <ArrowLeft className="w-4 h-4" />
-        </Link>
       </div>
 
       <div className="rounded-2xl p-6 bg-slate-900/50 border border-slate-800">
@@ -68,8 +159,11 @@ export function StudioLegalFooter() {
     <footer className="border-t border-slate-800/80 mt-16 pt-10 pb-10 bg-slate-950/60 text-xs text-slate-400">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pb-6 border-b border-slate-800/70">
-          <div className="space-y-2">
-            <div className="text-base font-extrabold text-white">Tanami360 Studio</div>
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-2.5">
+              <img src="/brand/logo-mark.webp" alt="Tanami360 Studio" className="w-8 h-8 rounded-lg border border-sky-500/30 object-cover" />
+              <span className="text-base font-extrabold text-white">Tanami360 Studio</span>
+            </div>
             <p className="text-slate-400 leading-relaxed">
               בית תוכנה וסטודיו לאפיון ופיתוח מערכות AI, פלטפורמות SaaS, משרדים אחוריים לעסקים וכלי עיבוד קבצים מאובטחים בדפדפן.
             </p>

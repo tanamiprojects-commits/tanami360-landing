@@ -1,4 +1,5 @@
 "use client";
+import { playSensoryCue } from "@/lib/tanami/sensory-engine";
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -130,7 +131,7 @@ export default function SmartMessageStudio({ mode, onSyncSavedMessages }: SmartM
     setClosingIdx(nextClosing);
     setVariationCount(nextVar);
     setDraftText(buildComposedText(activeCategory, nextOpening, nextClosing, lengthMode, recipientName, customDetail, selectedChips, nextVar));
-    setRefreshedBadge(true);
+    playSensoryCue("start"); setRefreshedBadge(true);
     setTimeout(() => setRefreshedBadge(false), 1800);
   };
 
@@ -143,7 +144,7 @@ export default function SmartMessageStudio({ mode, onSyncSavedMessages }: SmartM
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(draftText);
-      setCopied(true);
+      playSensoryCue("success"); setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {}
   };
@@ -154,7 +155,7 @@ export default function SmartMessageStudio({ mode, onSyncSavedMessages }: SmartM
   };
 
   const handleSaveTemplate = () => {
-    if (!draftText.trim()) return;
+    if (!draftText.trim()) { playSensoryCue("error"); return; }
     const newItem: SavedMessageTemplate = {
       id: `msg_${Date.now()}`,
       title: saveTitle.trim() || `${activeCategory.label} (${new Date().toLocaleDateString("he-IL")})`,
@@ -164,7 +165,7 @@ export default function SmartMessageStudio({ mode, onSyncSavedMessages }: SmartM
     };
     const next = [newItem, ...savedItems];
     setSavedItems(next);
-    setSaveTitle("");
+    playSensoryCue("success"); setSaveTitle("");
     try { localStorage.setItem(STORAGE_KEYS[mode], JSON.stringify(next)); } catch {}
     if (onSyncSavedMessages) onSyncSavedMessages(next);
   };

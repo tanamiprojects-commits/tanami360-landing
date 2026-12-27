@@ -184,6 +184,15 @@ export default function CommandCenterOS() {
   };
 
   return (
+    <>
+      <div className="mb-5 rounded-2xl overflow-hidden border border-sky-500/25 bg-slate-900/90 flex flex-col sm:flex-row items-center gap-4 p-4">
+        <img src="/brand/module-admin.webp" alt="Tanami360 Command Center" className="w-full sm:w-44 h-24 rounded-xl object-cover border border-slate-800 shrink-0" />
+        <div className="space-y-1 text-right">
+          <div className="text-xs font-bold text-sky-400">Tanami360 BackOffice OS • מרכז שליטה וצמיחה</div>
+          <div className="text-base font-extrabold text-white">ניהול תשתיות, תבניות מותג, מפתחות אינטגרציה וביקורות</div>
+          <p className="text-xs text-slate-400">כל פעולה מלווה בחיווי צלילי וויזואלי מאומת (ניתנת להשתקה מלאה מסרגל הניווט העליון).</p>
+        </div>
+      </div>
     <div dir="rtl" className="space-y-6 text-slate-100">
       {/* סרגל פיקוד עליון בסגנון Windows Workspace OS */}
       <div className="rounded-3xl bg-gradient-to-l from-slate-900 via-slate-900 to-sky-950/50 border border-sky-500/30 p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -373,5 +382,6 @@ export default function CommandCenterOS() {
         </div>
       )}
     </div>
+    </>
   );
 }

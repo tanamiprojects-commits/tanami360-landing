@@ -11,6 +11,7 @@ import { ToolControlsPanel } from "./ToolControlsPanel";
 import { ToolOutputPanel } from "./ToolOutputPanel";
 import { MobileBottomDock } from "./MobileBottomDock";
 import { BrandAuthoritySection } from "./BrandAuthoritySection";
+import { playSensoryCue } from "@/lib/tanami/sensory-engine";
 
 export default function SmartToolsWorkspace({ initialSlug }: { initialSlug?: string }) {
   const [cat, setCat] = useState<ToolCategory | "all">("all");
@@ -50,8 +51,8 @@ export default function SmartToolsWorkspace({ initialSlug }: { initialSlug?: str
     if (auto) { const f = TANAMI_TOOLS.find((x) => x.slug === auto); if (f) setTool(f); }
   };
   const run = async () => {
-    if (!files.length) return setErr("בחר או גרור קובץ תחילה.");
-    setBusy(true); setErr(null); setPct(10);
+    if (!files.length) { playSensoryCue("error"); return setErr("בחר או גרור קובץ תחילה."); }
+    playSensoryCue("start"); setBusy(true); setErr(null); setPct(10);
     try {
       if (tool.slug === "pdf-studio") {
         const r = pdfMode === "merge" ? await mergePdfFiles(files, setPct) : await extractPdfPages(files[0], fromPage, toPage);
@@ -64,7 +65,7 @@ export default function SmartToolsWorkspace({ initialSlug }: { initialSlug?: str
         const r = await compressMediaClientSide(files[0], { mode: mediaMode, targetSizeMb: targetMb }, setPct);
         setMediaOut({ url: URL.createObjectURL(r.blob), name: r.fileName, orig: r.originalSize, next: r.newSize });
       }
-      setDone(true);
+      playSensoryCue("success"); setDone(true);
       try {
         const s = JSON.parse(localStorage.getItem("tanami_tools_telemetry") || "{}");
         s[tool.slug] = (s[tool.slug] || 0) + 1;
@@ -84,7 +85,43 @@ export default function SmartToolsWorkspace({ initialSlug }: { initialSlug?: str
     "from-amber-950/45 via-[#070B14] to-orange-950/30";
   return (
     <div dir="rtl" className={`min-h-screen bg-gradient-to-br ${auraGlow} text-slate-100 pb-24 md:pb-12 transition-colors duration-700`}>
-      <StudioTopBar />
+            <StudioTopBar />
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
+        <div className="relative overflow-hidden rounded-3xl border border-sky-500/25 bg-slate-900/80 shadow-2xl">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
+            <div className="lg:col-span-7 p-6 sm:p-8 space-y-4">
+              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-300">
+                Tanami360 Studio • סביבת עבודה חכמה ומאובטחת 100% בדפדפן
+              </div>
+              <h1 className="text-2xl sm:text-4xl font-black text-white leading-tight">
+                אולר הכלים החכמים בחינם, כספת מוצפנת ומערכות AI לעסקים
+              </h1>
+              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                עיבוד קבצי PDF, מילוי טפסים וחתימה בעברית, מחולל הודעות מקצועי וגיבוי חכם — הכל רץ מקומית בדפדפן שלך באפס העלאה לשרת, לצד אפיון ופיתוח מערכות מותאמות (עוסק פטור • 0% מע״מ).
+              </p>
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSensoryCue("click");
+                    window.dispatchEvent(new CustomEvent("tanami:open-sensory-dict"));
+                  }}
+                  className="rounded-xl border border-sky-400/40 bg-sky-500/15 px-4 py-2.5 text-xs font-bold text-sky-200 hover:bg-sky-500/25 transition"
+                >
+                  📖 פתח מילון אפקטים, צלילים ופעולות המותג
+                </button>
+              </div>
+            </div>
+            <div className="lg:col-span-5 h-56 sm:h-72 lg:h-full">
+              <img
+                src="/brand/hero-studio.webp"
+                alt="Tanami360 Studio Workspace"
+                className="w-full h-full object-cover border-t lg:border-t-0 lg:border-r border-slate-800"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
       <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-8">
         <div className="text-center max-w-3xl mx-auto mb-8">
           <h1 className="text-3xl sm:text-5xl font-extrabold text-white mb-3">אולר הכלים החכמים של <span className="bg-gradient-to-l from-sky-400 to-indigo-400 bg-clip-text text-transparent">Tanami360</span></h1>

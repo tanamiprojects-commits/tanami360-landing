@@ -34,7 +34,7 @@ const BUILTIN_CASE_STUDIES = [
   },
 ];
 
-export default function SocialProofHub() {
+export default function SocialProofHub({ compact = false }: { compact?: boolean }) {
   const [reviews, setReviews] = useState<VerifiedReview[]>([]);
   const [formOpen, setFormOpen] = useState(false);
   const [authorName, setAuthorName] = useState("");

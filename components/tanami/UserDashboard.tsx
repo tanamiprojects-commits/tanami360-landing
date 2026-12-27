@@ -218,7 +218,7 @@ export function UserDashboard() {
         </section>
       </main>
 
-      <SocialProofHub />
+      <SocialProofHub compact={true} />
       <StudioLegalFooter />
     </div>
   );

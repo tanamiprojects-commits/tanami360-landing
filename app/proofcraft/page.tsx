@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import { FolderLock, Sparkles, ShieldAlert, Wrench, ShieldCheck, Coins, Briefcase, BookMarked } from "lucide-react";
+import { FolderLock, Sparkles, Wrench, ShieldCheck, Coins, Briefcase, BookMarked } from "lucide-react";
 import ProofCraftContextStudio from "@/components/proofcraft/ProofCraftContextStudio";
 import PromptLibraryHub from "@/components/proofcraft/PromptLibraryHub";
 import ZeroKnowledgeVaultOS from "@/components/proofcraft/ZeroKnowledgeVaultOS";
@@ -11,7 +11,7 @@ import BuilderPortfolioHub from "@/components/proofcraft/BuilderPortfolioHub";
 import { StudioTopBar, StudioLegalFooter } from "@/components/tanami/StudioChrome";
 
 export default function ProofCraftUnifiedPage() {
-  const [tab, setTab] = useState<"context" | "prompts" | "vault" | "affiliate" | "portfolio" | "academy" | "toolkit">("context");
+  const [tab, setTab] = useState<"context" | "prompts" | "vault" | "affiliate" | "portfolio" | "toolkit">("context");
 
   return (
     <div dir="rtl" className="min-h-screen bg-[#070B14] text-slate-100 flex flex-col">
@@ -24,7 +24,7 @@ export default function ProofCraftUnifiedPage() {
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-white">סטודיו הקשר, ספריית פרומפטים, כספת מוצפנת ותיק קישורים שיתופיים</h1>
             <p className="text-sm text-slate-300 max-w-3xl">
-              כל 7 המודולים המלאים של ProofCraft מאוחדים תחת Tanami360 Studio: סטודיו הקשר, ספריית פרומפטים, כספת AES-256, תיק קישורים שיתופיים להכנסות, פרופיל עסקי ותיק עבודות, אקדמיית אבטחה וארגז כלי פיתוח.
+              כל כלי ProofCraft מאוחדים תחת Tanami360 Studio: סטודיו הקשר, ספריית פרומפטים, כספת AES-256 ואקדמיית גיבוי, תיק קישורים שיתופיים להכנסות, פרופיל עסקי ותיק עבודות וארגז כלי פיתוח.
             </p>
           </div>
         </div>
@@ -49,7 +49,7 @@ export default function ProofCraftUnifiedPage() {
             onClick={() => setTab("vault")}
             className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition ${tab === "vault" ? "bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20" : "bg-slate-900 text-amber-300 border border-amber-500/30 hover:border-amber-500/50"}`}
           >
-            <FolderLock className="w-4 h-4" /> כספת מוצפנת (Zero-Knowledge)
+            <FolderLock className="w-4 h-4" /> כספת מוצפנת ואבטחה (Zero-Knowledge)
           </button>
           <button
             type="button"
@@ -67,13 +67,6 @@ export default function ProofCraftUnifiedPage() {
           </button>
           <button
             type="button"
-            onClick={() => setTab("academy")}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition ${tab === "academy" ? "bg-teal-600 text-white shadow-lg shadow-teal-600/20" : "bg-slate-900 text-teal-300 border border-teal-500/30 hover:border-teal-500/50"}`}
-          >
-            <ShieldAlert className="w-4 h-4" /> השיטה ואקדמיית גיבוי
-          </button>
-          <button
-            type="button"
             onClick={() => setTab("toolkit")}
             className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition ${tab === "toolkit" ? "bg-purple-600 text-white shadow-lg shadow-purple-600/20" : "bg-slate-900 text-purple-300 border border-purple-500/30 hover:border-purple-500/50"}`}
           >
@@ -84,10 +77,14 @@ export default function ProofCraftUnifiedPage() {
         <div className="rounded-3xl bg-slate-900/50 border border-slate-800/90 p-4 sm:p-6">
           {tab === "context" && <ProofCraftContextStudio />}
           {tab === "prompts" && <PromptLibraryHub />}
-          {tab === "vault" && <ZeroKnowledgeVaultOS />}
+          {tab === "vault" && (
+            <div className="space-y-8">
+              <ZeroKnowledgeVaultOS />
+              <VaultSecurityAndBackupAcademy isHe={true} />
+            </div>
+          )}
           {tab === "affiliate" && <AffiliatePortfolioHub />}
           {tab === "portfolio" && <BuilderPortfolioHub />}
-          {tab === "academy" && <VaultSecurityAndBackupAcademy isHe={true} />}
           {tab === "toolkit" && <ProofCraftDevToolkit />}
         </div>
       </main>

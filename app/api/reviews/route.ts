@@ -28,22 +28,17 @@ export async function GET() {
       return NextResponse.json({ reviews: [], monetization: null, guides: [] });
     }
     const { data } = await supabase
-      .from("tanami_leads")
-      .select("notes")
-      .eq("source", "public_site_config")
-      .order("created_at", { ascending: false })
-      .limit(1)
+      .from("tanami_os_state")
+      .select("payload")
+      .eq("user_id", "00000000-0000-0000-0000-000000000000")
       .maybeSingle();
 
-    if (data?.notes) {
-      const parsed = JSON.parse(data.notes);
-      return NextResponse.json({
-        reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
-        monetization: parsed.monetization || null,
-        guides: Array.isArray(parsed.guides) ? parsed.guides : [],
-      });
-    }
-    return NextResponse.json({ reviews: [], monetization: null, guides: [] });
+    const parsed = (data?.payload as Record<string, unknown>) || {};
+    return NextResponse.json({
+      reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
+      monetization: parsed.monetization || null,
+      guides: Array.isArray(parsed.guides) ? parsed.guides : [],
+    });
   } catch {
     return NextResponse.json({ reviews: [], monetization: null, guides: [] });
   }

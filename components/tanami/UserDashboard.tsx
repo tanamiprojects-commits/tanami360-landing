@@ -109,9 +109,23 @@ export function UserDashboard() {
       flash("פורמט טוקן לא תקין. יש להזין טוקן שהונפק ע״י מנהל המערכת (מתחיל ב-T360-CF-).");
       return;
     }
-    setProStatus("active");
-    await syncToCloud(tasks, scratchpad, { proStatus: "active", verifiedToken: clean });
-    flash("טוקן הגישה אומת בהצלחה! סביבת Pro Workspace OS מסונכרנת כעת לענן.");
+    setSyncing(true);
+    try {
+      const res = await fetch("/api/user/workspace", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ verifyToken: clean, workspace: { tasks, scratchpad } }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        flash(data?.error || "אימות הטוקן נכשל מול השרת.");
+        return;
+      }
+      setProStatus("active");
+      flash("טוקן הגישה אומת בהצלחה מול השרת! סביבת Pro Workspace OS פעילה ומסונכרנת.");
+    } finally {
+      setSyncing(false);
+    }
   };
 
     const handleImportData = (e: React.ChangeEvent<HTMLInputElement>) => {

@@ -83,7 +83,14 @@ export async function POST(req: Request) {
     }
 
     const currentPayload = (stateRow.payload as Record<string, unknown>) || {};
-    const existingReviews = Array.isArray(currentPayload.reviews) ? currentPayload.reviews : [];
+        const existingReviews = Array.isArray(currentPayload.reviews) ? currentPayload.reviews : [];
+    const tenMinAgo = Date.now() - 600_000;
+    const recentPendingCount = existingReviews.filter(
+      (r: Record<string, unknown>) => r.status === "pending" && new Date(String(r.createdAt || 0)).getTime() > tenMinAgo
+    ).length;
+    if (recentPendingCount >= 5) {
+      return NextResponse.json({ error: "המערכת עמוסה זמנית במשובים ממתינים. נסה שוב בעוד מספר דקות." }, { status: 429 });
+    }
 
     const newReview = {
       id: `rev_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,

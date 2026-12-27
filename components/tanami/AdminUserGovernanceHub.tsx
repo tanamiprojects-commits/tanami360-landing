@@ -180,7 +180,7 @@ export default function AdminUserGovernanceHub() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <input type="text" dir="ltr" value={cf.accountId} onChange={(e) => setCf({ ...cf, accountId: e.target.value })} placeholder="Cloudflare Account ID" className="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-mono" />
           <input type="text" dir="ltr" value={cf.zoneId} onChange={(e) => setCf({ ...cf, zoneId: e.target.value })} placeholder="Zone ID (tanami360.com)" className="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-mono" />
-          <input type="password" dir="ltr" value={cf.apiTokenMasked} onChange={(e) => setCf({ ...cf, apiTokenMasked: e.target.value })} placeholder="Cloudflare API Token" className="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-mono" />
+          <input type="password" dir="ltr" value={cf.apiTokenMasked} onChange={(e) => setCf({ ...cf, apiTokenMasked: e.target.value })} placeholder="Cloudflare Tunnel / Access Policy ID (הסוד שמור ב-ENV)" className="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-mono" />
           <input type="text" dir="ltr" value={cf.accessDomain} onChange={(e) => setCf({ ...cf, accessDomain: e.target.value })} placeholder="https://cloudflareaccess.com" className="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-mono" />
         </div>
         <button type="submit" disabled={loading} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">

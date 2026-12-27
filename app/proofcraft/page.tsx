@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import { FolderLock, Sparkles, ShieldAlert, Wrench, ShieldCheck, Coins, Briefcase } from "lucide-react";
+import { FolderLock, Sparkles, ShieldAlert, Wrench, ShieldCheck, Coins, Briefcase, BookMarked } from "lucide-react";
 import ProofCraftContextStudio from "@/components/proofcraft/ProofCraftContextStudio";
 import PromptLibraryHub from "@/components/proofcraft/PromptLibraryHub";
 import ZeroKnowledgeVaultOS from "@/components/proofcraft/ZeroKnowledgeVaultOS";
@@ -22,9 +22,9 @@ export default function ProofCraftUnifiedPage() {
             <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
               <ShieldCheck className="w-3.5 h-3.5" /> ProofCraft OS • סביבת עבודה, כספת ותיק הכנסות
             </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white">סטודיו הקשר, כספת מוצפנת, תיק קישורים שיתופיים ופרופיל עסקי</h1>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-white">סטודיו הקשר, ספריית פרומפטים, כספת מוצפנת ותיק קישורים שיתופיים</h1>
             <p className="text-sm text-slate-300 max-w-3xl">
-              כל 6 המודולים המלאים של ProofCraft מאוחדים תחת Tanami360 Studio: סטודיו הקשר וניקוי מפתחות, כספת AES-256, תיק קישורים שיתופיים להכנסות, פרופיל עסקי ותיק עבודות, אקדמיית אבטחה וארגז כלי פיתוח.
+              כל 7 המודולים המלאים של ProofCraft מאוחדים תחת Tanami360 Studio: סטודיו הקשר, ספריית פרומפטים, כספת AES-256, תיק קישורים שיתופיים להכנסות, פרופיל עסקי ותיק עבודות, אקדמיית אבטחה וארגז כלי פיתוח.
             </p>
           </div>
         </div>
@@ -36,6 +36,13 @@ export default function ProofCraftUnifiedPage() {
             className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition ${tab === "context" ? "bg-sky-600 text-white shadow-lg shadow-sky-600/20" : "bg-slate-900 text-slate-200 border border-slate-800 hover:border-slate-700"}`}
           >
             <Sparkles className="w-4 h-4" /> סטודיו הקשר (3 תחנות)
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("prompts")}
+            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition ${tab === "prompts" ? "bg-cyan-600 text-white shadow-lg shadow-cyan-600/20" : "bg-slate-900 text-cyan-300 border border-cyan-500/30 hover:border-cyan-500/50"}`}
+          >
+            <BookMarked className="w-4 h-4" /> ספריית פרומפטים ותבניות
           </button>
           <button
             type="button"
@@ -75,7 +82,8 @@ export default function ProofCraftUnifiedPage() {
         </div>
 
         <div className="rounded-3xl bg-slate-900/50 border border-slate-800/90 p-4 sm:p-6">
-          {tab === "context" && <ProofCraftContextStudio />}{tab === "prompts" && <PromptLibraryHub />}
+          {tab === "context" && <ProofCraftContextStudio />}
+          {tab === "prompts" && <PromptLibraryHub />}
           {tab === "vault" && <ZeroKnowledgeVaultOS />}
           {tab === "affiliate" && <AffiliatePortfolioHub />}
           {tab === "portfolio" && <BuilderPortfolioHub />}

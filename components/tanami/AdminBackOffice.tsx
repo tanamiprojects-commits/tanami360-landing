@@ -1,6 +1,7 @@
 "use client";
 import TrustAndMonetizationAdmin from "@/components/tanami/TrustAndMonetizationAdmin";
 import CommandCenterOS from "@/components/tanami/CommandCenterOS";
+import AdminUserGovernanceHub from "@/components/tanami/AdminUserGovernanceHub";
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { Users, FileText, Wrench, Download, Plus, Trash2, Printer, Shield, CheckCircle, ArrowRight } from "lucide-react";
@@ -32,7 +33,7 @@ export interface QuoteRecord {
 }
 
 export default function AdminBackOffice() {
-  const [tab, setTab] = useState<"os" | "crm" | "quotes" | "ledger" | "rights" | "marketing" | "tools" | "ops" | "trust" | "backup">("os");
+  const [tab, setTab] = useState<"os" | "users" | "crm" | "quotes" | "ledger" | "rights" | "marketing" | "tools" | "ops" | "trust" | "backup">("os");
   const [crmList, setCrmList] = useState<CrmRecord[]>([]);
   const [quotes, setQuotes] = useState<QuoteRecord[]>([]);
   const [telemetry, setTelemetry] = useState<Record<string, number | string>>({}); const [ledger, setLedger] = useState<LedgerEntry[]>([]); const [bizType, setBizType] = useState<"עוסק מורשה" | "עוסק פטור" | "חברה בע״מ">("עוסק מורשה");
@@ -144,6 +145,8 @@ export default function AdminBackOffice() {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-8">
         <div className="flex flex-wrap gap-2.5 mb-8">
+                    <button onClick={() => setTab("os")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-extrabold ${tab === "os" ? "bg-gradient-to-l from-sky-500 to-indigo-600 text-white shadow-lg" : "bg-slate-900 text-sky-300 border border-sky-500/40"}`}>מרכז פיקוד ו-Workspace OS</button>
+          <button onClick={() => setTab("users")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-extrabold ${tab === "users" ? "bg-emerald-600 text-white shadow-lg" : "bg-slate-900 text-emerald-300 border border-emerald-500/40"}`}>משתמשים, אישורים וטוקנים</button>
           <button onClick={() => setTab("crm")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "crm" ? "bg-sky-600 text-white" : "bg-slate-900 text-slate-300 border border-slate-800"}`}><Users className="w-4 h-4" /> מעקב לקוחות ואישי ({crmList.length})</button>
           <button onClick={() => setTab("quotes")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "quotes" ? "bg-sky-600 text-white" : "bg-slate-900 text-slate-300 border border-slate-800"}`}><FileText className="w-4 h-4" /> הצעות מחיר ({quotes.length})</button><button onClick={() => setTab("ledger")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "ledger" ? "bg-sky-600 text-white" : "bg-slate-900 text-slate-300 border border-slate-800"}`}>הנה״ח ודיווחים ({ledger.length})</button>
           <button onClick={() => setTab("marketing")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "marketing" ? "bg-amber-500 text-slate-950" : "bg-slate-900 text-amber-300 border border-amber-500/30"}`}>שיווק אורגני ומערבל תכנים</button><button onClick={() => setTab("ops")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "ops" ? "bg-indigo-600 text-white" : "bg-slate-900 text-indigo-300 border border-indigo-500/30"}`}>מרכז שליטה ותחזוקת מותג</button><button onClick={() => setTab("trust")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "trust" ? "bg-emerald-600 text-white" : "bg-slate-900 text-emerald-300 border border-emerald-500/30"}`}>ביקורות, מוניטיזציה ואינטגרציות</button><button onClick={() => setTab("rights")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "rights" ? "bg-emerald-600 text-white" : "bg-slate-900 text-emerald-300 border border-emerald-500/30"}`}>זכויות, רשויות ותבניות</button>
@@ -151,7 +154,7 @@ export default function AdminBackOffice() {
           <button onClick={() => setTab("backup")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "backup" ? "bg-emerald-600 text-white" : "bg-slate-900 text-slate-300 border border-slate-800"}`}><Download className="w-4 h-4" /> גיבוי וסנכרון</button>
         </div>
 
-        {tab === "os" && <CommandCenterOS />}{tab === "crm" && (
+        {tab === "os" && <CommandCenterOS />}{tab === "users" && <AdminUserGovernanceHub />}{tab === "crm" && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <form onSubmit={addCrm} className="lg:col-span-4 bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4">
               <h2 className="text-lg font-bold text-white">הוספת אינטראקציה חדשה</h2>

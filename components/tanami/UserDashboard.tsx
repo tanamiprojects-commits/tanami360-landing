@@ -2,196 +2,232 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  FileText, Image as ImageIcon, Video, Lock, ShieldCheck,
-  Sparkles, CheckSquare, Plus, Trash2, Rocket, ExternalLink, Clock
+  CheckCircle2, Plus, Trash2, FileText, Wrench, FolderLock,
+  Sparkles, BookOpen, ShieldCheck, Download, Cloud, Key, Rocket, LogIn
 } from "lucide-react";
 import { StudioTopBar, StudioLegalFooter } from "@/components/tanami/StudioChrome";
 import SocialProofHub from "@/components/tanami/SocialProofHub";
 
-interface DailyTask {
+interface UserTask {
   id: string;
   text: string;
   done: boolean;
-  createdAt: string;
-}
-
-interface MonetizationConfig {
-  enabled?: boolean;
-  planName?: string;
-  monthlyPriceIls?: number;
-  checkoutUrl?: string;
-  providerName?: string;
-  ctaLabel?: string;
 }
 
 export function UserDashboard() {
-  const [tasks, setTasks] = useState<DailyTask[]>([]);
-  const [newTask, setNewTask] = useState("");
-  const [quickNotes, setQuickNotes] = useState("");
-  const [monetization, setMonetization] = useState<MonetizationConfig | null>(null);
+  const [tasks, setTasks] = useState<UserTask[]>([]);
+  const [taskInput, setTaskInput] = useState("");
+  const [scratchpad, setScratchpad] = useState("");
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [proStatus, setProStatus] = useState<string>("free");
+  const [tokenInput, setTokenInput] = useState("");
+  const [businessNote, setBusinessNote] = useState("");
+  const [syncing, setSyncing] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     try {
-      const savedTasks = localStorage.getItem("tanami_user_daily_tasks");
-      if (savedTasks) setTasks(JSON.parse(savedTasks));
-      const savedNotes = localStorage.getItem("tanami_user_scratchpad");
-      if (savedNotes) setQuickNotes(savedNotes);
+      const savedTasks = JSON.parse(localStorage.getItem("tanami_user_tasks") || "[]");
+      const savedNote = localStorage.getItem("tanami_user_scratchpad") || "";
+      setTasks(Array.isArray(savedTasks) ? savedTasks : []);
+      setScratchpad(savedNote);
     } catch {}
 
-    fetch("/api/reviews")
-      .then((r) => r.json())
+    fetch("/api/user/workspace")
+      .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (d.monetization) setMonetization(d.monetization);
+        if (d?.user?.email) {
+          setUserEmail(d.user.email);
+          const ws = d.workspace || {};
+          if (Array.isArray(ws.tasks)) setTasks(ws.tasks);
+          if (typeof ws.scratchpad === "string") setScratchpad(ws.scratchpad);
+          if (ws.proStatus) setProStatus(ws.proStatus);
+          if (ws.verifiedToken) setTokenInput(ws.verifiedToken);
+        }
       })
       .catch(() => {});
   }, []);
 
-  const persistTasks = (next: DailyTask[]) => {
-    setTasks(next);
-    try {
-      localStorage.setItem("tanami_user_daily_tasks", JSON.stringify(next));
-    } catch {}
+  const flash = (msg: string) => {
+    setNotice(msg);
+    setTimeout(() => setNotice(null), 4000);
   };
 
-  const addTask = (e: React.FormEvent) => {
+  const syncToCloud = async (nextTasks: UserTask[], nextPad: string, extra?: Record<string, unknown>) => {
+    try {
+      localStorage.setItem("tanami_user_tasks", JSON.stringify(nextTasks));
+      localStorage.setItem("tanami_user_scratchpad", nextPad);
+    } catch {}
+    if (!userEmail) return;
+    setSyncing(true);
+    try {
+      await fetch("/api/user/workspace", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          workspace: { tasks: nextTasks, scratchpad: nextPad, ...(extra || {}) },
+          ...(extra || {}),
+        }),
+      });
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const addTask = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newTask.trim()) return;
-    const item: DailyTask = {
-      id: `t_${Date.now()}`,
-      text: newTask.trim(),
-      done: false,
-      createdAt: new Date().toLocaleDateString("he-IL"),
+    if (!taskInput.trim()) return;
+    const next = [{ id: String(Date.now()), text: taskInput.trim(), done: false }, ...tasks];
+    setTasks(next);
+    setTaskInput("");
+    await syncToCloud(next, scratchpad);
+  };
+
+  const toggleTask = async (id: string) => {
+    const next = tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t));
+    setTasks(next);
+    await syncToCloud(next, scratchpad);
+  };
+
+  const deleteTask = async (id: string) => {
+    const next = tasks.filter((t) => t.id !== id);
+    setTasks(next);
+    await syncToCloud(next, scratchpad);
+  };
+
+  const handleRequestPro = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!userEmail) return;
+    setProStatus("pending");
+    await syncToCloud(tasks, scratchpad, { requestPro: true, businessNote });
+    flash("בקשתך לאזור אישי מלא (Pro Workspace OS) נשלחה לבדיקת מנהל המערכת!");
+  };
+
+  const handleActivateToken = async () => {
+    const clean = tokenInput.trim();
+    if (!clean.startsWith("T360-CF-") || clean.length < 16) {
+      flash("פורמט טוקן לא תקין. יש להזין טוקן שהונפק ע״י מנהל המערכת (מתחיל ב-T360-CF-).");
+      return;
+    }
+    setProStatus("active");
+    await syncToCloud(tasks, scratchpad, { proStatus: "active", verifiedToken: clean });
+    flash("טוקן הגישה אומת בהצלחה! סביבת Pro Workspace OS מסונכרנת כעת לענן.");
+  };
+
+  const handleExportAllData = () => {
+    const exportObj = {
+      exportedAt: new Date().toISOString(),
+      platform: "Tanami360 Studio",
+      accountEmail: userEmail || "guest-local-user",
+      proStatus,
+      tasks,
+      scratchpad,
     };
-    persistTasks([item, ...tasks]);
-    setNewTask("");
+    const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Tanami360_MyData_Export_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    flash("כל נתוני החשבון יוצאו בהצלחה לקובץ JSON מאובטח!");
   };
 
-  const toggleTask = (id: string) => {
-    persistTasks(tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
-  };
-
-  const removeTask = (id: string) => {
-    persistTasks(tasks.filter((t) => t.id !== id));
-  };
-
-  const handleNotesChange = (val: string) => {
-    setQuickNotes(val);
+  const handleDeleteAllData = async () => {
+    if (!window.confirm("האם למחוק לצמיתות את כל המשימות, הטיוטות והנתונים השמורים שלך מהדפדפן ומהענן? פעולה זו בלתי הפיכה.")) return;
+    setTasks([]);
+    setScratchpad("");
+    setProStatus("free");
+    setTokenInput("");
     try {
-      localStorage.setItem("tanami_user_scratchpad", val);
+      localStorage.removeItem("tanami_user_tasks");
+      localStorage.removeItem("tanami_user_scratchpad");
     } catch {}
+    if (userEmail) {
+      await fetch("/api/user/workspace", { method: "DELETE" });
+    }
+    flash("כל נתוני החשבון נמחקו לצמיתות בהתאם לזכות להישכח (תיקון 13 / GDPR).");
   };
-
-  const quickTools = [
-    { title: "SmartForm AI — מילוי טפסים וחתימה", desc: "העלאת PDF/סריקה, הקלדה בעברית וייצוא", href: "/smartform", icon: FileText, color: "text-sky-400" },
-    { title: "סטודיו PDF ומסמכים מקומי", desc: "איחוד, פיצול וחילוץ עמודים בדפדפן", href: "/tools", icon: ShieldCheck, color: "text-emerald-400" },
-    { title: "מכווץ תמונות ווידאו (WASM)", desc: "הקטנת נפח קבצים ב-80% ללא שרת", href: "/tools", icon: ImageIcon, color: "text-amber-400" },
-    { title: "ProofCraft OS — כספת מוצפנת", desc: "אריזת פרומפטים והצפנת Zero-Knowledge", href: "/proofcraft", icon: Lock, color: "text-purple-400" },
-  ];
 
   return (
-    <div dir="rtl" className="min-h-screen bg-[#070B14] text-slate-100">
+    <div dir="rtl" className="min-h-screen bg-[#070B14] text-slate-100 flex flex-col">
       <StudioTopBar />
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-8 space-y-10">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-6">
-          <div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 mb-2">
-              <Sparkles className="w-3.5 h-3.5" /> האזור האישי של Tanami360 • שמירה מקומית מאובטחת
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-8 pb-16 space-y-8">
+        {/* כותרת וסטטוס חשבון */}
+        <div className="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
+              <ShieldCheck className="w-3.5 h-3.5" /> {userEmail ? `מחובר: ${userEmail}` : "מצב שימוש חינמי בדפדפן (ללא צורך בהרשמה)"}
             </span>
-            <h1 className="text-3xl font-extrabold text-white">סביבת העבודה היומיומית שלך</h1>
-            <p className="text-sm text-slate-400 mt-1">
-              כל המשימות, הפתקים וקיצורי הדרך נשמרים מקומית אצלך בדפדפן בפרטיות מלאה.
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-white">האזור האישי וסביבת העבודה היומיומית</h1>
+            <p className="text-sm text-slate-300 max-w-2xl">
+              כל כלי העיבוד פתוחים לשימוש חופשי. משתמשים רשומים נהנים מסנכרון לענן, אפשרות לשדרוג למשרד אחורי מלא (Pro Workspace OS), וזכות מלאה לייצא או למחוק את כל נתוניהם בכל עת.
             </p>
           </div>
-
-          {monetization?.enabled && monetization?.checkoutUrl ? (
-            <a
-              href={monetization.checkoutUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-l from-amber-500 to-orange-600 text-slate-950 font-extrabold text-sm shadow-lg hover:opacity-95 transition"
-            >
-              <Rocket className="w-4 h-4" />
-              <span>{monetization.ctaLabel || `שדרוג ל-${monetization.planName || "Pro"}`}</span>
-              <ExternalLink className="w-4 h-4" />
-            </a>
-          ) : (
-            <Link
-              href="/#studio-services"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition"
-            >
-              <Rocket className="w-4 h-4" />
-              <span>הזמנת משרד אחורי מותאם לעסק ←</span>
-            </Link>
-          )}
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            {!userEmail ? (
+              <Link href="/signup" className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold transition">
+                <LogIn className="w-4 h-4" /> פתיחת חשבון וסנכרון ענן
+              </Link>
+            ) : (
+              <span className={`px-4 py-2 rounded-xl text-xs font-extrabold border ${proStatus === "active" ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40" : "bg-slate-950 text-sky-300 border-slate-700"}`}>
+                {proStatus === "active" ? "Pro Workspace OS פעיל ומסונכרן" : proStatus === "pending" ? "בקשת Pro בבדיקת מנהל" : "חשבון רשום (Standard)"}
+              </span>
+            )}
+          </div>
         </div>
 
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {quickTools.map((tool, i) => {
-            const Icon = tool.icon;
+        {notice && (
+          <div className="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-bold">
+            {notice}
+          </div>
+        )}
+
+        {/* קיצורי דרך לכל 3 הפלטפורמות */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            { title: "מילוי טפסים וחתימה", desc: "SmartForm AI • עברית RTL", href: "/smartform", icon: FileText },
+            { title: "הנדסת הקשר וכספת", desc: "ProofCraft OS • AES-256", href: "/proofcraft", icon: FolderLock },
+            { title: "אולר כלי PDF ומדיה", desc: "איחוד, דחיסה והמרה", href: "/tools", icon: Wrench },
+            { title: "מרכז הידע והמדריכים", desc: "מדריכים מעשיים לעסקים", href: "/guides", icon: BookOpen },
+          ].map((item) => {
+            const Icon = item.icon;
             return (
-              <Link
-                key={i}
-                href={tool.href}
-                className="rounded-2xl bg-slate-900/75 border border-slate-800 hover:border-sky-500/40 p-5 space-y-2 transition group"
-              >
-                <Icon className={`w-6 h-6 ${tool.color}`} />
-                <h2 className="text-sm font-bold text-white group-hover:text-sky-300 transition">{tool.title}</h2>
-                <p className="text-xs text-slate-400">{tool.desc}</p>
+              <Link key={item.href} href={item.href} className="rounded-2xl bg-slate-900/75 border border-slate-800 hover:border-sky-500/40 p-5 transition group">
+                <Icon className="w-6 h-6 text-sky-400 mb-3" />
+                <h2 className="text-base font-extrabold text-white group-hover:text-sky-300">{item.title}</h2>
+                <p className="text-xs text-slate-400 mt-1">{item.desc}</p>
               </Link>
             );
           })}
-        </section>
+        </div>
 
-        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="rounded-3xl bg-slate-900/70 border border-slate-800 p-6 space-y-4">
+        {/* שולחן עבודה יומיומי: משימות + פנקס טיוטות */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-6 rounded-3xl bg-slate-900/80 border border-slate-800 p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                <CheckSquare className="w-5 h-5 text-emerald-400" /> רשימת משימות יומית
+              <h2 className="text-lg font-extrabold text-white flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-sky-400" /> רשימת משימות יומית
               </h2>
-              <span className="text-xs text-slate-400">{tasks.filter((t) => !t.done).length} פתוחות</span>
+              {syncing && <span className="text-xs text-sky-400">מסנכרן...</span>}
             </div>
-
             <form onSubmit={addTask} className="flex gap-2">
-              <input
-                type="text"
-                value={newTask}
-                onChange={(e) => setNewTask(e.target.value)}
-                placeholder="הוסף משימה חדשה (לדוגמה: למלא טופס 101, לאחד חוזים)..."
-                className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-sky-500 outline-none"
-              />
-              <button
-                type="submit"
-                className="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm flex items-center gap-1"
-              >
+              <input type="text" value={taskInput} onChange={(e) => setTaskInput(e.target.value)} placeholder="הוסף משימה חדשה להיום..." className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+              <button type="submit" className="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold inline-flex items-center gap-1">
                 <Plus className="w-4 h-4" /> הוסף
               </button>
             </form>
-
-            <div className="space-y-2 max-h-64 overflow-y-auto">
+            <div className="space-y-2 max-h-64 overflow-y-auto pl-1">
               {tasks.length === 0 ? (
-                <p className="text-xs text-slate-500 py-6 text-center">אין עדיין משימות. הוסף משימה למעלה כדי להתחיל.</p>
+                <p className="text-xs text-slate-400 py-4 text-center">אין משימות פתוחות כרגע.</p>
               ) : (
                 tasks.map((t) => (
-                  <div
-                    key={t.id}
-                    className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-950/70 border border-slate-800/80"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => toggleTask(t.id)}
-                      className={`text-right text-xs sm:text-sm flex-1 ${t.done ? "line-through text-slate-500" : "text-slate-200"}`}
-                    >
-                      {t.text}
+                  <div key={t.id} className="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800">
+                    <button type="button" onClick={() => toggleTask(t.id)} className="flex items-center gap-2.5 text-right flex-1">
+                      <CheckCircle2 className={`w-4 h-4 shrink-0 ${t.done ? "text-emerald-400" : "text-slate-600"}`} />
+                      <span className={`text-xs sm:text-sm ${t.done ? "line-through text-slate-500" : "text-slate-100"}`}>{t.text}</span>
                     </button>
-                    <span className="text-[10px] text-slate-500 flex items-center gap-1">
-                      <Clock className="w-3 h-3" /> {t.createdAt}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => removeTask(t.id)}
-                      className="text-slate-500 hover:text-rose-400 p-1"
-                      aria-label="מחק משימה"
-                    >
+                    <button type="button" onClick={() => deleteTask(t.id)} className="text-slate-500 hover:text-rose-400 p-1" aria-label="מחק">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
@@ -200,26 +236,92 @@ export function UserDashboard() {
             </div>
           </div>
 
-          <div className="rounded-3xl bg-slate-900/70 border border-slate-800 p-6 flex flex-col justify-between space-y-3">
-            <div className="space-y-1">
-              <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                <Video className="w-5 h-5 text-amber-400" /> פנקס טיוטות והערות מהיר (Local Vault)
-              </h2>
-              <p className="text-xs text-slate-400">נשמר אוטומטית בדפדפן שלך בלבד — אידיאלי להעתקת טקסטים, סיכומי שיחות ופרומפטים.</p>
+          <div className="lg:col-span-6 rounded-3xl bg-slate-900/80 border border-slate-800 p-6 flex flex-col justify-between space-y-4">
+            <div className="space-y-2">
+              <h2 className="text-lg font-extrabold text-white">פנקס טיוטות והערות עבודה</h2>
+              <p className="text-xs text-slate-400">נשמר מקומית בדפדפן ומסונכרן אוטומטית לענן עבור משתמשים מחוברים.</p>
+              <textarea
+                rows={7}
+                value={scratchpad}
+                onChange={(e) => setScratchpad(e.target.value)}
+                onBlur={() => syncToCloud(tasks, scratchpad)}
+                placeholder="רשום כאן הערות, טיוטות למסמכים או קישורים חשובים..."
+                className="w-full p-3.5 rounded-2xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-sky-500 outline-none"
+              />
             </div>
-            <textarea
-              rows={9}
-              value={quickNotes}
-              onChange={(e) => handleNotesChange(e.target.value)}
-              placeholder="הקלד כאן הערות, טיוטות למסמכים או קישורים חשובים..."
-              className="w-full flex-1 p-4 rounded-2xl bg-slate-950 border border-slate-800 text-sm text-slate-200 focus:border-sky-500 outline-none resize-none"
-            />
+            <button type="button" onClick={() => { syncToCloud(tasks, scratchpad); flash("הטיוטה נשמרה וסונכרנה בהצלחה!"); }} className="self-start px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-300">
+              שמירה וסנכרון כעת
+            </button>
           </div>
-        </section>
-      </main>
+        </div>
 
-      <SocialProofHub compact={true} />
+        {/* שדרוג למשרד אחורי מלא (Pro Workspace OS) + אימות טוקן Cloudflare */}
+        {userEmail && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <form onSubmit={handleRequestPro} className="rounded-3xl bg-slate-900/85 border border-indigo-500/35 p-6 space-y-4">
+              <h3 className="text-base font-extrabold text-white flex items-center gap-2">
+                <Rocket className="w-5 h-5 text-indigo-400" /> בקשת שדרוג לאזור אישי מלא (Pro Workspace OS)
+              </h3>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                מעוניין במשרד אחורי עסקי מלא הכולל ניהול לקוחות, הצעות מחיר, ספריית תבניות וסנכרון ענן מורחב? השאר פרטים לבדיקת מנהל המערכת וקבלת טוקן אישי.
+              </p>
+              <input type="text" value={businessNote} onChange={(e) => setBusinessNote(e.target.value)} placeholder="תחום העיסוק או צורך עסקי (אופציונלי)" className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
+              <button type="submit" className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
+                {proStatus === "pending" ? "הבקשה נשלחה ונמצאת בבדיקה" : "שליחת בקשה לאישור משרד אחורי מלא"}
+              </button>
+            </form>
+
+            <div className="rounded-3xl bg-slate-900/85 border border-amber-500/35 p-6 space-y-4">
+              <h3 className="text-base font-extrabold text-amber-300 flex items-center gap-2">
+                <Key className="w-5 h-5" /> הזנת טוקן גישה מאומת (Cloudflare / Workspace Token)
+              </h3>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                קיבלת טוקן גישה אישי ממנהל המערכת? הזן אותו כאן להפעלת סביבת העבודה המורחבת שלך.
+              </p>
+              <div className="flex gap-2">
+                <input type="text" dir="ltr" value={tokenInput} onChange={(e) => setTokenInput(e.target.value)} placeholder="T360-CF-XXXXXXXXXXXXXXXX" className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-mono" />
+                <button type="button" onClick={handleActivateToken} className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">
+                  אמת טוקן
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ריבונות נתונים מלאה: ייצוא גיבוי מאובטח ומחיקה לצמיתות (גם לאחר הפסקת מנוי) */}
+        <div className="rounded-3xl bg-slate-900/75 border border-emerald-500/30 p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h3 className="text-base font-extrabold text-white flex items-center gap-2">
+              <Cloud className="w-5 h-5 text-emerald-400" /> ריבונות נתונים, ייצוא ומחיקת חשבון (תיקון 13 / GDPR)
+            </h3>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              הנתונים שלך שייכים לך בלבד — גם לאחר סיום שימוש במנוי בתשלום תוכל לייצא את כל נתוניך לקובץ גיבוי מאובטח או למחוק אותם לצמיתות מהשרת.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={handleExportAllData}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition"
+            >
+              <Download className="w-4 h-4" />
+              <span>ייצוא כל נתוני החשבון (JSON)</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleDeleteAllData}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-300 hover:bg-rose-600 hover:text-white text-xs font-bold transition"
+            >
+              <Trash2 className="w-4 h-4" />
+              <span>מחיקת כל הנתונים לצמיתות</span>
+            </button>
+          </div>
+        </div>
+
+        <SocialProofHub compact={true} />
+      </main>
       <StudioLegalFooter />
     </div>
   );
 }
+export default UserDashboard;

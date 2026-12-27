@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { StudioTopBar, StudioLegalFooter } from "@/components/tanami/StudioChrome";
 import SocialProofHub from "@/components/tanami/SocialProofHub";
+import SmartBackupStudio from "@/components/tanami/SmartBackupStudio";
 
 interface UserTask {
   id: string;
@@ -350,6 +351,14 @@ export function UserDashboard() {
             </button>
           </div>
         </div>
+
+        <SmartBackupStudio
+          mode="user"
+          onExportSystemJson={handleExportAllData}
+          onSyncBackupHistory={(entries) => {
+            syncToCloud(tasks, scratchpad, { backupHistory: entries });
+          }}
+        />
 
         <SocialProofHub compact={true} />
       </main>

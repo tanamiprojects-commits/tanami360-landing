@@ -37,6 +37,28 @@ export const TOOL_CATEGORIES: { id: ToolCategory | "all"; label: string }[] = [
 
 export const TANAMI_TOOLS: TanamiToolItem[] = [
   {
+    slug: "smart-backup",
+    title: "מרכז גיבוי חכם, סינון כפילויות וחיבור כונן חיצוני",
+    shortTitle: "גיבוי חכם וסינון קבצים",
+    description: "סרוק תיקיות או קבצים מכל כונן במחשב, זהה כפילויות לפי SHA-256 בדפדפן, והפק פקודות PowerShell חכמות לכונן חיצוני.",
+    longDescription: "מנוע גיבוי חכם מבית Tanami360 Studio הפועל 100% בדפדפן ללא העלאת קבצים לשרת: סריקת קבצים מכל כונן חיצוני או מקומי, איתור כפילויות, סימון ידני לפני אישור, ומחולל פקודות PowerShell לניקוי גיבויים ישנים ושמירה מאובטחת.",
+    category: "ai-platforms",
+    categoryLabel: "פלטפורמות AI של הסטודיו",
+    badge: "100% מקומי",
+    keywords: ["גיבוי חכם", "זיהוי קבצים כפולים", "גיבוי לכונן חיצוני", "PowerShell גיבוי", "SHA-256"],
+    accentColor: "from-emerald-500 to-teal-600",
+    nextStepSlug: "custom-os-builder",
+    nextStepLabel: "רוצה משרד אחורי אישי עם סנכרון מלא? להזמנה",
+    promoContextTitle: "שמור את היסטוריית הגיבויים והכלים שלך באזור האישי",
+    promoContextDesc: "פתח אזור אישי חינמי או שדרג ל-Pro Workspace OS כדי לסנכרן משימות, טוקני גישה ויומני גיבוי בענן מאובטח.",
+    promoCtaText: "למעבר לאזור האישי שלך",
+    promoCtaUrl: "/dashboard",
+    faqs: [
+      { q: "האם הקבצים שלי עולים לשרת בזמן הסריקה?", a: "לא. כל סריקת הקבצים וחישוב חתימות ה-SHA-256 מתבצעים 100% מקומית בדפדפן שלך." },
+      { q: "האם אפשר לחבר כונן חיצוני ולמחוק גיבויים ישנים אוטומטית?", a: "כן. מחולל ה-PowerShell המובנה מאפשר לבחור כל נתיב יעד (כמו D:\\GIBUI.MUTAG) ולנקות גיבויים עודפים בבטחה." }
+    ]
+  },
+  {
     slug: "custom-os-builder",
     title: "בניית משרד אחורי ומרכז שליטה אישי או עסקי בהתאמה אישית",
     shortTitle: "הזמנת משרד אחורי אישי",

@@ -2,6 +2,7 @@
 import TrustAndMonetizationAdmin from "@/components/tanami/TrustAndMonetizationAdmin";
 import CommandCenterOS from "@/components/tanami/CommandCenterOS";
 import AdminUserGovernanceHub from "@/components/tanami/AdminUserGovernanceHub";
+import SmartBackupStudio from "@/components/tanami/SmartBackupStudio";
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { Users, FileText, Wrench, Download, Plus, Trash2, Printer, Shield, CheckCircle, ArrowRight } from "lucide-react";
@@ -300,11 +301,16 @@ export default function AdminBackOffice() {
         )}
 
         {tab === "backup" && (
-          <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-8 max-w-2xl">
-            <div className="flex items-center gap-2 text-emerald-400 font-bold text-lg mb-2"><CheckCircle className="w-5 h-5" /><span>מרכז גיבויים והגנת נתונים</span></div>
-            <p className="text-sm text-slate-300 mb-6">ייצא בלחיצת כפתור קובץ גיבוי מלא (JSON) של כל לקוחות ה-CRM, המשימות האישיות, הצעות המחיר ונתוני השימוש.</p>
-            <button onClick={exportBackup} className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm"><Download className="w-4 h-4" /> הורד גיבוי מלא למחשב עכשיו</button>
-          </div>
+          <SmartBackupStudio
+            mode="admin"
+            onExportSystemJson={exportBackup}
+            onSyncBackupHistory={(entries) => {
+              try {
+                localStorage.setItem("tanami_admin_backup_audit_v1", JSON.stringify(entries));
+                window.dispatchEvent(new Event("tanami:cloud-push"));
+              } catch {}
+            }}
+          />
         )}
       </main>
     </div>

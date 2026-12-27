@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { FolderLock, Sparkles, ShieldAlert, Wrench, ShieldCheck, Coins, Briefcase } from "lucide-react";
 import ProofCraftContextStudio from "@/components/proofcraft/ProofCraftContextStudio";
+import PromptLibraryHub from "@/components/proofcraft/PromptLibraryHub";
 import ZeroKnowledgeVaultOS from "@/components/proofcraft/ZeroKnowledgeVaultOS";
 import VaultSecurityAndBackupAcademy from "@/components/proofcraft/VaultSecurityAndBackupAcademy";
 import ProofCraftDevToolkit from "@/components/proofcraft/ProofCraftDevToolkit";
@@ -10,7 +11,7 @@ import BuilderPortfolioHub from "@/components/proofcraft/BuilderPortfolioHub";
 import { StudioTopBar, StudioLegalFooter } from "@/components/tanami/StudioChrome";
 
 export default function ProofCraftUnifiedPage() {
-  const [tab, setTab] = useState<"context" | "vault" | "affiliate" | "portfolio" | "academy" | "toolkit">("context");
+  const [tab, setTab] = useState<"context" | "prompts" | "vault" | "affiliate" | "portfolio" | "academy" | "toolkit">("context");
 
   return (
     <div dir="rtl" className="min-h-screen bg-[#070B14] text-slate-100 flex flex-col">
@@ -74,7 +75,7 @@ export default function ProofCraftUnifiedPage() {
         </div>
 
         <div className="rounded-3xl bg-slate-900/50 border border-slate-800/90 p-4 sm:p-6">
-          {tab === "context" && <ProofCraftContextStudio />}
+          {tab === "context" && <ProofCraftContextStudio />}{tab === "prompts" && <PromptLibraryHub />}
           {tab === "vault" && <ZeroKnowledgeVaultOS />}
           {tab === "affiliate" && <AffiliatePortfolioHub />}
           {tab === "portfolio" && <BuilderPortfolioHub />}

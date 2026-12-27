@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import VaultSecurityAndBackupAcademy from "@/components/proofcraft/VaultSecurityAndBackupAcademy";
 import { Accessibility, CheckCircle2, ChevronDown, ChevronUp, Copy, Edit3, Eye, EyeOff, FileSpreadsheet, FolderLock, Globe, KeyRound, Lock, Plus, Printer, RefreshCw, RotateCcw, ShieldCheck, Unlock } from "lucide-react";
 import { useStudioLang } from "@/lib/proofcraft/i18n-engine";
+import { playSensoryCue } from "@/lib/tanami/sensory-engine";
 import { supabase } from "@/lib/proofcraft/supabase";
 import { CipherAlgo, decryptVaultJson, EncryptedVaultBlob, encryptVaultJson, recoverVaultWithCode } from "@/lib/proofcraft/zero-knowledge-crypto";
 import { generateCustomPassword, VAULT_QUICK_TEMPLATES } from "@/lib/proofcraft/vault-templates-engine";
@@ -109,6 +110,7 @@ export default function ZeroKnowledgeVaultOS({ userId }: { userId?: string | nul
       const onBip = (e: Event) => { e.preventDefault(); setInstallPromptEvt(e as unknown as { prompt: () => Promise<void> }); }; window.addEventListener("beforeinstallprompt", onBip);
       const raw = localStorage.getItem(storageKey);
       if (raw) { const parsed = JSON.parse(raw); setBlob(parsed); if (parsed.algo) setCipherAlgo(parsed.algo); }
+      fetch("/api/user/workspace").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.workspace?.encryptedVaultBlob && !raw) { setBlob(d.workspace.encryptedVaultBlob); localStorage.setItem(storageKey, JSON.stringify(d.workspace.encryptedVaultBlob)); } }).catch(() => {});
     } catch {}
     (async () => {
       try {
@@ -154,6 +156,8 @@ export default function ZeroKnowledgeVaultOS({ userId }: { userId?: string | nul
     const payload = JSON.stringify({ entries: nextEntries, subVaults: subsToSave });
     const nextBlob = await encryptVaultJson(payload, (customPass || passphrase).trim(), cipherAlgo, customRec !== undefined ? customRec : recoveryKey);
     localStorage.setItem(storageKey, JSON.stringify(nextBlob));
+    playSensoryCue("success");
+    fetch("/api/user/workspace", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ workspace: { encryptedVaultBlob: nextBlob } }) }).catch(() => {});
     setBlob(nextBlob);
   };
 
@@ -183,10 +187,10 @@ export default function ZeroKnowledgeVaultOS({ userId }: { userId?: string | nul
         setInfoMsg(isHe ? "הכספת הראשית הוקמה ונפתחה! שמור את תעודת מפתח המאסטר למעלה." : "Master Vault created & unlocked!");
       } else {
         const plain = await decryptVaultJson(blob, activePass);
-        setPassphrase(activePass); parseDecryptedPayload(plain); setUnlocked(true); setActiveTab("items");
+        playSensoryCue("success"); setPassphrase(activePass); parseDecryptedPayload(plain); setUnlocked(true); setActiveTab("items");
         setInfoMsg(isHe ? "הכספת הראשית פוענחה בהצלחה!" : "Master Vault decrypted!");
       }
-    } catch { setErrorMsg(isHe ? "סיסמת מאסטר שגויה." : "Wrong master passphrase."); }
+    } catch { playSensoryCue("error"); setErrorMsg(isHe ? "סיסמת מאסטר שגויה." : "Wrong master passphrase."); }
   };
   const handleCreateSubVault = async () => {
     setErrorMsg("");

@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import JSZip from "jszip";
+import { playSensoryCue } from "@/lib/tanami/sensory-engine";
 import Link from "next/link";
 import {
   ShieldCheck,
@@ -45,6 +47,7 @@ export interface BackupProfile {
 }
 
 interface ScannedFileItem {
+  rawFile: File;
   id: string;
   name: string;
   relativePath: string;
@@ -136,6 +139,7 @@ export default function SmartBackupStudio({
       localStorage.setItem(PROFILE_KEY[mode], JSON.stringify(nextProfiles));
     } catch {}
     if (onSyncBackupHistory) onSyncBackupHistory(nextHistory, nextProfiles);
+    fetch("/api/user/workspace", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ workspace: { backupAudit: nextHistory, backupProfiles: nextProfiles } }) }).catch(() => {});
   };
 
   const addAudit = (target: string, presetLabel: string, count: number, sizeKb: number, note: string) => {
@@ -245,7 +249,7 @@ export default function SmartBackupStudio({
   const handleFilesSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const fileList = e.target.files;
     if (!fileList || fileList.length === 0) return;
-    setScanning(true);
+    playSensoryCue("start"); setScanning(true);
     const seen = new Set<string>();
     const items: ScannedFileItem[] = [];
     for (let i = 0; i < fileList.length; i++) {
@@ -254,6 +258,7 @@ export default function SmartBackupStudio({
       const isDup = seen.has(hash);
       seen.add(hash);
       items.push({
+        rawFile: f,
         id: `${i}_${f.name}_${f.lastModified}`,
         name: f.name,
         relativePath: f.name,
@@ -265,11 +270,28 @@ export default function SmartBackupStudio({
       });
     }
     setScannedFiles(items);
-    setScanning(false);
+    setScanning(false); playSensoryCue("success");
     setBanner(`נסרקו ${items.length} קבצים (${items.filter((x) => x.isDuplicate).length} כפולים סוננו אוטומטית).`);
   };
 
   const selectedFiles = useMemo(() => scannedFiles.filter((f) => f.selected), [scannedFiles]);
+
+  const downloadCleanZip = async () => {
+    if (selectedFiles.length === 0) { playSensoryCue("error"); return; }
+    playSensoryCue("start");
+    const zip = new JSZip();
+    selectedFiles.forEach((f) => zip.file(f.name, f.rawFile));
+    const blob = await zip.generateAsync({ type: "blob" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Tanami360_CleanBackup_${new Date().toISOString().slice(0, 10)}.zip`;
+    a.click();
+    URL.revokeObjectURL(url);
+    playSensoryCue("success");
+    addAudit("Browser ZIP", "Clean Deduplicated Archive", selectedFiles.length, Math.round(blob.size / 1024), "הורדת ארכיון ZIP נקי ללא כפילויות");
+    setBanner(`הופק ארכיון ZIP נקי הכולל ${selectedFiles.length} קבצים מאומתים ללא כפילויות!`);
+  };
 
   const downloadManifest = () => {
     const payload = {
@@ -499,7 +521,7 @@ export default function SmartBackupStudio({
                   </label>
                 ))}
               </div>
-              <button type="button" onClick={downloadManifest} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold">
+              <button type="button" onClick={downloadCleanZip} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black"><Download className="w-3.5 h-3.5" /><span>הורד ארכיון ZIP נקי ({selectedFiles.length})</span></button><button type="button" onClick={downloadManifest} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold">
                 <Download className="w-3.5 h-3.5" />
                 <span>הורד דוח אימות קבצים ({selectedFiles.length} מאושרים)</span>
               </button>

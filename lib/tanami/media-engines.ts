@@ -1,4 +1,4 @@
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, rgb, StandardFonts, degrees } from "pdf-lib";
 import JSZip from "jszip";
 
 export interface OptimizedImageResult {
@@ -7,6 +7,8 @@ export interface OptimizedImageResult {
   originalSize: number;
   newSize: number;
   savedPercent: number;
+  width: number;
+  height: number;
   blob: Blob;
   previewUrl: string;
 }
@@ -15,7 +17,7 @@ export async function optimizeImagesBatch(
   files: File[],
   options: {
     format: "image/webp" | "image/jpeg" | "image/png";
-    quality: number; // 0.1 - 1.0
+    quality: number;
     maxWidth?: number;
   },
   onProgress?: (percent: number) => void
@@ -35,7 +37,7 @@ export async function optimizeImagesBatch(
     let width = bitmap.width;
     let height = bitmap.height;
 
-    if (options.maxWidth && width > options.maxWidth) {
+    if (options.maxWidth && options.maxWidth > 0 && width > options.maxWidth) {
       height = Math.round((height * options.maxWidth) / width);
       width = options.maxWidth;
     }
@@ -70,6 +72,8 @@ export async function optimizeImagesBatch(
       originalSize: file.size,
       newSize: blob.size,
       savedPercent,
+      width,
+      height,
       blob,
       previewUrl: URL.createObjectURL(blob),
     });
@@ -86,9 +90,56 @@ export async function optimizeImagesBatch(
   return { results, zipBlob };
 }
 
+export interface PdfEnhanceOptions {
+  rotateDeg?: 0 | 90 | 180 | 270;
+  watermarkText?: string;
+  addPageNumbers?: boolean;
+}
+
+async function applyPdfEnhancements(doc: PDFDocument, opts?: PdfEnhanceOptions) {
+  if (!opts) return;
+  const pages = doc.getPages();
+  const font = await doc.embedFont(StandardFonts.HelveticaBold);
+  const total = pages.length;
+
+  pages.forEach((page, idx) => {
+    if (opts.rotateDeg) {
+      const current = page.getRotation().angle;
+      page.setRotation(degrees((current + opts.rotateDeg) % 360));
+    }
+
+    const { width, height } = page.getSize();
+
+    if (opts.watermarkText && opts.watermarkText.trim()) {
+      const wm = opts.watermarkText.trim().slice(0, 42);
+      page.drawText(wm, {
+        x: Math.max(40, width * 0.18),
+        y: height * 0.48,
+        size: 32,
+        font,
+        color: rgb(0.45, 0.55, 0.7),
+        opacity: 0.22,
+        rotate: degrees(32),
+      });
+    }
+
+    if (opts.addPageNumbers) {
+      const label = `Page ${idx + 1} / ${total}  |  Tanami360 Studio`;
+      page.drawText(label, {
+        x: Math.max(24, width / 2 - 75),
+        y: 18,
+        size: 9,
+        font,
+        color: rgb(0.35, 0.4, 0.48),
+      });
+    }
+  });
+}
+
 export async function mergePdfFiles(
   files: File[],
-  onProgress?: (percent: number) => void
+  onProgress?: (percent: number) => void,
+  enhance?: PdfEnhanceOptions
 ): Promise<{ blob: Blob; pageCount: number; fileName: string }> {
   const mergedPdf = await PDFDocument.create();
 
@@ -100,22 +151,26 @@ export async function mergePdfFiles(
       donorPdf.getPageIndices()
     );
     copiedPages.forEach((page) => mergedPdf.addPage(page));
-    onProgress?.(Math.round(((i + 1) / files.length) * 100));
+    onProgress?.(Math.round(((i + 1) / files.length) * 90));
   }
+
+  await applyPdfEnhancements(mergedPdf, enhance);
+  onProgress?.(100);
 
   const pdfBytes = await mergedPdf.save();
   const blob = new Blob([new Uint8Array(pdfBytes)], { type: "application/pdf" });
   return {
     blob,
     pageCount: mergedPdf.getPageCount(),
-    fileName: `Tanami360_Merged_${Date.now()}.pdf`,
+    fileName: `Tanami360_Pro_PDF_${Date.now()}.pdf`,
   };
 }
 
 export async function extractPdfPages(
   file: File,
   fromPage: number,
-  toPage: number
+  toPage: number,
+  enhance?: PdfEnhanceOptions
 ): Promise<{ blob: Blob; pageCount: number; fileName: string }> {
   const arrayBuffer = await file.arrayBuffer();
   const srcPdf = await PDFDocument.load(arrayBuffer);
@@ -130,6 +185,8 @@ export async function extractPdfPages(
 
   const copied = await newPdf.copyPages(srcPdf, indices);
   copied.forEach((page) => newPdf.addPage(page));
+
+  await applyPdfEnhancements(newPdf, enhance);
 
   const pdfBytes = await newPdf.save();
   const blob = new Blob([new Uint8Array(pdfBytes)], { type: "application/pdf" });
@@ -146,7 +203,9 @@ export async function compressMediaClientSide(
   options: {
     mode: "video-compress" | "audio-only";
     targetSizeMb?: number;
-    qualityScale?: number; // 0.4 - 0.9
+    qualityScale?: number;
+    trimStartSec?: number;
+    trimEndSec?: number;
   },
   onProgress?: (percent: number) => void
 ): Promise<{ blob: Blob; fileName: string; originalSize: number; newSize: number }> {
@@ -159,14 +218,21 @@ export async function compressMediaClientSide(
     video.crossOrigin = "anonymous";
 
     video.onloadedmetadata = () => {
-      const duration = Math.max(1, video.duration || 5);
+      const fullDuration = Math.max(1, video.duration || 5);
+      const startSec = Math.max(0, Math.min(options.trimStartSec ?? 0, fullDuration - 0.5));
+      const endSec =
+        options.trimEndSec && options.trimEndSec > startSec
+          ? Math.min(options.trimEndSec, fullDuration)
+          : fullDuration;
+      const clipDuration = Math.max(0.5, endSec - startSec);
+
       const scale = options.qualityScale ?? 0.65;
       const width = Math.max(320, Math.round(video.videoWidth * scale));
       const height = Math.max(180, Math.round(video.videoHeight * scale));
 
       const targetBitsPerSec = options.targetSizeMb
-        ? Math.max(250_000, Math.floor((options.targetSizeMb * 8 * 1024 * 1024 * 0.85) / duration))
-        : Math.max(450_000, Math.floor((file.size * 8 * 0.45) / duration));
+        ? Math.max(250_000, Math.floor((options.targetSizeMb * 8 * 1024 * 1024 * 0.85) / clipDuration))
+        : Math.max(450_000, Math.floor((file.size * 8 * 0.45) / fullDuration));
 
       const canvas = document.createElement("canvas");
       canvas.width = width;
@@ -209,10 +275,9 @@ export async function compressMediaClientSide(
         audioCtx.close().catch(() => {});
         const outBlob = new Blob(chunks, { type: mimeType });
         const baseName = file.name.replace(/\.[^/.]+$/, "");
-        const ext = options.mode === "audio-only" ? "webm" : "webm";
         resolve({
           blob: outBlob,
-          fileName: `${baseName}_Tanami360.${ext}`,
+          fileName: `${baseName}_Tanami360Pro.webm`,
           originalSize: file.size,
           newSize: outBlob.size,
         });
@@ -223,19 +288,28 @@ export async function compressMediaClientSide(
         reject(new Error("שגיאה בעיבוד המדיה בדפדפן"));
       };
 
-      const renderFrame = () => {
-        if (video.paused || video.ended) return;
-        if (options.mode === "video-compress" && ctx) {
-          ctx.drawImage(video, 0, 0, width, height);
-        }
-        onProgress?.(Math.min(99, Math.round((video.currentTime / duration) * 100)));
-        requestAnimationFrame(renderFrame);
-      };
-
-      video.onended = () => {
+      const finishEarly = () => {
+        video.pause();
         onProgress?.(100);
         if (recorder.state !== "inactive") recorder.stop();
       };
+
+      const renderFrame = () => {
+        if (video.paused || video.ended) return;
+        if (video.currentTime >= endSec) {
+          finishEarly();
+          return;
+        }
+        if (options.mode === "video-compress" && ctx) {
+          ctx.drawImage(video, 0, 0, width, height);
+        }
+        const elapsed = Math.max(0, video.currentTime - startSec);
+        onProgress?.(Math.min(99, Math.round((elapsed / clipDuration) * 100)));
+        requestAnimationFrame(renderFrame);
+      };
+
+      video.onended = finishEarly;
+      video.currentTime = startSec;
 
       recorder.start(250);
       video

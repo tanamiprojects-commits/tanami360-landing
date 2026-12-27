@@ -26,15 +26,22 @@ export default function SmartToolsWorkspace({ initialSlug }: { initialSlug?: str
   const [pdfMode, setPdfMode] = useState<"merge" | "split">("merge");
   const [fromPage, setFromPage] = useState(1);
   const [toPage, setToPage] = useState(2);
+  const [pdfRotate, setPdfRotate] = useState<0 | 90 | 180 | 270>(0);
+  const [pdfWatermark, setPdfWatermark] = useState("");
+  const [pdfPageNumbers, setPdfPageNumbers] = useState(false);
   const [pdfOut, setPdfOut] = useState<{ url: string; name: string; pages: number; size: number } | null>(null);
 
   const [imgFormat, setImgFormat] = useState<"image/webp" | "image/jpeg" | "image/png">("image/webp");
   const [imgQuality, setImgQuality] = useState(0.8);
+  const [imgMaxWidth, setImgMaxWidth] = useState(0);
   const [imgResults, setImgResults] = useState<OptimizedImageResult[]>([]);
   const [zipUrl, setZipUrl] = useState<string | null>(null);
 
   const [mediaMode, setMediaMode] = useState<"video-compress" | "audio-only">("video-compress");
   const [targetMb, setTargetMb] = useState(15);
+  const [mediaScale, setMediaScale] = useState(0.65);
+  const [trimStart, setTrimStart] = useState(0);
+  const [trimEnd, setTrimEnd] = useState(0);
   const [mediaOut, setMediaOut] = useState<{ url: string; name: string; orig: number; next: number } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const workspaceBoxRef = useRef<HTMLElement>(null);
@@ -55,14 +62,14 @@ export default function SmartToolsWorkspace({ initialSlug }: { initialSlug?: str
     playSensoryCue("start"); setBusy(true); setErr(null); setPct(10);
     try {
       if (tool.slug === "pdf-studio") {
-        const r = pdfMode === "merge" ? await mergePdfFiles(files, setPct) : await extractPdfPages(files[0], fromPage, toPage);
+        const enh = { rotateDeg: pdfRotate, watermarkText: pdfWatermark, addPageNumbers: pdfPageNumbers }; const r = pdfMode === "merge" ? await mergePdfFiles(files, setPct, enh) : await extractPdfPages(files[0], fromPage, toPage, enh);
         setPdfOut({ url: URL.createObjectURL(r.blob), name: r.fileName, pages: r.pageCount, size: r.blob.size });
       } else if (tool.slug === "image-optimizer") {
-        const r = await optimizeImagesBatch(files, { format: imgFormat, quality: imgQuality, maxWidth: 1920 }, setPct);
+        const r = await optimizeImagesBatch(files, { format: imgFormat, quality: imgQuality, maxWidth: imgMaxWidth > 0 ? imgMaxWidth : undefined }, setPct);
         setImgResults(r.results);
         if (r.zipBlob) setZipUrl(URL.createObjectURL(r.zipBlob));
       } else if (tool.slug === "media-compressor") {
-        const r = await compressMediaClientSide(files[0], { mode: mediaMode, targetSizeMb: targetMb }, setPct);
+        const r = await compressMediaClientSide(files[0], { mode: mediaMode, targetSizeMb: targetMb, qualityScale: mediaScale, trimStartSec: trimStart, trimEndSec: trimEnd > 0 ? trimEnd : undefined }, setPct);
         setMediaOut({ url: URL.createObjectURL(r.blob), name: r.fileName, orig: r.originalSize, next: r.newSize });
       }
       playSensoryCue("success"); setDone(true);
@@ -183,7 +190,7 @@ export default function SmartToolsWorkspace({ initialSlug }: { initialSlug?: str
                   </div>
                 )}
 
-                <ToolControlsPanel slug={tool.slug} pdfMode={pdfMode} setPdfMode={setPdfMode} fromPage={fromPage} setFromPage={setFromPage} toPage={toPage} setToPage={setToPage} imgFormat={imgFormat} setImgFormat={setImgFormat} imgQuality={imgQuality} setImgQuality={setImgQuality} mediaMode={mediaMode} setMediaMode={setMediaMode} targetMb={targetMb} setTargetMb={setTargetMb} />
+                <ToolControlsPanel slug={tool.slug} pdfMode={pdfMode} setPdfMode={setPdfMode} fromPage={fromPage} setFromPage={setFromPage} toPage={toPage} setToPage={setToPage} imgFormat={imgFormat} setImgFormat={setImgFormat} imgQuality={imgQuality} setImgQuality={setImgQuality} mediaMode={mediaMode} setMediaMode={setMediaMode} targetMb={targetMb} setTargetMb={setTargetMb} pdfRotate={pdfRotate} setPdfRotate={setPdfRotate} pdfWatermark={pdfWatermark} setPdfWatermark={setPdfWatermark} pdfPageNumbers={pdfPageNumbers} setPdfPageNumbers={setPdfPageNumbers} imgMaxWidth={imgMaxWidth} setImgMaxWidth={setImgMaxWidth} mediaScale={mediaScale} setMediaScale={setMediaScale} trimStart={trimStart} setTrimStart={setTrimStart} trimEnd={trimEnd} setTrimEnd={setTrimEnd} />
 
                 <button type="button" disabled={busy || !files.length} onClick={run} className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-l from-sky-500 to-indigo-600 disabled:opacity-40 text-white font-bold text-base shadow-lg">
                   {busy ? `מעבד בדפדפן... ${pct}%` : "הפעל עיבוד מיידי בדפדפן"}

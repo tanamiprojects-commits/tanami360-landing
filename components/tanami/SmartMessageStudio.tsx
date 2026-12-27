@@ -63,6 +63,7 @@ export default function SmartMessageStudio({ mode, onSyncSavedMessages }: SmartM
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) setSavedItems(parsed);
+      fetch("/api/user/workspace").then((r) => (r.ok ? r.json() : null)).then((d) => { if (Array.isArray(d?.workspace?.savedMessageTemplates) && d.workspace.savedMessageTemplates.length > 0) setSavedItems(d.workspace.savedMessageTemplates); }).catch(() => {});
       }
     } catch {}
   }, [mode]);
@@ -168,6 +169,7 @@ export default function SmartMessageStudio({ mode, onSyncSavedMessages }: SmartM
     playSensoryCue("success"); setSaveTitle("");
     try { localStorage.setItem(STORAGE_KEYS[mode], JSON.stringify(next)); } catch {}
     if (onSyncSavedMessages) onSyncSavedMessages(next);
+    fetch("/api/user/workspace", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ workspace: { savedMessageTemplates: next } }) }).catch(() => {});
   };
 
   const handleDeleteTemplate = (id: string) => {
@@ -175,6 +177,7 @@ export default function SmartMessageStudio({ mode, onSyncSavedMessages }: SmartM
     setSavedItems(next);
     try { localStorage.setItem(STORAGE_KEYS[mode], JSON.stringify(next)); } catch {}
     if (onSyncSavedMessages) onSyncSavedMessages(next);
+    fetch("/api/user/workspace", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ workspace: { savedMessageTemplates: next } }) }).catch(() => {});
   };
   return (
     <div dir="rtl" className="w-full max-w-5xl mx-auto space-y-5 text-slate-100">

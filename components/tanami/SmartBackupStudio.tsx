@@ -80,6 +80,7 @@ export default function SmartBackupStudio({
   const [dryRunFirst, setDryRunFirst] = useState(false);
   const [backupNote, setBackupNote] = useState("");
   const [copiedCmd, setCopiedCmd] = useState(false);
+  const [showFullCode, setShowFullCode] = useState(false);
 
   const [scannedFiles, setScannedFiles] = useState<ScannedFileItem[]>([]);
   const [scanning, setScanning] = useState(false);
@@ -289,7 +290,7 @@ Write-Host "גיבוי הושלם בהצלחה: $ZipFile" -ForegroundColor Green
               <ShieldCheck className="h-3.5 w-3.5" />
               <span>100% עיבוד מקומי בדפדפן • ללא העלאת קבצים לשרת</span>
             </div>
-            <h3 className="text-lg sm:text-xl font-black text-white">
+            <h3 className={mode === "public" ? "hidden" : "text-lg sm:text-xl font-black text-white"}>
               מרכז גיבוי חכם, סינון כפילויות וחיבור כונן חיצוני
             </h3>
             <p className="text-xs sm:text-sm text-slate-300 max-w-3xl">
@@ -508,16 +509,16 @@ Write-Host "גיבוי הושלם בהצלחה: $ZipFile" -ForegroundColor Green
         <div className="relative">
           <pre
             dir="ltr"
-            className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 p-4 text-xs text-emerald-300 font-mono leading-relaxed"
+            className={`overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 p-3.5 text-[11px] text-emerald-300 font-mono leading-relaxed transition-all ${showFullCode ? "max-h-96 overflow-y-auto" : "max-h-24 overflow-y-hidden"}`}
           >
             {generatedPowerShell}
-          </pre>
+          </pre><div className="mt-2 flex justify-end"><button type="button" onClick={() => setShowFullCode((v) => !v)} className="text-xs font-bold text-sky-400 hover:text-sky-300 underline">{showFullCode ? "כווץ תצוגת קוד ▲" : "הצג סקריפט מלא לעריכה ▼"}</button></div>
           <button
             onClick={handleCopyCommand}
             className="mt-3 inline-flex items-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-400 px-4 py-2 text-xs sm:text-sm font-black text-slate-950 transition"
           >
             {copiedCmd ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            <span>{copiedCmd ? "הפקודה הועתקה ללוח!" : "העתק פקודת PowerShell מוכנה"}</span>
+            <span>{copiedCmd ? "הפקודה הועתקה!" : "העתק פקודה מוכנה"}</span>
           </button>
         </div>
       </div>

@@ -110,6 +110,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "שגיאה בשמירת המשוב." }, { status: 500 });
     }
 
+        const monCfg = (currentPayload.monetizationConfig as Record<string, unknown>) || {};
+    if (typeof monCfg.webhookUrl === "string" && monCfg.webhookUrl.startsWith("https://")) {
+      fetch(monCfg.webhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ event: "new_review_pending", review: newReview }),
+      }).catch(() => {});
+    }
     return NextResponse.json({ ok: true, message: "המשוב נשלח בהצלחה וממתין לאישור מנהל." });
   } catch {
     return NextResponse.json({ error: "בקשה לא תקינה." }, { status: 400 });

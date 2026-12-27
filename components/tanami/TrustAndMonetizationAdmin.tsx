@@ -27,7 +27,7 @@ const DEFAULT_MONETIZATION: MonetizationConfig = {
 
 export default function TrustAndMonetizationAdmin() {
   const [reviews, setReviews] = useState<VerifiedReview[]>([]);
-  const [config, setConfig] = useState<MonetizationConfig>(DEFAULT_MONETIZATION);
+  const [config, setConfig] = useState<MonetizationConfig>(DEFAULT_MONETIZATION); const [cachedPayload, setCachedPayload] = useState<Record<string, unknown>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
@@ -42,7 +42,7 @@ export default function TrustAndMonetizationAdmin() {
     fetch("/api/admin/sync")
       .then((r) => r.json())
       .then((data) => {
-        const p = data?.payload || {};
+        const p = data?.payload || {}; setCachedPayload(p);
         if (Array.isArray(p.reviews)) setReviews(p.reviews);
         if (p.monetizationConfig) setConfig({ ...DEFAULT_MONETIZATION, ...p.monetizationConfig });
       })

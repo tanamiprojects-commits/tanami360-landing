@@ -30,6 +30,8 @@ const nextConfig: NextConfig = {
       { source: "/documents-retention", destination: "/legal#privacy", permanent: true },
       { source: "/affiliate", destination: "/proofcraft", permanent: true },
       { source: "/cv", destination: "/smartform", permanent: true },
+      { source: "/upload", destination: "/smartform", permanent: true },
+      { source: "/rights", destination: "/smartform", permanent: true },
       { source: "/projects", destination: "/about", permanent: true },
       {
         source: "/:path*",

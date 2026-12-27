@@ -614,7 +614,7 @@ export default function FillClient() {
       : snippets.filter((s) => s.category === snippetFilter);
 
   return (
-    <div className="mx-auto max-w-6xl overflow-x-hidden px-3 py-6 pb-28 sm:px-6 lg:pb-6">
+    <div className="mx-auto max-w-7xl overflow-x-hidden px-3 py-6 pb-28 sm:px-6 lg:pb-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-white">
@@ -626,7 +626,7 @@ export default function FillClient() {
           <button
             type="button"
             onClick={() => setDemoOpen(true)}
-            className="rounded-lg border border-slate-300 bg-slate-900/90 px-3 py-2 text-sm font-semibold"
+            className="rounded-lg border border-slate-700/90 bg-slate-900/90 px-3 py-2 text-sm font-semibold"
           >
             {locale === "he" ? "▶ הדגמה" : "▶ Demo"}
           </button>
@@ -636,7 +636,7 @@ export default function FillClient() {
               refreshSnippets();
               setShowLibrary(true);
             }}
-            className="rounded-lg border border-slate-300 bg-slate-900/90 px-3 py-2 text-sm font-semibold"
+            className="rounded-lg border border-slate-700/90 bg-slate-900/90 px-3 py-2 text-sm font-semibold"
           >
             {locale === "he" ? "📚 ספריית טקסטים" : "📚 Text library"}
           </button>
@@ -645,7 +645,7 @@ export default function FillClient() {
             value={downloadName}
             onChange={(e) => setDownloadName(e.target.value)}
             placeholder={locale === "he" ? "שם הקובץ" : "File name"}
-            className="w-36 rounded-lg border border-slate-300 px-2 py-1.5 text-sm"
+            className="w-36 rounded-lg border border-slate-700/90 px-2 py-1.5 text-sm"
             dir="auto"
           />
           <button
@@ -717,7 +717,7 @@ export default function FillClient() {
               }
             }}
             className={`shrink-0 rounded-lg px-3 py-2 text-sm font-semibold ${
-              tool === t.id ? "bg-blue-600 text-white" : "border border-slate-300 bg-slate-900/90"
+              tool === t.id ? "bg-blue-600 text-white" : "border border-slate-700/90 bg-slate-900/90"
             }`}
           >
             {locale === "he" ? t.he : t.en}
@@ -762,7 +762,7 @@ export default function FillClient() {
 
       <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0">
-          <div className="h-[52vh] w-full max-w-full overflow-auto overscroll-contain rounded-xl border border-slate-700/80 bg-slate-800/80 p-2 lg:h-auto lg:max-h-[70vh]">
+          <div className="h-[62vh] w-full max-w-full overflow-auto overscroll-contain rounded-2xl border border-sky-500/25 bg-slate-950/90 p-3 sm:p-4 shadow-2xl lg:h-auto lg:max-h-[82vh]">
             <div style={{ width: `${Math.round(zoom * 100)}%`, minWidth: "100%" }}>
           <div
             className={`relative ${tool === "select" ? "touch-pan-x touch-pan-y" : "touch-none"} ${
@@ -944,7 +944,7 @@ export default function FillClient() {
                     )}
 
                     {/* Smart reuse */}
-                    <div className="rounded-lg border border-slate-100 bg-slate-950/80 p-2">
+                    <div className="rounded-lg border border-slate-800/90 bg-slate-950/80 p-2">
                       <p className="mb-1 text-xs font-medium text-slate-300">
                         {locale === "he" ? "הדבקה מטקסטים שמורים" : "Paste from saved texts"}
                       </p>
@@ -1035,7 +1035,7 @@ export default function FillClient() {
                                   ),
                                 });
                               }}
-                              className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 text-lg font-bold"
+                              className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700/90 text-lg font-bold"
                             >
                               −
                             </button>
@@ -1066,7 +1066,7 @@ export default function FillClient() {
                                   ),
                                 });
                               }}
-                              className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 text-lg font-bold"
+                              className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700/90 text-lg font-bold"
                             >
                               +
                             </button>
@@ -1220,7 +1220,7 @@ export default function FillClient() {
               {filteredSnippets.map((s) => (
                 <li
                   key={s.id}
-                  className="flex items-start justify-between gap-2 rounded-lg border border-slate-100 px-3 py-2"
+                  className="flex items-start justify-between gap-2 rounded-lg border border-slate-800/90 px-3 py-2"
                 >
                   <button
                     type="button"

@@ -8,6 +8,7 @@ import {
 import { StudioTopBar, StudioLegalFooter } from "@/components/tanami/StudioChrome";
 import SocialProofHub from "@/components/tanami/SocialProofHub";
 import SmartBackupStudio from "@/components/tanami/SmartBackupStudio";
+import { TANAMI_ENTITLEMENT_MODULES } from "@/lib/tanami/modules-registry";
 
 interface UserTask {
   id: string;
@@ -22,6 +23,8 @@ export function UserDashboard() {
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [proStatus, setProStatus] = useState<string>("free");
   const [tokenInput, setTokenInput] = useState("");
+  const [allowedModules, setAllowedModules] = useState<string[]>([]);
+  const [expiresAt, setExpiresAt] = useState<string>("");
   const [businessNote, setBusinessNote] = useState("");
   const [syncing, setSyncing] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -44,6 +47,8 @@ export function UserDashboard() {
           if (typeof ws.scratchpad === "string") setScratchpad(ws.scratchpad);
           if (ws.proStatus) setProStatus(ws.proStatus);
           if (ws.verifiedToken) setTokenInput(ws.verifiedToken);
+          if (Array.isArray(ws.allowedModules)) setAllowedModules(ws.allowedModules);
+          if (typeof ws.expiresAt === "string") setExpiresAt(ws.expiresAt);
         }
       })
       .catch(() => {});
@@ -123,6 +128,8 @@ export function UserDashboard() {
         return;
       }
       setProStatus("active");
+      if (Array.isArray(data?.workspace?.allowedModules)) setAllowedModules(data.workspace.allowedModules);
+      if (typeof data?.workspace?.expiresAt === "string") setExpiresAt(data.workspace.expiresAt);
       flash("טוקן הגישה אומת בהצלחה מול השרת! סביבת Pro Workspace OS פעילה ומסונכרנת.");
     } finally {
       setSyncing(false);
@@ -313,6 +320,37 @@ export function UserDashboard() {
               <p className="text-xs text-slate-300 leading-relaxed">
                 קיבלת טוקן גישה אישי ממנהל המערכת? הזן אותו כאן להפעלת סביבת העבודה המורחבת שלך.
               </p>
+              {proStatus === "active" && (
+                <div className="rounded-2xl bg-slate-950 border border-emerald-500/30 p-3.5 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-extrabold text-emerald-300">מודולים פתוחים בטוקן שלך ({allowedModules.length}):</span>
+                    <span className="text-[11px] text-slate-400">
+                      {expiresAt ? `בתוקף עד ${new Date(expiresAt).toLocaleDateString("he-IL")}` : "תוקף: ללא הגבלת זמן"}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {TANAMI_ENTITLEMENT_MODULES.map((m) => {
+                      const unlocked = allowedModules.includes(m.id);
+                      return (
+                        <a
+                          key={m.id}
+                          href={unlocked ? m.route : "/pricing"}
+                          className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs transition ${
+                            unlocked
+                              ? "border-emerald-500/30 bg-emerald-500/10 text-white hover:bg-emerald-500/20"
+                              : "border-slate-800 bg-slate-900/50 text-slate-500"
+                          }`}
+                        >
+                          <span className="font-bold truncate">{m.title}</span>
+                          <span className="shrink-0 text-[11px] font-extrabold">
+                            {unlocked ? "פתוח ↗" : "נעול"}
+                          </span>
+                        </a>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
               <div className="flex gap-2">
                 <input type="text" dir="ltr" value={tokenInput} onChange={(e) => setTokenInput(e.target.value)} placeholder="T360-CF-XXXXXXXXXXXXXXXX" className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-mono" />
                 <button type="button" onClick={handleActivateToken} className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">

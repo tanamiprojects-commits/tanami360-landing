@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { ALL_MODULE_IDS } from "@/lib/tanami/modules-registry";
 import crypto from "crypto";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +25,7 @@ export async function GET() {
     .eq("user_id", auth.user.id)
     .maybeSingle();
 
-    const payload = (adminRow?.payload as Record<string, unknown>) || {};
+  const payload = (adminRow?.payload as Record<string, unknown>) || {};
   let managedUsers = Array.isArray(payload.managedUsers) ? [...payload.managedUsers] : [];
   const cloudflareConfig = (payload.cloudflareConfig as Record<string, string>) || { accountId: "", zoneId: "", apiTokenMasked: "", accessDomain: "" };
 
@@ -40,8 +41,10 @@ export async function GET() {
       planTier: "pro",
       status: "approved",
       workspaceToken: ownerToken,
+      allowedModules: ALL_MODULE_IDS,
+      expiresAt: "",
       cfPolicyEnabled: true,
-      auditNotes: "מייסד, אדריכל מערכות ומנהל ראשי (Owner)",
+      auditNotes: "מייסד, אדריכל מערכות ומנהל ראשי (Owner — גישה מלאה ללא הגבלת זמן)",
       updatedAt: new Date().toISOString(),
     };
     managedUsers = [ownerEntry, ...managedUsers];
@@ -77,17 +80,27 @@ export async function POST(req: Request) {
     const email = String(rec.email || "").trim().toLowerCase();
     if (!email) return NextResponse.json({ error: "Missing email" }, { status: 400 });
 
+    const existing = managedUsers.find((u: Record<string, unknown>) => String(u.email).toLowerCase() === email) as Record<string, unknown> | undefined;
+    const isOwner = existing?.role === "founder" || email === (auth.user.email || "").toLowerCase();
     const generateToken = Boolean(rec.generateToken);
-    const rawRand = crypto.randomBytes(18).toString("hex");
-    const signedToken = generateToken ? `T360-CF-${rawRand.toUpperCase()}` : String(rec.workspaceToken || "");
+    const rawRand = crypto.randomBytes(18).toString("hex").toUpperCase();
+    const prefix = isOwner ? "T360-CF-OWNER-" : "T360-CF-";
+    const signedToken = generateToken ? `${prefix}${rawRand}` : String(rec.workspaceToken || existing?.workspaceToken || "");
+
+    const modules = Array.isArray(rec.allowedModules) && rec.allowedModules.length > 0
+      ? rec.allowedModules.map(String)
+      : ALL_MODULE_IDS;
 
     const entry = {
-      id: String(rec.id || `usr_${Date.now()}`),
+      id: String(rec.id || existing?.id || `usr_${Date.now()}`),
       email,
-      fullName: String(rec.fullName || email.split("@")[0]),
+      fullName: String(rec.fullName || existing?.fullName || email.split("@")[0]),
+      role: isOwner ? "founder" : "client",
       planTier: rec.planTier === "pro" ? "pro" : "free",
       status: rec.status || "approved",
       workspaceToken: signedToken,
+      allowedModules: isOwner ? ALL_MODULE_IDS : modules,
+      expiresAt: isOwner ? "" : String(rec.expiresAt || ""),
       cfPolicyEnabled: Boolean(rec.cfPolicyEnabled),
       auditNotes: String(rec.auditNotes || ""),
       updatedAt: new Date().toISOString(),
@@ -104,8 +117,8 @@ export async function POST(req: Request) {
   if (body.action === "revoke_user" && body.email) {
     const targetEmail = String(body.email).toLowerCase();
     managedUsers = managedUsers.map((u: Record<string, unknown>) =>
-      String(u.email).toLowerCase() === targetEmail
-        ? { ...u, planTier: "free", status: "suspended", workspaceToken: "", cfPolicyEnabled: false, updatedAt: new Date().toISOString() }
+      String(u.email).toLowerCase() === targetEmail && u.role !== "founder"
+        ? { ...u, planTier: "free", status: "suspended", workspaceToken: "", allowedModules: [], cfPolicyEnabled: false, updatedAt: new Date().toISOString() }
         : u
     );
   }

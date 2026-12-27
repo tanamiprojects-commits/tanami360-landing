@@ -35,7 +35,7 @@ export async function GET() {
     const ownerEntry = {
       id: auth.user.id,
       email: ownerEmail,
-      fullName: "Emanuel Tanami · Tanami360 Studio",
+      fullName: "Tanami360 Studio · Tanami360 Studio",
       role: "founder",
       planTier: "pro",
       status: "approved",

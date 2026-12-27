@@ -64,7 +64,7 @@ export async function POST(request: Request) {
             </table>
           </div>
           
-          <p style="margin-top: 20px; font-size: 14px; color: #777; text-align: center;">Tanami360 Studio (עוסק פטור רשום בישראל) · Emanuel Tanami · 050-609-4445</p>
+          <p style="margin-top: 20px; font-size: 14px; color: #777; text-align: center;">Tanami360 Studio (עוסק פטור רשום בישראל) · Tanami360 Studio · 050-609-4445</p>
         </div>
       `,
     });

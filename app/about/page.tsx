@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "אודות הסטודיו, ארכיטקטורת אבטחה (Zero-Server Upload) ועוסק פטור",
-  description: "הכירו את Tanami360 Studio בהובלת Emanuel Tanami: פיתוח מערכות AI, כלי עיבוד מקומיים 100% בדפדפן, כספת AES-256 ומשרדים אחוריים לעסקים בישראל (עוסק פטור — 0% מע\"מ).",
+  description: "הכירו את Tanami360 Studio מבית Tanami360 Studio: פיתוח מערכות AI, כלי עיבוד מקומיים 100% בדפדפן, כספת AES-256 ומשרדים אחוריים לעסקים בישראל (עוסק פטור — 0% מע\"מ).",
 };
 import SocialProofHub from "@/components/tanami/SocialProofHub";
 import Link from "next/link";
@@ -29,7 +29,7 @@ export default function AboutPage() {
               <Building2 className="w-5 h-5 text-amber-400" /> המיקוד העסקי וההנדסי שלנו
             </h2>
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-              <strong>Tanami360 Studio</strong> הוקם ומנוהל על ידי <strong>Emanuel Tanami</strong> (אזור הרצליה) כסטודיו בוטיק להנדסת תוכנה ופיתוח מערכות AI לעסקים, יזמים וארגונים.
+              <strong>Tanami360 Studio</strong> הוקם ומנוהל על ידי <strong>Tanami360 Studio</strong> (אזור הרצליה) כסטודיו בוטיק להנדסת תוכנה ופיתוח מערכות AI לעסקים, יזמים וארגונים.
             </p>
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
               במקום להסתפק בהבטחות שיווקיות, בנינו תשתית טכנולוגית חיה המדגימה בפועל את איכות הביצוע שלנו: מנועי עיבוד מקומיים בדפדפן (Client-Side WASM/PDF) הפועלים באפס העלאה לשרת, לצד מערכות ניהול ארגוניות מלאות בענן מאובטח.
@@ -55,7 +55,7 @@ export default function AboutPage() {
               <h2 className="text-lg font-bold text-white">פרטי ישות ושקיפות עסקית</h2>
               <ul className="space-y-2.5 text-xs sm:text-sm text-slate-300">
                 <li className="flex items-start gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" /> <span><strong>שם העסק הרשום:</strong> Tanami360 Studio (עוסק פטור רשום בישראל)</span></li>
-                <li className="flex items-start gap-2"><Code2 className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" /> <span><strong>מייסד ומפתח ראשי:</strong> Emanuel Tanami</span></li>
+                <li className="flex items-start gap-2"><Code2 className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" /> <span><strong>מייסד ומפתח ראשי:</strong> Tanami360 Studio</span></li>
                 <li className="flex items-start gap-2"><MapPin className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" /> <span><strong>פעילות:</strong> אזור הרצליה, ישראל (פגישות פרונטליות ומקוונות)</span></li>
                 <li className="flex items-start gap-2"><Phone className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" /> <span><strong>טלפון / WhatsApp:</strong> <a href="tel:+972506094445" dir="ltr" className="text-sky-400 underline">050-609-4445</a></span></li>
                 <li className="flex items-start gap-2"><Mail className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" /> <span><strong>דוא״ל עסקי:</strong> <a href="mailto:contact@tanami360.com" className="text-sky-400 underline">contact@tanami360.com</a></span></li>

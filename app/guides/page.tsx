@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { BookOpen, ArrowLeft, ShieldCheck, FileText, Sparkles } from "lucide-react";
+import { BookOpen, ArrowLeft, ShieldCheck, FileText } from "lucide-react";
 import { StudioTopBar, StudioLegalFooter } from "@/components/tanami/StudioChrome";
 
 interface SeoGuide {

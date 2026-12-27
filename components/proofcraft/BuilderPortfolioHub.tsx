@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { Award, Briefcase, CheckCircle2, ExternalLink, Save, Share2, ShieldCheck } from "lucide-react";
+import { Award, Briefcase, CheckCircle2, ExternalLink, Save, ShieldCheck } from "lucide-react";
 import type { BuilderProfile } from "@/lib/proofcraft/proofcraft-store";
 
 const STORAGE_KEY = "tanami360_builder_profile_v1";

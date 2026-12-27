@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { ShieldCheck, Check, X, Trash2, CreditCard, Link2, Save, Star, PlusCircle, Sparkles } from "lucide-react";
+import { ShieldCheck, Check, X, Trash2, CreditCard, Link2, Save, Star, PlusCircle } from "lucide-react";
 import type { VerifiedReview } from "./SocialProofHub";
 
 export interface MonetizationConfig {
@@ -54,9 +54,7 @@ export default function TrustAndMonetizationAdmin() {
     setSaving(true);
     setStatusMsg(null);
     try {
-      const currentRes = await fetch("/api/admin/sync");
-      const currentData = await currentRes.json();
-      const basePayload = currentData?.payload || {};
+      const basePayload = cachedPayload;
 
       const mergedPayload = {
         ...basePayload,
@@ -70,7 +68,7 @@ export default function TrustAndMonetizationAdmin() {
         body: JSON.stringify({ payload: mergedPayload }),
       });
 
-      if (saveRes.ok) {
+      if (saveRes.ok) { setCachedPayload(mergedPayload);
         setStatusMsg("נשמר וסונכרן לענן בהצלחה! השינויים פעילים כעת בכל האתר.");
       } else {
         setStatusMsg("שגיאה בסנכרון מול השרת. ודא שאתה מחובר לחשבון המנהל.");

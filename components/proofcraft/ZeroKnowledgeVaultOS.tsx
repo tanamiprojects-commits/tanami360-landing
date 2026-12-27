@@ -72,7 +72,7 @@ export default function ZeroKnowledgeVaultOS({ userId }: { userId?: string | nul
   const [a11yHighContrast, setA11yHighContrast] = useState(false);
   const [exportLang, setExportLang] = useState<"he" | "en" | "both">("he");
   const [masterCertData, setMasterCertData] = useState<{ pass: string; rec: string; date: string } | null>(null);
-    const [showSmartGuide, setShowSmartGuide] = useState(false);
+    const [showSmartGuide, setShowSmartGuide] = useState(true);
   const [reqEmail, setReqEmail] = useState("");
   const [installPromptEvt, setInstallPromptEvt] = useState<{ prompt: () => Promise<void> } | null>(null);
   const [showEntryForge, setShowEntryForge] = useState(false);

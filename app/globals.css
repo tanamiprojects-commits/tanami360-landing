@@ -155,3 +155,64 @@ html, body {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(56, 189, 248, 0.65);
 }
+
+/* === TANAMI360 STUDIO VAULT & CONTEXT STUDIO HIGH-CONTRAST CONTROLS === */
+.input-dark {
+  background-color: #060b16 !important;
+  color: #f8fafc !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
+  border-radius: 12px !important;
+  padding: 0 14px !important;
+  outline: none !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.input-dark::placeholder {
+  color: #94a3b8 !important;
+  opacity: 1 !important;
+}
+
+.input-dark:focus {
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2) !important;
+}
+
+.btn-primary {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  background: linear-gradient(135deg, #0284c7, #2563eb) !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  border: 1px solid rgba(125, 211, 252, 0.4) !important;
+  border-radius: 12px !important;
+  cursor: pointer !important;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35) !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease !important;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.1) !important;
+  box-shadow: 0 6px 20px rgba(56, 189, 248, 0.45) !important;
+}
+
+.btn-ghost {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  background-color: rgba(15, 23, 42, 0.92) !important;
+  color: #e2e8f0 !important;
+  font-weight: 700 !important;
+  border: 1.5px solid rgba(148, 163, 184, 0.38) !important;
+  border-radius: 12px !important;
+  cursor: pointer !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease !important;
+}
+
+.btn-ghost:hover {
+  background-color: rgba(30, 41, 59, 0.98) !important;
+  border-color: rgba(56, 189, 248, 0.6) !important;
+  color: #ffffff !important;
+}

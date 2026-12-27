@@ -48,7 +48,7 @@ export default function AdminBackOffice() {
   const [qClient, setQClient] = useState("");
   const [qTitle, setQTitle] = useState("");
   const [qAmount, setQAmount] = useState<number>(3500);
-  const [qVat, setQVat] = useState(true);
+  const [qVat, setQVat] = useState(false);
 
   const hydrateFromStorage = useCallback(() => {
     try {

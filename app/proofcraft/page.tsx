@@ -4,7 +4,6 @@ import { FolderLock, Sparkles, Wrench, ShieldCheck, Coins, Briefcase, BookMarked
 import ProofCraftContextStudio from "@/components/proofcraft/ProofCraftContextStudio";
 import PromptLibraryHub from "@/components/proofcraft/PromptLibraryHub";
 import ZeroKnowledgeVaultOS from "@/components/proofcraft/ZeroKnowledgeVaultOS";
-import VaultSecurityAndBackupAcademy from "@/components/proofcraft/VaultSecurityAndBackupAcademy";
 import ProofCraftDevToolkit from "@/components/proofcraft/ProofCraftDevToolkit";
 import AffiliatePortfolioHub from "@/components/proofcraft/AffiliatePortfolioHub";
 import BuilderPortfolioHub from "@/components/proofcraft/BuilderPortfolioHub";
@@ -77,12 +76,7 @@ export default function ProofCraftUnifiedPage() {
         <div className="rounded-3xl bg-slate-900/50 border border-slate-800/90 p-4 sm:p-6">
           {tab === "context" && <ProofCraftContextStudio />}
           {tab === "prompts" && <PromptLibraryHub />}
-          {tab === "vault" && (
-            <div className="space-y-8">
-              <ZeroKnowledgeVaultOS />
-              <VaultSecurityAndBackupAcademy isHe={true} />
-            </div>
-          )}
+          {tab === "vault" && <ZeroKnowledgeVaultOS />}
           {tab === "affiliate" && <AffiliatePortfolioHub />}
           {tab === "portfolio" && <BuilderPortfolioHub />}
           {tab === "toolkit" && <ProofCraftDevToolkit />}

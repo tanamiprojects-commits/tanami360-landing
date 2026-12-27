@@ -1,3 +1,9 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "אודות הסטודיו, ארכיטקטורת אבטחה (Zero-Server Upload) ועוסק פטור",
+  description: "הכירו את Tanami360 Studio בהובלת שגיא תנעמי: פיתוח מערכות AI, כלי עיבוד מקומיים 100% בדפדפן, כספת AES-256 ומשרדים אחוריים לעסקים בישראל (עוסק פטור — 0% מע\"מ).",
+};
 import SocialProofHub from "@/components/tanami/SocialProofHub";
 import Link from "next/link";
 import { ShieldCheck, Cpu, Layers, Building2, Mail, Phone, MapPin, CheckCircle2, Code2, Lock, FileCheck2 } from "lucide-react";

@@ -1,3 +1,9 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "תנאי שימוש, מדיניות פרטיות (Zero-Server Upload), ביטולים ונגישות",
+  description: "המסמכים המשפטיים של Tanami360 Studio (עוסק פטור): ריבונות נתונים מלאה בדפדפן, עמידה בתיקון 13 לחוק הגנת הפרטיות, מדיניות ביטול עסקה והצהרת נגישות.",
+};
 import Link from "next/link";
 import { StudioTopBar, StudioLegalFooter } from "@/components/tanami/StudioChrome";
 

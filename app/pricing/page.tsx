@@ -1,4 +1,5 @@
 "use client";
+import InteractiveQuoteCalculator from "@/components/tanami/InteractiveQuoteCalculator";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Sparkles, CheckCircle2, Rocket, ShieldCheck, Layers, Phone, FileSignature, ExternalLink } from "lucide-react";
@@ -146,6 +147,7 @@ export default function PricingAndPlansPage() {
             </div>
           </div>
         </div>
+        <InteractiveQuoteCalculator />
       </main>
       <StudioLegalFooter />
     </div>

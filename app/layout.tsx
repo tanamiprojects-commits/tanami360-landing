@@ -1,19 +1,26 @@
 import FloatingHubNav from "@/components/tanami/FloatingHubNav";
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Heebo, Inter } from "next/font/google";
 import "./globals.css";
 
+const heebo = Heebo({ subsets: ["hebrew", "latin"], weight: ["400", "500", "700", "800", "900"] });
 const inter = Inter({ subsets: ["latin"], weight: ["400", "600", "700"] });
 
 export const metadata: Metadata = {
-  title: "Tanami360 — 360° Platforms, Built, Hosted, Maintained",
-  description: "Tanami360 builds, hosts, and maintains custom web platforms for businesses. Full-cycle development from idea to live product.",
+  metadataBase: new URL("https://tanami360.com"),
+  title: {
+    default: "Tanami360 Studio | אולר הכלים החכמים בחינם, פלטפורמות AI ומשרד אחורי לעסקים",
+    template: "%s | Tanami360 Studio",
+  },
+  description:
+    "הבית של Tanami360 Studio (עוסק פטור): כלים חינמיים לעיבוד PDF, תמונות, וידאו, גיבוי חכם (SHA-256) ומילוי טפסים 100% בדפדפן באפס העלאה לשרת, לצד אפיון ופיתוח פלטפורמות AI ומשרדים אחוריים.",
   openGraph: {
-    title: "Tanami360 — 360° Platforms",
-    description: "From idea to live product. We build, host, and maintain custom web platforms.",
+    title: "Tanami360 Studio — פלטפורמות AI וכלי עיבוד מקומיים 100% בדפדפן",
+    description:
+      "עיבוד קבצים מאובטח בדפדפן ללא העלאה לשרת, כספת מוצפנת AES-256 ופיתוח מערכות מותאמות לעסקים בישראל.",
     url: "https://tanami360.com",
-    siteName: "Tanami360",
-    locale: "en_US",
+    siteName: "Tanami360 Studio",
+    locale: "he_IL",
     type: "website",
   },
 };
@@ -24,9 +31,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className={`${inter.className} bg-snow text-midnight`}>{children}        <FloatingHubNav />
-</body>
+    <html lang="he" dir="rtl">
+      <body className={`${heebo.className} ${inter.className} bg-slate-950 text-white antialiased`}>
+        {children}
+        <FloatingHubNav />
+      </body>
     </html>
   );
 }

@@ -1,19 +1,14 @@
 import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
-  const base = "https://www." + "tanami360.com";
   return {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/proofcraft", "/smartform", "/tools", "/guides", "/pricing", "/about", "/legal", "/dashboard"],
-        disallow: ["/admin", "/api/admin"],
-      },
-      {
-        userAgent: ["Googlebot", "bingbot", "facebookexternalhit", "WhatsApp", "LinkedInBot", "Twitterbot"],
-        allow: "/",
+        allow: ["/", "/tools", "/tools/", "/smartform", "/proofcraft", "/guides", "/about", "/pricing", "/legal"],
+        disallow: ["/admin", "/api/"],
       },
     ],
-    sitemap: `${base}/sitemap.xml`,
+    sitemap: "https://tanami360.com",
   };
 }

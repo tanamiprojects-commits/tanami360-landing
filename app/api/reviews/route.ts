@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { createServerSupabase } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
+const PUBLIC_ROW_ID = "00000000-0000-0000-0000-000000000000";
 const rateMap = new Map<string, { count: number; resetAt: number }>();
 
 function sanitize(input: unknown, maxLen: number): string {
@@ -15,24 +16,14 @@ function sanitize(input: unknown, maxLen: number): string {
     .slice(0, maxLen);
 }
 
-function getServiceClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return null;
-  return createClient(url, key);
-}
-
 export async function GET() {
   const headers = { "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0" };
   try {
-    const supabase = getServiceClient();
-    if (!supabase) {
-      return NextResponse.json({ reviews: [], monetization: null, guides: [] }, { headers });
-    }
-    const { data, error: dbErr } = await supabase
+    const supabase = await createServerSupabase();
+    const { data } = await supabase
       .from("tanami_os_state")
       .select("payload")
-      .eq("user_id", "00000000-0000-0000-0000-000000000000")
+      .eq("user_id", PUBLIC_ROW_ID)
       .maybeSingle();
 
     const parsed = (data?.payload as Record<string, unknown>) || {};
@@ -40,7 +31,7 @@ export async function GET() {
       {
         reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
         monetization: parsed.monetization || null,
-        guides: Array.isArray(parsed.guides) ? parsed.guides : [], debugErr: dbErr?.message || null, urlPrefix: (process.env.NEXT_PUBLIC_SUPABASE_URL || "").slice(0, 20),
+        guides: Array.isArray(parsed.guides) ? parsed.guides : [],
       },
       { headers }
     );
@@ -78,15 +69,11 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "נא למלא שם מלא ותוכן משוב של לפחות 10 תווים." }, { status: 400 });
     }
 
-    const supabase = getServiceClient();
-    if (!supabase) {
-      return NextResponse.json({ error: "שירות הנתונים אינו זמין כרגע." }, { status: 503 });
-    }
-
+    const supabase = await createServerSupabase();
     const { data: stateRow } = await supabase
       .from("tanami_os_state")
       .select("user_id, payload")
-      .neq("user_id", "00000000-0000-0000-0000-000000000000")
+      .neq("user_id", PUBLIC_ROW_ID)
       .order("updated_at", { ascending: false })
       .limit(1)
       .maybeSingle();

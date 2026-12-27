@@ -33,7 +33,7 @@ export default function LegalPage() {
         <section id="privacy" className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 space-y-3">
           <h2 className="text-xl font-bold text-emerald-400">2. מדיניות פרטיות ואבטחת מידע (חוק הגנת הפרטיות תיקון 13 ו-GDPR)</h2>
           <p className="text-sm text-slate-300 leading-relaxed">
-            <strong>עיבוד מקומי 100% בדפדפן (Zero-Server Upload):</strong> כל כלי העיבוד (PDF, תמונות, וידאו ואודיו, ומילוי טפסים מקומי) פועלים בזיכרון הדפדפן של המשתמש בלבד. הקבצים לעולם אינם מועלים, נשמרים או נצפים על ידי שרתי Tanami360.
+            <strong>עיבוד מקומי 100% בדפדפן (Zero-Server Upload):</strong> כל כלי העיבוד (PDF, תמונות, וידאו ואודיו, מילוי טפסים מקומי, סורק הקבצים והכפילויות SHA-256 ב-SmartBackupStudio, וכספת ההצפנה AES-256 ב-ProofCraft) פועלים בזיכרון הדפדפן של המשתמש בלבד. הקבצים לעולם אינם מועלים, נשמרים או נצפים על ידי שרתי Tanami360.
           </p>
           <p className="text-sm text-slate-300 leading-relaxed">
             פרטים הנמסרים מרצון בטופסי יצירת קשר, הרשמה או ניהול משרד אחורי נשמרים בשרתי ענן מאובטחים (AWS eu-central-1 / Supabase) תחת הצפנת תעבורה TLS 1.3, הצפנת אחסון AES-256 ומדיניות בידוד הרשאות RLS, ומשמשים אך ורק למתן השירות המבוקש. איננו מוכרים או מעבירים מידע אישי לצדדים שלישיים.

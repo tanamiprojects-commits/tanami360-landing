@@ -96,7 +96,7 @@ export default function PricingAndPlansPage() {
                 <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> מסמך אפיון מפורט והסכם התקשרות לפי אבני דרך</li>
                 <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> ארכיטקטורת אבטחה מלאה (CSP, HSTS, RLS, TLS 1.3)</li>
                 <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> הנגשה מלאה בעברית (RTL) ומסירת קוד מלאה</li>
-                <li className="flex items-center gap-2"><FileSignature className="w-4 h-4 text-amber-400 shrink-0" /> הפקת קבלת עוסק פטור רשמית (ללא תוספת מע״מ)</li>
+                <li className="flex items-center gap-2"><FileSignature className="w-4 h-4 text-amber-400 shrink-0" /> הפקת קבלת עוסק פטור רשמית (0% מע״מ • החל מ-1,200 ₪ לדף נחיתה ועד 3,000 ₪+ למערכת AI)</li>
               </ul>
             </div>
             <div className="space-y-2.5">
@@ -122,7 +122,7 @@ export default function PricingAndPlansPage() {
               </div>
               <div className="flex items-baseline justify-between mb-2">
                 <h2 className="text-2xl font-extrabold text-white">{planTitle}</h2>
-                <span className="text-2xl font-extrabold text-sky-400">₪{planPrice} <span className="text-xs font-normal text-slate-400">/ חודש</span></span>
+                <div className="text-left"><span className="text-2xl font-extrabold text-sky-400">₪{planPrice} <span className="text-xs font-normal text-slate-400">/ חודש</span></span><div className="text-[11px] font-bold text-emerald-400">עוסק פטור • 0% מע״מ</div></div>
               </div>
               <p className="text-sm text-slate-300 leading-relaxed mb-6">
                 אירוח ענן מנוהל, גיבויים מוצפנים, עדכוני אבטחה שוטפים וגישה מורחבת לכלי הניהול והמשרד האחורי.

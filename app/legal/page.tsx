@@ -29,7 +29,7 @@ export default function LegalPage() {
             <strong>הסרת אחריות מקצועית (No Legal / Financial Advice):</strong> המידע, התבניות, מחולל קורות החיים ומרכז הזכויות והרשויות באתר מוצגים כשירות מידע ועזר טכנולוגי בלבד, ואינם מהווים ייעוץ משפטי, ייעוץ מס, ראיית חשבון או ייצוג מוסמך מול רשויות המדינה. באחריות המשתמש לוודא את נכונות הנתונים והתאמתם מול גורם מקצועי מוסמך לפני הגשה רשמית.
           </p>
           <p className="text-sm text-slate-300 leading-relaxed">
-            האתר והכלים מופעלים על ידי <strong>Tanami360 Studio</strong> (עוסק פטור רשום בישראל, בניהול עמנואל תנמי, אזור הרצליה). הכלים החינמיים באתר מסופקים לשימוש אישי ועסקי כמות שהם (AS-IS). המשתמש מצהיר כי הוא בעל הזכויות או ההרשאה החוקית לעבד כל קובץ, מסמך, תמונה או וידאו שהוא טוען למערכת.
+            האתר והכלים מופעלים על ידי <strong>Tanami360 Studio</strong> (עוסק פטור רשום בישראל, בניהול Emanuel Tanami, אזור הרצליה). הכלים החינמיים באתר מסופקים לשימוש אישי ועסקי כמות שהם (AS-IS). המשתמש מצהיר כי הוא בעל הזכויות או ההרשאה החוקית לעבד כל קובץ, מסמך, תמונה או וידאו שהוא טוען למערכת.
           </p>
           <p className="text-sm text-slate-300 leading-relaxed">
             הנהלת Tanami360 Studio לא תישא באחריות לכל נזק ישיר או עקיף, אובדן נתונים או פגיעה באיכות קובץ. מומלץ תמיד לשמור עותק גיבוי של קובצי המקור לפני ביצוע פעולות המרה או דחיסה.
@@ -52,7 +52,7 @@ export default function LegalPage() {
             אנו ב-Tanami360 Studio פועלים להנגשת האתר, הכלים והמערכות לכלל האוכלוסייה, בהתאם להנחיות תקן ישראלי 5568 ברמת AA. הממשק תומך בניווט מקלדת מלא, ניגודיות צבעים גבוהה, תגיות סמנטיות תקינות, תיאורי ARIA וטקסטים ברורים בעברית.
           </p>
           <p className="text-sm text-slate-300 leading-relaxed">
-            <strong>פרטי רכז נגישות:</strong> עמנואל תנמי · טלפון / WhatsApp: <a href="tel:+972506094445" dir="ltr" className="text-sky-400 underline">050-609-4445</a> · דוא״ל: <a href="mailto:contact@tanami360.com" className="text-sky-400 underline">contact@tanami360.com</a>. אנו מתחייבים לטפל בכל פניית נגישות במהירות המרבית.
+            <strong>פרטי רכז נגישות:</strong> Emanuel Tanami · טלפון / WhatsApp: <a href="tel:+972506094445" dir="ltr" className="text-sky-400 underline">050-609-4445</a> · דוא״ל: <a href="mailto:contact@tanami360.com" className="text-sky-400 underline">contact@tanami360.com</a>. אנו מתחייבים לטפל בכל פניית נגישות במהירות המרבית.
           </p>
         </section>
 

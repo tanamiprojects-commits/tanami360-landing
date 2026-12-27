@@ -100,7 +100,7 @@ export function StudioLegalFooter() {
         </div>
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>© {currentYear} Tanami360 Studio · מייסד ומפתח ראשי: עמנואל תנמי · כל הזכויות שמורות.</p>
+          <p>© {currentYear} Tanami360 Studio · מייסד ומפתח ראשי: Emanuel Tanami · כל הזכויות שמורות.</p>
           <div className="flex flex-wrap items-center gap-4">
             <Link href="/about" className="hover:text-white transition">אודות הסטודיו</Link>
             <Link href="/legal#terms" className="hover:text-white transition">תנאי שימוש</Link>

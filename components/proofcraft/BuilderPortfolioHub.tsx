@@ -80,7 +80,7 @@ export default function BuilderPortfolioHub() {
                 required
                 value={profile.fullName}
                 onChange={(e) => setProfile({ ...profile, fullName: e.target.value })}
-                placeholder="לדוגמה: עמנואל תנמי · Tanami360 Studio"
+                placeholder="לדוגמה: Emanuel Tanami · Tanami360 Studio"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-600 text-sm text-white focus:border-sky-400 outline-none"
               />
             </div>

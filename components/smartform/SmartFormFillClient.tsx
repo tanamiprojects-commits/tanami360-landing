@@ -617,7 +617,7 @@ export default function FillClient() {
     <div className="mx-auto max-w-6xl overflow-x-hidden px-3 py-6 pb-28 sm:px-6 lg:pb-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">
+          <h1 className="text-xl font-bold text-white">
             {locale === "he" ? "מילוי על המסמך המקורי" : "Fill on the original document"}
           </h1>
           <p className="text-sm text-slate-500">{job.fileName}</p>
@@ -626,7 +626,7 @@ export default function FillClient() {
           <button
             type="button"
             onClick={() => setDemoOpen(true)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold"
+            className="rounded-lg border border-slate-300 bg-slate-900/90 px-3 py-2 text-sm font-semibold"
           >
             {locale === "he" ? "▶ הדגמה" : "▶ Demo"}
           </button>
@@ -636,7 +636,7 @@ export default function FillClient() {
               refreshSnippets();
               setShowLibrary(true);
             }}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold"
+            className="rounded-lg border border-slate-300 bg-slate-900/90 px-3 py-2 text-sm font-semibold"
           >
             {locale === "he" ? "📚 ספריית טקסטים" : "📚 Text library"}
           </button>
@@ -688,7 +688,7 @@ export default function FillClient() {
               className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${
                 activePreset?.id === p.id
                   ? "bg-blue-600 text-white"
-                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  : "bg-slate-800/80 text-slate-200 hover:bg-slate-200"
               }`}
             >
               {locale === "he" ? p.labelHe : p.labelEn}
@@ -705,7 +705,7 @@ export default function FillClient() {
       </div>
 
       {/* Tools — inline on desktop, fixed bar on phone */}
-      <div className="mb-3 flex gap-2 overflow-x-auto max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:mb-0 max-lg:border-t max-lg:bg-white max-lg:px-2 max-lg:py-2 max-lg:shadow-[0_-4px_16px_rgba(0,0,0,0.06)] lg:flex-wrap lg:overflow-visible">
+      <div className="mb-3 flex gap-2 overflow-x-auto max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:mb-0 max-lg:border-t max-lg:bg-slate-900/90 max-lg:px-2 max-lg:py-2 max-lg:shadow-[0_-4px_16px_rgba(0,0,0,0.06)] lg:flex-wrap lg:overflow-visible">
         {tools.map((t) => (
           <button
             key={t.id}
@@ -717,7 +717,7 @@ export default function FillClient() {
               }
             }}
             className={`shrink-0 rounded-lg px-3 py-2 text-sm font-semibold ${
-              tool === t.id ? "bg-blue-600 text-white" : "border border-slate-300 bg-white"
+              tool === t.id ? "bg-blue-600 text-white" : "border border-slate-300 bg-slate-900/90"
             }`}
           >
             {locale === "he" ? t.he : t.en}
@@ -762,7 +762,7 @@ export default function FillClient() {
 
       <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0">
-          <div className="h-[52vh] w-full max-w-full overflow-auto overscroll-contain rounded-xl border border-slate-200 bg-slate-100 p-2 lg:h-auto lg:max-h-[70vh]">
+          <div className="h-[52vh] w-full max-w-full overflow-auto overscroll-contain rounded-xl border border-slate-700/80 bg-slate-800/80 p-2 lg:h-auto lg:max-h-[70vh]">
             <div style={{ width: `${Math.round(zoom * 100)}%`, minWidth: "100%" }}>
           <div
             className={`relative ${tool === "select" ? "touch-pan-x touch-pan-y" : "touch-none"} ${
@@ -816,7 +816,7 @@ export default function FillClient() {
                   }}
                   className={`absolute overflow-hidden rounded border-2 ${
                     active ? "border-blue-600 ring-2 ring-blue-300" : isNote ? "border-amber-400" : "border-green-600"
-                  } ${isNote ? "bg-amber-100/90" : "bg-white/90"}`}
+                  } ${isNote ? "bg-amber-100/90" : "bg-slate-900/90"}`}
                   style={{
                     left: `${(Math.min(box.x0, box.x1) / imgSize.w) * 100}%`,
                     top: `${(Math.min(box.y0, box.y1) / imgSize.h) * 100}%`,
@@ -835,7 +835,7 @@ export default function FillClient() {
                   )}
                   {!isCheck && !isSig && !isImg && (
                     <span
-                      className="flex h-full w-full items-center justify-center px-0.5 font-semibold text-slate-900"
+                      className="flex h-full w-full items-center justify-center px-0.5 font-semibold text-white"
                       dir="auto"
                       style={{
                         fontSize: f.fontSize ? `${f.fontSize}px` : undefined,
@@ -856,14 +856,14 @@ export default function FillClient() {
         </div>
 
         <div ref={editRef} className="min-w-0 space-y-4 scroll-mt-24">
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <h2 className="font-semibold text-slate-900">
+          <div className="rounded-xl border border-slate-700/80 bg-slate-900/90 p-4 shadow-sm">
+            <h2 className="font-semibold text-white">
               {locale === "he" ? "עריכת שדה" : "Edit field"}
             </h2>
             {selected ? (
               <div className="mt-3 space-y-3">
                 <label className="block text-sm">
-                  <span className="text-slate-600">
+                  <span className="text-slate-300">
                     {locale === "he" ? "שם השדה (מזהה)" : "Field name"}
                   </span>
                   <input
@@ -918,7 +918,7 @@ export default function FillClient() {
                 ) : (
                   <>
                     <label className="block text-sm">
-                      <span className="text-slate-600">{locale === "he" ? "טקסט" : "Text"}</span>
+                      <span className="text-slate-300">{locale === "he" ? "טקסט" : "Text"}</span>
                       <textarea
                         ref={textRef}
                         className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
@@ -944,8 +944,8 @@ export default function FillClient() {
                     )}
 
                     {/* Smart reuse */}
-                    <div className="rounded-lg border border-slate-100 bg-slate-50 p-2">
-                      <p className="mb-1 text-xs font-medium text-slate-600">
+                    <div className="rounded-lg border border-slate-100 bg-slate-950/80 p-2">
+                      <p className="mb-1 text-xs font-medium text-slate-300">
                         {locale === "he" ? "הדבקה מטקסטים שמורים" : "Paste from saved texts"}
                       </p>
                       <div className="max-h-28 space-y-1 overflow-auto">
@@ -962,7 +962,7 @@ export default function FillClient() {
                               key={s.id}
                               type="button"
                               onClick={() => applySnippet(s)}
-                              className="block w-full truncate rounded px-2 py-1 text-start text-xs hover:bg-white"
+                              className="block w-full truncate rounded px-2 py-1 text-start text-xs hover:bg-slate-900/90"
                               dir="auto"
                             >
                               <span className="font-medium text-slate-500">{s.label}: </span>
@@ -1092,8 +1092,8 @@ export default function FillClient() {
             )}
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <h2 className="font-semibold text-slate-900">
+          <div className="rounded-xl border border-slate-700/80 bg-slate-900/90 p-4 shadow-sm">
+            <h2 className="font-semibold text-white">
               {locale === "he" ? `שדות במסמך (${pageFields.length})` : `Fields (${pageFields.length})`}
             </h2>
             <ul className="mt-2 max-h-48 space-y-1 overflow-auto text-sm">
@@ -1102,11 +1102,11 @@ export default function FillClient() {
                   <button
                     type="button"
                     onClick={() => selectField(f)}
-                    className={`w-full rounded-md px-2 py-1.5 text-start hover:bg-slate-50 ${
+                    className={`w-full rounded-md px-2 py-1.5 text-start hover:bg-slate-950/80 ${
                       f.id === selectedId ? "bg-blue-50 font-medium" : ""
                     }`}
                   >
-                    <span className="text-slate-800">{f.labelHe}</span>
+                    <span className="text-slate-100">{f.labelHe}</span>
                     {f.value && (
                       <span className="mt-0.5 block truncate text-xs text-green-700" dir="auto">
                         {f.value}
@@ -1146,7 +1146,7 @@ export default function FillClient() {
       {/* Library modal */}
       {showLibrary && (
         <div className="fixed inset-0 z-[75] flex items-end justify-center bg-black/40 sm:items-center">
-          <div className="flex max-h-[85vh] w-full max-w-lg flex-col rounded-t-2xl bg-white p-4 shadow-xl sm:rounded-2xl sm:p-6">
+          <div className="flex max-h-[85vh] w-full max-w-lg flex-col rounded-t-2xl bg-slate-900/90 p-4 shadow-xl sm:rounded-2xl sm:p-6">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold">
                 {locale === "he" ? "ספריית טקסטים שמורים" : "Saved text library"}
@@ -1160,7 +1160,7 @@ export default function FillClient() {
                 type="button"
                 onClick={() => setSnippetFilter("all")}
                 className={`rounded-full px-2 py-0.5 text-xs ${
-                  snippetFilter === "all" ? "bg-blue-600 text-white" : "bg-slate-100"
+                  snippetFilter === "all" ? "bg-blue-600 text-white" : "bg-slate-800/80"
                 }`}
               >
                 {locale === "he" ? "הכל" : "All"}
@@ -1171,15 +1171,15 @@ export default function FillClient() {
                   type="button"
                   onClick={() => setSnippetFilter(c)}
                   className={`rounded-full px-2 py-0.5 text-xs ${
-                    snippetFilter === c ? "bg-blue-600 text-white" : "bg-slate-100"
+                    snippetFilter === c ? "bg-blue-600 text-white" : "bg-slate-800/80"
                   }`}
                 >
                   {locale === "he" ? CATEGORY_LABELS[c].he : CATEGORY_LABELS[c].en}
                 </button>
               ))}
             </div>
-            <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-2">
-              <p className="mb-1 text-xs font-medium text-slate-600">
+            <div className="mt-3 rounded-lg border border-slate-700/80 bg-slate-950/80 p-2">
+              <p className="mb-1 text-xs font-medium text-slate-300">
                 {locale === "he" ? "יצירה מראש" : "Create in advance"}
               </p>
               <div className="flex flex-wrap gap-1">
@@ -1235,7 +1235,7 @@ export default function FillClient() {
                       {" · "}
                       {s.label}
                     </span>
-                    <span className="mt-0.5 block truncate text-sm text-slate-900" dir="auto">
+                    <span className="mt-0.5 block truncate text-sm text-white" dir="auto">
                       {s.value}
                     </span>
                   </button>
@@ -1263,9 +1263,9 @@ export default function FillClient() {
 
       {demoOpen && (
         <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/50 p-3 sm:items-center">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-3 shadow-xl">
+          <div className="w-full max-w-lg rounded-2xl bg-slate-900/90 p-3 shadow-xl">
             <div className="mb-2 flex items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-slate-900">
+              <h3 className="text-sm font-semibold text-white">
                 {locale === "he" ? demo.titleHe : demo.titleEn || demo.titleHe}
               </h3>
               <button type="button" onClick={() => setDemoOpen(false)} className="rounded px-2 py-1 text-sm text-slate-500">
@@ -1287,7 +1287,7 @@ export default function FillClient() {
 
       {shareOpen && lastBlob && (
         <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 sm:items-center">
-          <div className="w-full max-w-md rounded-t-2xl bg-white p-6 shadow-xl sm:rounded-2xl">
+          <div className="w-full max-w-md rounded-t-2xl bg-slate-900/90 p-6 shadow-xl sm:rounded-2xl">
             <h3 className="text-lg font-bold">
               {locale === "he" ? "המסמך מוכן" : "Document ready"}
             </h3>

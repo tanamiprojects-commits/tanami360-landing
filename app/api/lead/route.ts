@@ -23,8 +23,8 @@ export async function POST(request: Request) {
 
     // שליחת המייל עם עיצוב HTML מקצועי
     const { data, error } = await resend.emails.send({
-      from: 'Tanami360 <hello@tanami360.com>', // כעת נשלח מהדומיין המאומת שלך!
-      to: ['hello@tanami360.com'], // כעת נשלח לתיבה העסקית שלך!
+      from: 'Tanami360 <contact@tanami360.com>', // כעת נשלח מהדומיין המאומת שלך!
+      to: ['contact@tanami360.com'], // כעת נשלח לתיבה העסקית שלך!
       subject: '📬 פנייה חדשה מאתר Tanami360!',
       html: `
         <div style="font-family: 'Segoe UI', Arial, sans-serif; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 8px; background-color: #f9f9f9;">

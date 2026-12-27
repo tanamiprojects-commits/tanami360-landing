@@ -313,18 +313,18 @@ export function CvBuilder() {
     if (wrap && window.innerWidth < 1024) wrap.classList.add("hidden");
   }
 
-  const fieldCls = "w-full rounded-lg border border-slate-200 bg-white px-3 py-3 text-base sm:text-sm";
-  const on = (active: boolean) => `rounded-full border px-3 py-1.5 text-xs font-medium ${active ? "border-blue-600 bg-blue-600 text-white" : "text-slate-700"}`;
+  const fieldCls = "w-full rounded-lg border border-slate-700/80 bg-slate-900/90 px-3 py-3 text-base sm:text-sm";
+  const on = (active: boolean) => `rounded-full border px-3 py-1.5 text-xs font-medium ${active ? "border-blue-600 bg-blue-600 text-white" : "text-slate-200"}`;
 
   if (phase === "intake") {
     return (
       <div className="mx-auto max-w-2xl px-3 py-6 sm:px-6">
-        <h1 className="text-2xl font-bold text-slate-900">{he ? "התאמה לפני קורות החיים" : "Match before the resume"}</h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <h1 className="text-2xl font-bold text-white">{he ? "התאמה לפני קורות החיים" : "Match before the resume"}</h1>
+        <p className="mt-1 text-sm text-slate-300">
           {he ? "בחרו כמה אפשרויות בכל שאלה. הכחול = נבחר. אפשר גם להוסיף בכתב. בסוף נבנה טיוטה אישית, לא תבנית אחידה." : "Pick several options in each question. Blue = selected. You can also type. At the end we build a personal draft, not one shared template."}
         </p>
 
-        <section className="mt-5 rounded-xl border bg-white p-4">
+        <section className="mt-5 rounded-xl border bg-slate-900/90 p-4">
           <p className="text-sm font-semibold">{he ? "1. שפה ותמונה" : "1. Language and photo"}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" onClick={() => setLang("he")} className={on(lang === "he")}>{he ? "עברית" : "Hebrew"}</button>
@@ -338,14 +338,14 @@ export function CvBuilder() {
           </div>
         </section>
 
-        <section className="mt-3 rounded-xl border bg-white p-4">
+        <section className="mt-3 rounded-xl border bg-slate-900/90 p-4">
           <p className="text-sm font-semibold">{he ? "2. תחומים — אפשר כמה" : "2. Fields — pick several"}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {FIELDS.map((f) => <button key={f.id} type="button" onClick={() => toggle(fields, f.id, setFields)} className={on(fields.includes(f.id))}>{he ? f.he : f.en}</button>)}
           </div>
         </section>
 
-        <section className="mt-3 rounded-xl border bg-white p-4">
+        <section className="mt-3 rounded-xl border bg-slate-900/90 p-4">
           <p className="text-sm font-semibold">{he ? "מיומנויות — רק מה שתסמנו יופיע" : "Skills — only what you mark appears"}</p>
           <p className="mt-1 text-xs text-slate-500">{he ? "סמנו רק מה שאתם באמת יודעים. לא מסומן = לא במסמך." : "Mark only what you really know. Unmarked = not on the document."}</p>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -353,14 +353,14 @@ export function CvBuilder() {
           </div>
         </section>
 
-        <section className="mt-3 rounded-xl border bg-white p-4">
+        <section className="mt-3 rounded-xl border bg-slate-900/90 p-4">
           <p className="text-sm font-semibold">{he ? "הישגים — אפשר כמה, ואז משפט שלכם" : "Achievements — pick several, then your sentence"}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {ACH_TYPES.map((a) => <button key={a.id} type="button" onClick={() => toggle(achTypes, a.id, setAchTypes)} className={on(achTypes.includes(a.id))}>{he ? a.he : a.en}</button>)}
           </div>
         </section>
 
-        <section className="mt-3 rounded-xl border bg-white p-4">
+        <section className="mt-3 rounded-xl border bg-slate-900/90 p-4">
           <p className="text-sm font-semibold">{he ? "פלטפורמות וקישורים — אפשר כמה" : "Platforms and links — pick several"}</p>
           <p className="mt-1 text-xs text-slate-500">{he ? "אחרי הטיוטה תדביקו את הקישור עצמו." : "After the draft, paste the actual link."}</p>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -368,14 +368,14 @@ export function CvBuilder() {
           </div>
         </section>
 
-        <section className="mt-3 rounded-xl border bg-white p-4">
+        <section className="mt-3 rounded-xl border bg-slate-900/90 p-4">
           <p className="text-sm font-semibold">{he ? "איך להציג את עצמך — אפשר כמה" : "How to present yourself — pick several"}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {STRENGTHS.map((s) => <button key={s.id} type="button" onClick={() => toggle(strengths, s.id, setStrengths)} className={on(strengths.includes(s.id))}>{he ? s.he : s.en}</button>)}
           </div>
         </section>
 
-        <section className="mt-3 rounded-xl border bg-white p-4">
+        <section className="mt-3 rounded-xl border bg-slate-900/90 p-4">
           <p className="text-sm font-semibold">{he ? "4. ניסיון ומטרה" : "4. Experience and goal"}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {LEVELS.map((l) => <button key={l.id} type="button" onClick={() => setLevel(l.id)} className={on(level === l.id)}>{he ? l.he : l.en}</button>)}
@@ -386,7 +386,7 @@ export function CvBuilder() {
           </div>
         </section>
 
-        <section className="mt-3 rounded-xl border bg-white p-4">
+        <section className="mt-3 rounded-xl border bg-slate-900/90 p-4">
           <p className="text-sm font-semibold">{he ? "5. פרטים אישיים — מייחדים את המסמך" : "5. Personal details — make it yours"}</p>
           <div className="mt-2 grid gap-2">
             <input className={fieldCls} placeholder={he ? "שם מלא" : "Full name"} value={nameIn} onChange={(e) => setNameIn(e.target.value)} />
@@ -419,10 +419,10 @@ export function CvBuilder() {
     <div className="mx-auto max-w-6xl px-3 py-4 sm:px-6 sm:py-8">
       <style>{`@page{margin:14mm}@media print{header,footer,.no-print{display:none!important}#cv-wrap{display:block!important}#cv-sheet{display:block!important;box-shadow:none!important;border:0!important;font-family:var(--font-heebo),Arial,sans-serif!important}#cv-sheet img{display:block!important;width:80px!important;height:80px!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;visibility:visible!important}#cv-sheet section{border-top:1px solid #e2e8f0;padding-top:12px;margin-top:14px}}`}</style>
       <div className="no-print flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold text-slate-900">{he ? "קורות חיים" : "Resume"}</h1>
+        <h1 className="text-2xl font-bold text-white">{he ? "קורות חיים" : "Resume"}</h1>
         <button type="button" onClick={() => setPhase("intake")} className="rounded-lg border px-3 py-2 text-sm">{he ? "חזרה לשאלון" : "Back to questions"}</button>
       </div>
-      <p className="no-print mt-1 text-sm text-slate-600">{he ? "הטיוטה נבנתה לפי הבחירות. ערכו ידנית מה שצריך." : "The draft was built from your choices. Edit what you need."}</p>
+      <p className="no-print mt-1 text-sm text-slate-300">{he ? "הטיוטה נבנתה לפי הבחירות. ערכו ידנית מה שצריך." : "The draft was built from your choices. Edit what you need."}</p>
 
       <div className="no-print mt-4 grid grid-cols-3 gap-2 lg:hidden">
         {[he ? "פרטים" : "Details", he ? "ניסיון" : "Work", he ? "תצוגה" : "Preview"].map((label, i) => (
@@ -432,7 +432,7 @@ export function CvBuilder() {
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
         <div className={`no-print space-y-3 ${tab === "preview" ? "hidden lg:block" : ""}`}>
-          <div className={`rounded-xl border bg-white p-3 ${step === 1 ? "hidden lg:block" : ""}`}>
+          <div className={`rounded-xl border bg-slate-900/90 p-3 ${step === 1 ? "hidden lg:block" : ""}`}>
             <p className="text-xs font-semibold text-slate-500">{he ? "פרטים" : "Details"}</p>
             <div className="mt-2 grid grid-cols-2 gap-2">
               <input className={fieldCls} placeholder={he ? "שם מלא" : "Full name"} value={cv.name} onChange={(e) => set("name", e.target.value)} />
@@ -446,7 +446,7 @@ export function CvBuilder() {
               <textarea className={`${fieldCls} col-span-2`} rows={2} placeholder={he ? "קישורים נוספים: תיק עבודות, וואטסאפ, אחר" : "More links: portfolio, WhatsApp, other"} value={cv.links} onChange={(e) => set("links", e.target.value)} />
             </div>
             {photoOn && (
-              <label className="mt-2 block text-xs text-slate-600">
+              <label className="mt-2 block text-xs text-slate-300">
                 {he ? "תמונה" : "Photo"}
                 <input type="file" accept="image/*" className="mt-1 block w-full text-xs" onChange={(e) => {
                   const file = e.target.files?.[0]; if (!file) return;
@@ -455,33 +455,33 @@ export function CvBuilder() {
               </label>
             )}
           </div>
-          <label className={`block rounded-xl border bg-white p-3 ${step === 1 ? "hidden lg:block" : ""}`}>
+          <label className={`block rounded-xl border bg-slate-900/90 p-3 ${step === 1 ? "hidden lg:block" : ""}`}>
             <span className="text-xs font-semibold text-slate-500">{he ? "מסר אישי — מה שחשוב שיידעו עליכם" : "Personal note — what matters about you"}</span>
             <textarea className={`${fieldCls} mt-2`} rows={2} value={cv.motto} onChange={(e) => set("motto", e.target.value)} />
           </label>
-          <label className={`block rounded-xl border bg-white p-3 ${step === 1 ? "hidden lg:block" : ""}`}>
+          <label className={`block rounded-xl border bg-slate-900/90 p-3 ${step === 1 ? "hidden lg:block" : ""}`}>
             <span className="text-xs font-semibold text-slate-500">{he ? "תקציר — נבנה לפי הבחירות" : "Summary — built from your choices"}</span>
             <textarea className={`${fieldCls} mt-2`} rows={4} value={cv.summary} onChange={(e) => set("summary", e.target.value)} />
           </label>
-          <label className={`block rounded-xl border bg-white p-3 ${step === 1 ? "hidden lg:block" : ""}`}>
+          <label className={`block rounded-xl border bg-slate-900/90 p-3 ${step === 1 ? "hidden lg:block" : ""}`}>
             <span className="text-xs font-semibold text-slate-500">{he ? "מיומנויות" : "Skills"}</span>
             <textarea className={`${fieldCls} mt-2`} rows={2} value={cv.skills} onChange={(e) => set("skills", e.target.value)} />
           </label>
-          <label className={`block rounded-xl border bg-white p-3 ${step === 1 ? "hidden lg:block" : ""}`}>
+          <label className={`block rounded-xl border bg-slate-900/90 p-3 ${step === 1 ? "hidden lg:block" : ""}`}>
             <span className="text-xs font-semibold text-slate-500">{he ? "כלים" : "Tools"}</span>
             <textarea className={`${fieldCls} mt-2`} rows={2} value={cv.tools} onChange={(e) => set("tools", e.target.value)} />
           </label>
-          <label className={`block rounded-xl border bg-white p-3 ${step === 1 ? "hidden lg:block" : ""}`}>
+          <label className={`block rounded-xl border bg-slate-900/90 p-3 ${step === 1 ? "hidden lg:block" : ""}`}>
             <span className="text-xs font-semibold text-slate-500">{he ? "הישגים" : "Achievements"}</span>
             <textarea className={`${fieldCls} mt-2`} rows={2} value={cv.achievements} onChange={(e) => set("achievements", e.target.value)} />
           </label>
-          <div className={`rounded-xl border bg-white p-3 ${step === 0 ? "hidden lg:block" : ""}`}>
+          <div className={`rounded-xl border bg-slate-900/90 p-3 ${step === 0 ? "hidden lg:block" : ""}`}>
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-500">{he ? "ניסיון" : "Experience"}</span>
               <button type="button" className="text-xs text-blue-700" onClick={() => setCv((p) => ({ ...p, jobs: [...p.jobs, { role: "", company: "", dates: "", bullets: "" }] }))}>{he ? "+ תפקיד" : "+ role"}</button>
             </div>
             {cv.jobs.map((j, i) => (
-              <div key={i} className="mt-2 grid gap-2 rounded-lg bg-slate-50 p-2">
+              <div key={i} className="mt-2 grid gap-2 rounded-lg bg-slate-950/80 p-2">
                 <input className={fieldCls} placeholder={he ? "תפקיד" : "Role"} value={j.role} onChange={(e) => setCv((p) => ({ ...p, jobs: p.jobs.map((x, n) => n === i ? { ...x, role: e.target.value } : x) }))} />
                 <div className="grid grid-cols-2 gap-2">
                   <input className={fieldCls} placeholder={he ? "מקום" : "Place"} value={j.company} onChange={(e) => setCv((p) => ({ ...p, jobs: p.jobs.map((x, n) => n === i ? { ...x, company: e.target.value } : x) }))} />
@@ -491,12 +491,12 @@ export function CvBuilder() {
               </div>
             ))}
           </div>
-          <div className={`rounded-xl border bg-white p-3 ${step === 0 ? "hidden lg:block" : ""}`}>
+          <div className={`rounded-xl border bg-slate-900/90 p-3 ${step === 0 ? "hidden lg:block" : ""}`}>
             <span className="text-xs font-semibold text-slate-500">{he ? "השכלה ושפות" : "Education and languages"}</span>
             {cv.edu.map((ed, i) => (
-              <div key={i} className="mt-2 grid gap-2 rounded-lg bg-slate-50 p-2">
+              <div key={i} className="mt-2 grid gap-2 rounded-lg bg-slate-950/80 p-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-600">{he ? "השכלה" : "Education"} {i + 1}</span>
+                  <span className="text-xs font-semibold text-slate-300">{he ? "השכלה" : "Education"} {i + 1}</span>
                   <span className="flex gap-2">
                     <button type="button" aria-label={he ? "שכפול" : "Duplicate"} onClick={() => setCv((p) => ({ ...p, edu: [...p.edu, { degree: "", school: "", dates: "" }] }))} className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-blue-300 bg-blue-50 text-xl font-bold text-blue-700">+</button>
                     {cv.edu.length > 1 && <button type="button" aria-label={he ? "מחיקה" : "Delete"} onClick={() => setCv((p) => ({ ...p, edu: p.edu.filter((_, n) => n !== i) }))} className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-red-300 bg-red-50 text-xl font-bold text-red-600">×</button>}
@@ -520,7 +520,7 @@ export function CvBuilder() {
               return (
                 <div key={key} className="mt-3">
                   <div className="mb-1 flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-600">{label}</span>
+                    <span className="text-xs font-semibold text-slate-300">{label}</span>
                     <button type="button" aria-label={he ? "שכפול" : "Duplicate"} onClick={() => setCv((p) => ({ ...p, [key]: [...(Array.isArray(p[key]) ? p[key] as string[] : [""]), ""] }))} className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-blue-300 bg-blue-50 text-xl font-bold text-blue-700">+</button>
                   </div>
                   {list.map((val, i) => (
@@ -533,11 +533,11 @@ export function CvBuilder() {
               );
             })}
           </div>
-          <label className={`block rounded-xl border bg-white p-3 ${step === 0 ? "hidden lg:block" : ""}`}>
+          <label className={`block rounded-xl border bg-slate-900/90 p-3 ${step === 0 ? "hidden lg:block" : ""}`}>
             <span className="text-xs font-semibold text-slate-500">{he ? "מכתב קצר" : "Short note"}</span>
             <textarea className={`${fieldCls} mt-2`} rows={3} value={cv.cover} onChange={(e) => set("cover", e.target.value)} />
           </label>
-          <div className="sticky bottom-3 flex flex-wrap gap-2 rounded-xl border bg-white p-2 shadow-sm">
+          <div className="sticky bottom-3 flex flex-wrap gap-2 rounded-xl border bg-slate-900/90 p-2 shadow-sm">
             <button type="button" onClick={() => { setStep((s) => Math.min(2, s + 1)); setTab(step >= 1 ? "preview" : "edit"); }} className="rounded-lg border px-4 py-3 text-sm font-semibold lg:hidden">{he ? "הבא" : "Next"}</button>
             <button type="button" onClick={downloadPdf} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white">PDF</button>
             <button type="button" onClick={saveCopy} className="rounded-lg border px-3 py-2 text-sm">{he ? "שמור עותק" : "Save copy"}</button>
@@ -549,53 +549,53 @@ export function CvBuilder() {
         </div>
 
         <div id="cv-wrap" className={tab === "edit" ? "hidden lg:block" : ""}>
-          <article id="cv-sheet" dir={rtl ? "rtl" : "ltr"} className="mx-auto min-h-[720px] max-w-[720px] rounded-xl border bg-white p-6 shadow-sm sm:p-8" style={{ borderTop: `6px solid ${style.accent}` }}>
+          <article id="cv-sheet" dir={rtl ? "rtl" : "ltr"} className="mx-auto min-h-[720px] max-w-[720px] rounded-xl border bg-slate-900/90 p-6 shadow-sm sm:p-8" style={{ borderTop: `6px solid ${style.accent}` }}>
             <header className="flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-2xl font-bold" style={{ color: style.accent }}>{cv.name || (rtl ? "שם מלא" : "Full name")}</h2>
-                <p className="mt-1 font-medium text-slate-700">{cv.title || (rtl ? "תפקיד מבוקש" : "Target role")}</p>
-                <p className="mt-2 text-xs leading-5 text-slate-600">{[cv.phone, cv.email, cv.city, cv.linkedin, cv.website, cv.github].filter(Boolean).join("  ·  ")}</p>
-                {cv.links && <p className="mt-1 text-xs text-slate-600">{cv.links}</p>}
+                <p className="mt-1 font-medium text-slate-200">{cv.title || (rtl ? "תפקיד מבוקש" : "Target role")}</p>
+                <p className="mt-2 text-xs leading-5 text-slate-300">{[cv.phone, cv.email, cv.city, cv.linkedin, cv.website, cv.github].filter(Boolean).join("  ·  ")}</p>
+                {cv.links && <p className="mt-1 text-xs text-slate-300">{cv.links}</p>}
               </div>
               {photoOn && cv.photo ? <img src={cv.photo} alt="" width={80} height={80} className="h-20 w-20 rounded-lg object-cover" style={{display:"block"}} /> : null}
             </header>
-            {cv.summary && <section className="mt-6 border-t border-slate-200 pt-4"><h3 className="text-sm font-bold uppercase tracking-wide" style={{ color: style.accent }}>{rtl ? "תקציר מקצועי" : "Professional summary"}</h3><p className="mt-1 text-sm leading-6 text-slate-800">{cv.summary}</p></section>}
-            {cv.achievements && <section className="mt-5 border-t border-slate-200 pt-3"><h3 className="text-sm font-bold uppercase tracking-wide" style={{ color: style.accent }}>{rtl ? "הישגים" : "Achievements"}</h3><p className="mt-1 whitespace-pre-line text-sm leading-6 text-slate-800">{cv.achievements}</p></section>}
-            {cv.skills && <section className="mt-5 border-t border-slate-200 pt-3"><h3 className="text-sm font-bold uppercase tracking-wide" style={{ color: style.accent }}>{rtl ? "מיומנויות" : "Skills"}</h3><div className="mt-2 flex flex-wrap gap-2">{cv.skills.split(/[,،]/).filter(Boolean).map((s) => <span key={s} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs">{s.trim()}</span>)}</div></section>}
-            {cv.tools && <section className="mt-5 border-t border-slate-200 pt-3"><h3 className="text-sm font-bold uppercase tracking-wide" style={{ color: style.accent }}>{rtl ? "כלים" : "Tools"}</h3><div className="mt-2 flex flex-wrap gap-2">{cv.tools.split(/[,،]/).filter(Boolean).map((s) => <span key={s} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs">{s.trim()}</span>)}</div></section>}
-            <section className="mt-5 border-t border-slate-200 pt-3">
+            {cv.summary && <section className="mt-6 border-t border-slate-700/80 pt-4"><h3 className="text-sm font-bold uppercase tracking-wide" style={{ color: style.accent }}>{rtl ? "תקציר מקצועי" : "Professional summary"}</h3><p className="mt-1 text-sm leading-6 text-slate-100">{cv.summary}</p></section>}
+            {cv.achievements && <section className="mt-5 border-t border-slate-700/80 pt-3"><h3 className="text-sm font-bold uppercase tracking-wide" style={{ color: style.accent }}>{rtl ? "הישגים" : "Achievements"}</h3><p className="mt-1 whitespace-pre-line text-sm leading-6 text-slate-100">{cv.achievements}</p></section>}
+            {cv.skills && <section className="mt-5 border-t border-slate-700/80 pt-3"><h3 className="text-sm font-bold uppercase tracking-wide" style={{ color: style.accent }}>{rtl ? "מיומנויות" : "Skills"}</h3><div className="mt-2 flex flex-wrap gap-2">{cv.skills.split(/[,،]/).filter(Boolean).map((s) => <span key={s} className="rounded-full bg-slate-800/80 px-2.5 py-1 text-xs">{s.trim()}</span>)}</div></section>}
+            {cv.tools && <section className="mt-5 border-t border-slate-700/80 pt-3"><h3 className="text-sm font-bold uppercase tracking-wide" style={{ color: style.accent }}>{rtl ? "כלים" : "Tools"}</h3><div className="mt-2 flex flex-wrap gap-2">{cv.tools.split(/[,،]/).filter(Boolean).map((s) => <span key={s} className="rounded-full bg-slate-800/80 px-2.5 py-1 text-xs">{s.trim()}</span>)}</div></section>}
+            <section className="mt-5 border-t border-slate-700/80 pt-3">
               <h3 className="text-sm font-bold uppercase tracking-wide" style={{ color: style.accent }}>{rtl ? "ניסיון תעסוקתי" : "Experience"}</h3>
               {cv.jobs.filter((j) => j.role || j.company || j.bullets).map((j, i) => (
                 <div key={i} className="mt-3">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="font-semibold text-slate-900">{j.role}{j.company ? ` · ${j.company}` : ""}</p>
+                    <p className="font-semibold text-white">{j.role}{j.company ? ` · ${j.company}` : ""}</p>
                     <p className="text-xs text-slate-500">{j.dates}</p>
                   </div>
-                  <ul className="mt-1 list-disc space-y-0.5 ps-5 text-sm text-slate-800">{j.bullets.split("\n").filter(Boolean).map((b, n) => <li key={n}>{b}</li>)}</ul>
+                  <ul className="mt-1 list-disc space-y-0.5 ps-5 text-sm text-slate-100">{j.bullets.split("\n").filter(Boolean).map((b, n) => <li key={n}>{b}</li>)}</ul>
                 </div>
               ))}
             </section>
             {cv.edu.some((e) => e.degree || e.school) && (
-              <section className="mt-5 border-t border-slate-200 pt-3">
+              <section className="mt-5 border-t border-slate-700/80 pt-3">
                 <h3 className="text-sm font-bold uppercase tracking-wide" style={{ color: style.accent }}>{rtl ? "השכלה" : "Education"}</h3>
                 {cv.edu.filter((e) => e.degree || e.school).map((e, i) => <p key={i} className="mt-2 text-sm">{e.degree}{e.school ? ` · ${e.school}` : ""} <span className="text-slate-500">{e.dates}</span></p>)}
               </section>
             )}
             {(cv.languages.some(Boolean) || cv.certs.some(Boolean) || cv.projects.some(Boolean) || cv.service.some(Boolean) || cv.extra.some(Boolean)) && (
-              <section className="mt-5 border-t border-slate-200 pt-3">
+              <section className="mt-5 border-t border-slate-700/80 pt-3">
                 <h3 className="text-sm font-bold uppercase tracking-wide" style={{ color: style.accent }}>{rtl ? "נוסף" : "Additional"}</h3>
                 {[["שפות", "Languages", cv.languages], ["תעודות", "Certificates", cv.certs], ["פרויקטים", "Projects", cv.projects], ["שירות", "Service", cv.service], ["אחר", "Other", cv.extra]].filter(([, , v]) => (v as string[]).some(Boolean)).map(([heL, enL, v]) => (
                   <div key={String(heL)} className="mt-2">
                     <p className="text-xs text-slate-500">{rtl ? heL : enL}</p>
-                    <div className="mt-1 flex flex-wrap gap-2">{(v as string[]).filter(Boolean).map((s) => <span key={s} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs">{s}</span>)}</div>
+                    <div className="mt-1 flex flex-wrap gap-2">{(v as string[]).filter(Boolean).map((s) => <span key={s} className="rounded-full bg-slate-800/80 px-2.5 py-1 text-xs">{s}</span>)}</div>
                   </div>
                 ))}
               </section>
             )}
             {cv.motto && (
-              <section className="mt-6 border-t border-slate-200 pt-4 text-center">
+              <section className="mt-6 border-t border-slate-700/80 pt-4 text-center">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{rtl ? "מסר אישי" : "Personal note"}</p>
-                <p className="mt-1 text-sm italic leading-6 text-slate-700">{cv.motto}</p>
+                <p className="mt-1 text-sm italic leading-6 text-slate-200">{cv.motto}</p>
               </section>
             )}
           </article>

@@ -52,7 +52,7 @@ export default function AboutPage() {
                 <li className="flex items-start gap-2"><Code2 className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" /> <span><strong>מייסד ומפתח ראשי:</strong> עמנואל תנמי</span></li>
                 <li className="flex items-start gap-2"><MapPin className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" /> <span><strong>פעילות:</strong> אזור הרצליה, ישראל (פגישות פרונטליות ומקוונות)</span></li>
                 <li className="flex items-start gap-2"><Phone className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" /> <span><strong>טלפון / WhatsApp:</strong> <a href="tel:+972506094445" dir="ltr" className="text-sky-400 underline">050-609-4445</a></span></li>
-                <li className="flex items-start gap-2"><Mail className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" /> <span><strong>דוא״ל עסקי:</strong> <a href="mailto:hello@tanami360.com" className="text-sky-400 underline">hello@tanami360.com</a></span></li>
+                <li className="flex items-start gap-2"><Mail className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" /> <span><strong>דוא״ל עסקי:</strong> <a href="mailto:contact@tanami360.com" className="text-sky-400 underline">contact@tanami360.com</a></span></li>
               </ul>
             </div>
             <div className="pt-3 border-t border-slate-800 flex flex-col gap-2">

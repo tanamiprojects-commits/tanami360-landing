@@ -46,7 +46,7 @@ export default function LegalPage() {
             אנו ב-Tanami360 Studio פועלים להנגשת האתר, הכלים והמערכות לכלל האוכלוסייה, בהתאם להנחיות תקן ישראלי 5568 ברמת AA. הממשק תומך בניווט מקלדת מלא, ניגודיות צבעים גבוהה, תגיות סמנטיות תקינות, תיאורי ARIA וטקסטים ברורים בעברית.
           </p>
           <p className="text-sm text-slate-300 leading-relaxed">
-            <strong>פרטי רכז נגישות:</strong> עמנואל תנמי · טלפון / WhatsApp: <a href="tel:+972506094445" dir="ltr" className="text-sky-400 underline">050-609-4445</a> · דוא״ל: <a href="mailto:hello@tanami360.com" className="text-sky-400 underline">hello@tanami360.com</a>. אנו מתחייבים לטפל בכל פניית נגישות במהירות המרבית.
+            <strong>פרטי רכז נגישות:</strong> עמנואל תנמי · טלפון / WhatsApp: <a href="tel:+972506094445" dir="ltr" className="text-sky-400 underline">050-609-4445</a> · דוא״ל: <a href="mailto:contact@tanami360.com" className="text-sky-400 underline">contact@tanami360.com</a>. אנו מתחייבים לטפל בכל פניית נגישות במהירות המרבית.
           </p>
         </section>
 
@@ -56,7 +56,7 @@ export default function LegalPage() {
             ביטול עסקה עבור מנוי דיגיטלי או שירותי פיתוח ייעשה בהתאם להוראות חוק הגנת הצרכן, התשמ״א-1981 ותקנות ביטול עסקה. בגין מנוי חודשי ניתן לבטל חידוש עתידי בכל עת ללא קנסות.
           </p>
           <p className="text-sm text-slate-300 leading-relaxed">
-            לכל שאלה, בקשת עיון או מחיקת מידע לפי תיקון 13, או פניית שירות: <a href="mailto:hello@tanami360.com" className="text-sky-400 underline font-semibold">hello@tanami360.com</a> · טלפון: <a href="tel:+972506094445" dir="ltr" className="text-sky-400 underline font-semibold">050-609-4445</a> · Tanami360 Studio, אזור הרצליה.
+            לכל שאלה, בקשת עיון או מחיקת מידע לפי תיקון 13, או פניית שירות: <a href="mailto:contact@tanami360.com" className="text-sky-400 underline font-semibold">contact@tanami360.com</a> · טלפון: <a href="tel:+972506094445" dir="ltr" className="text-sky-400 underline font-semibold">050-609-4445</a> · Tanami360 Studio, אזור הרצליה.
           </p>
         </section>
       </main>

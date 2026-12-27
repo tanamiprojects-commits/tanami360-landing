@@ -25,7 +25,7 @@ export default function SectionLayout({ children }: { children: React.ReactNode 
   "founder": { "@type": "Person", "name": "עמנואל תנמי" },
   "address": { "@type": "PostalAddress", "addressLocality": "הרצליה", "addressCountry": "IL" },
   "telephone": "+972-50-609-4445",
-  "email": "hello@tanami360.com"
+  "email": "contact@tanami360.com"
 };
   return (
     <>

@@ -1,45 +1,85 @@
 "use client";
 import React, { useState } from "react";
-import Link from "next/link";
-import { ArrowRight, FileCheck2, Landmark, PenTool, FileUp } from "lucide-react";
+import { FileCheck2, Landmark, PenTool, FileUp, ShieldCheck } from "lucide-react";
 import SmartFormUpload from "@/components/smartform/SmartFormUpload";
 import { CvBuilder } from "@/components/smartform/CvBuilder";
 import { SignaturePad } from "@/components/smartform/SignaturePad";
 import { RightsAndGovHub } from "@/components/tanami/RightsAndGovHub";
+import { StudioTopBar, StudioLegalFooter } from "@/components/tanami/StudioChrome";
 
 export default function SmartFormUnifiedPage() {
   const [tab, setTab] = useState<"pdf" | "cv" | "rights">("pdf");
   const [sigOpen, setSigOpen] = useState(false);
   const [sigImg, setSigImg] = useState<string | null>(null);
+
   return (
-    <div dir="rtl" className="min-h-screen bg-[#070B14] text-slate-100 pb-20">
-      <header className="border-b border-slate-800 bg-slate-950/90 sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <span className="text-xs text-sky-400 font-bold">Tanami360 Studio • פלטפורמת דגל מאוחדת</span>
-            <h1 className="text-lg sm:text-xl font-extrabold text-white">SmartForm AI — מילוי טפסי PDF, קורות חיים וזכויות</h1>
+    <div dir="rtl" className="min-h-screen bg-[#070B14] text-slate-100 flex flex-col">
+      <StudioTopBar />
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-8 pb-16 space-y-8">
+        <div className="rounded-3xl bg-slate-900/75 border border-slate-800 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
+              <ShieldCheck className="w-3.5 h-3.5" /> SmartForm AI • עיבוד 100% מקומי בדפדפן
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-white">מילוי טפסי PDF, מחולל קורות חיים ומרכז זכויות</h1>
+            <p className="text-sm text-slate-300 max-w-2xl">
+              העלה כל מסמך PDF או צילום טופס, הקלד בעברית מימין לשמאל (RTL), חתום דיגיטלית והורד קובץ מוכן — בלי להעלות מידע רגיש לשרת.
+            </p>
           </div>
-          <div className="flex items-center gap-2.5">
-            <Link href="/dashboard" className="px-3.5 py-2 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-bold">אזור אישי</Link>
-            <Link href="/" className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-sky-300"><ArrowRight className="w-4 h-4" /> חזרה לבית</Link>
-          </div>
+          <button
+            type="button"
+            onClick={() => setSigOpen(true)}
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-lg transition shrink-0"
+          >
+            <PenTool className="w-4 h-4" /> יצירת חתימה דיגיטלית
+          </button>
         </div>
-      </header>
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-2.5">
-            <button onClick={() => setTab("pdf")} className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold ${tab === "pdf" ? "bg-sky-600 text-white" : "bg-slate-900 text-slate-300 border border-slate-800"}`}><FileUp className="w-4 h-4" /> מילוי טפסים על גבי PDF</button>
-            <button onClick={() => setTab("cv")} className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold ${tab === "cv" ? "bg-sky-600 text-white" : "bg-slate-900 text-slate-300 border border-slate-800"}`}><FileCheck2 className="w-4 h-4" /> מחולל קורות חיים</button>
-            <button onClick={() => setTab("rights")} className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold ${tab === "rights" ? "bg-emerald-600 text-white" : "bg-slate-900 text-emerald-300 border border-emerald-500/30"}`}><Landmark className="w-4 h-4" /> זכויות ורשויות (2026)</button>
-          </div>
-          <button onClick={() => setSigOpen(true)} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-500/30 text-xs font-bold"><PenTool className="w-4 h-4" /> חתימה דיגיטלית</button>
+
+        <div className="flex flex-wrap gap-3 border-b border-slate-800 pb-4">
+          <button
+            type="button"
+            onClick={() => setTab("pdf")}
+            className={`inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-bold transition ${tab === "pdf" ? "bg-sky-600 text-white shadow-lg shadow-sky-600/20" : "bg-slate-900 text-slate-200 border border-slate-800 hover:border-slate-700"}`}
+          >
+            <FileUp className="w-4 h-4" /> מילוי טפסים על גבי PDF ותמונה
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("cv")}
+            className={`inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-bold transition ${tab === "cv" ? "bg-sky-600 text-white shadow-lg shadow-sky-600/20" : "bg-slate-900 text-slate-200 border border-slate-800 hover:border-slate-700"}`}
+          >
+            <FileCheck2 className="w-4 h-4" /> מחולל קורות חיים מקצועי
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("rights")}
+            className={`inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-bold transition ${tab === "rights" ? "bg-emerald-600 text-white shadow-lg shadow-emerald-600/20" : "bg-slate-900 text-emerald-300 border border-emerald-500/30 hover:border-emerald-500/50"}`}
+          >
+            <Landmark className="w-4 h-4" /> מרכז זכויות ורשויות (2026)
+          </button>
         </div>
-        {sigImg && <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between"><span className="text-xs text-emerald-400 font-bold">חתימה דיגיטלית מוכנה להורדה:</span><img src={sigImg} alt="חתימה" className="h-12 bg-white rounded-lg p-1" /><a href={sigImg} download="Tanami360_Signature.png" className="text-xs text-sky-400 underline font-bold">הורד PNG</a></div>}
-        {tab === "pdf" && <SmartFormUpload />}
-        {tab === "cv" && <CvBuilder />}
-        {tab === "rights" && <RightsAndGovHub />}
+
+        {sigImg && (
+          <div className="bg-slate-900/90 border border-emerald-500/35 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+            <span className="text-sm text-emerald-300 font-bold">חתימה דיגיטלית מוכנה להורדה ושיבוץ בטופס:</span>
+            <div className="flex items-center gap-4">
+              <img src={sigImg} alt="חתימה דיגיטלית" className="h-12 bg-white rounded-xl p-1.5" />
+              <a href={sigImg} download="Tanami360_Signature.png" className="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold hover:bg-sky-500">
+                הורד קובץ PNG
+              </a>
+            </div>
+          </div>
+        )}
+
+        <div className="rounded-3xl bg-slate-900/50 border border-slate-800/90 p-4 sm:p-6">
+          {tab === "pdf" && <SmartFormUpload />}
+          {tab === "cv" && <CvBuilder />}
+          {tab === "rights" && <RightsAndGovHub />}
+        </div>
+
         <SignaturePad open={sigOpen} onClose={() => setSigOpen(false)} onSave={(url) => { setSigImg(url); setSigOpen(false); }} locale="he" />
       </main>
+      <StudioLegalFooter />
     </div>
   );
 }

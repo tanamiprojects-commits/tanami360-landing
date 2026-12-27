@@ -10,7 +10,7 @@ const INFRA_LINKS = [
   { name: "ניהול DNS Cloudflare", url: "https://cloudflare.com", note: "מצב DNS Only (ענן אפור)" },
   { name: "מאגר קוד GitHub", url: "https://github.com", note: "קוד מקור וענף main" },
   { name: "סליקה Stripe", url: "https://stripe.com", note: "מנויים ותשלומי Pro" },
-  { name: "שליחת מיילים Resend", url: "https://resend.com", note: "לידים נכנסים מ-hello@tanami360.com" },
+  { name: "שליחת מיילים Resend", url: "https://resend.com", note: "לידים נכנסים מ-contact@tanami360.com" },
   { name: "גוגל Search Console", url: "https://google.com", note: "הגשת sitemap.xml ואינדוקס" },
   { name: "מפת אתר Sitemap", url: "https://tanami360.com", note: "כל דפי ה-SEO הדינמיים" },
 ];

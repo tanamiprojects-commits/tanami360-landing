@@ -113,7 +113,7 @@ export default function UploadPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
-      <h1 className="text-center text-3xl font-bold text-slate-900">{t.upload.title}</h1>
+      <h1 className="text-center text-3xl font-bold text-white">{t.upload.title}</h1>
       <p className="mt-3 text-center text-sm text-slate-500">{t.upload.privacyBefore}</p>
 
       <div
@@ -124,7 +124,7 @@ export default function UploadPage() {
         onDragLeave={() => setDragOver(false)}
         onDrop={onDrop}
         className={`mt-10 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-12 transition ${
-          dragOver ? "border-blue-500 bg-blue-50" : "border-slate-300 bg-white hover:border-blue-400"
+          dragOver ? "border-blue-500 bg-blue-50" : "border-slate-300 bg-slate-900/90 hover:border-blue-400"
         }`}
       >
         {status === "idle" || status === "error" ? (
@@ -132,7 +132,7 @@ export default function UploadPage() {
             <div className="rounded-full bg-blue-100 p-5 text-blue-600">
               <Upload className="h-10 w-10" aria-hidden />
             </div>
-            <p className="mt-5 text-lg font-semibold text-slate-800">{t.upload.dropTitle}</p>
+            <p className="mt-5 text-lg font-semibold text-slate-100">{t.upload.dropTitle}</p>
             <p className="mt-2 text-sm text-slate-500">{t.upload.dropHint}</p>
             <ul className="mt-4 space-y-1 text-center text-xs text-slate-400">
               <li>{t.upload.formats}</li>
@@ -166,7 +166,7 @@ export default function UploadPage() {
         ) : (
           <div className="flex w-full max-w-sm flex-col items-center gap-4" role="status" aria-live="polite">
             <Loader2 className="h-12 w-12 animate-spin text-blue-600" />
-            <p className="text-lg font-semibold text-slate-800">{progressLabel || t.upload.analyzing}</p>
+            <p className="text-lg font-semibold text-slate-100">{progressLabel || t.upload.analyzing}</p>
             <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
               <div
                 className="h-full rounded-full bg-blue-600 transition-all duration-300"
@@ -175,7 +175,7 @@ export default function UploadPage() {
             </div>
             <p className="text-sm text-slate-500">{Math.round(progress * 100)}%</p>
             {fileName && (
-              <p className="flex items-center gap-2 text-sm text-slate-600">
+              <p className="flex items-center gap-2 text-sm text-slate-300">
                 <FileText className="h-4 w-4" /> {fileName}
               </p>
             )}
@@ -194,9 +194,9 @@ export default function UploadPage() {
       )}
 
       <ol className="step-upload mt-10 grid gap-3 text-sm sm:grid-cols-3">
-        <li className="rounded-xl border border-slate-200 bg-white p-4"><span className="font-bold text-blue-600">1.</span> {locale === "he" ? "\u05DE\u05E2\u05DC\u05D9\u05DD \u05DE\u05E1\u05DE\u05DA" : "Upload"}</li>
-        <li className="rounded-xl border border-slate-200 bg-white p-4"><span className="font-bold text-blue-600">2.</span> {locale === "he" ? "\u05DE\u05DE\u05DC\u05D0\u05D9\u05DD \u05E2\u05DC \u05D4\u05DE\u05E7\u05D5\u05E8" : "Fill on original"}</li>
-        <li className="rounded-xl border border-slate-200 bg-white p-4"><span className="font-bold text-blue-600">3.</span> {locale === "he" ? "\u05DE\u05D5\u05E8\u05D9\u05D3\u05D9\u05DD PDF" : "Download PDF"}</li>
+        <li className="rounded-xl border border-slate-700/80 bg-slate-900/90 p-4"><span className="font-bold text-blue-600">1.</span> {locale === "he" ? "\u05DE\u05E2\u05DC\u05D9\u05DD \u05DE\u05E1\u05DE\u05DA" : "Upload"}</li>
+        <li className="rounded-xl border border-slate-700/80 bg-slate-900/90 p-4"><span className="font-bold text-blue-600">2.</span> {locale === "he" ? "\u05DE\u05DE\u05DC\u05D0\u05D9\u05DD \u05E2\u05DC \u05D4\u05DE\u05E7\u05D5\u05E8" : "Fill on original"}</li>
+        <li className="rounded-xl border border-slate-700/80 bg-slate-900/90 p-4"><span className="font-bold text-blue-600">3.</span> {locale === "he" ? "\u05DE\u05D5\u05E8\u05D9\u05D3\u05D9\u05DD PDF" : "Download PDF"}</li>
       </ol>
     </div>
   );

@@ -51,7 +51,7 @@ export default function PricingAndPlansPage() {
         alert("ניתן להשאיר פנייה בטופס האפיון או ליצור קשר ישיר בטלפון 050-609-4445.");
       }
     } catch {
-      alert("שגיאה זמנית בחיבור לסליקה. ניתן לפנות ישירות ל-hello@tanami360.com.");
+      alert("שגיאה זמנית בחיבור לסליקה. ניתן לפנות ישירות ל-contact@tanami360.com.");
     } finally {
       setLoading(false);
     }

@@ -21,7 +21,7 @@ export default function SectionLayout({ children }: { children: React.ReactNode 
   "@type": "WebPage",
   "name": "תנאי שימוש, מדיניות פרטיות והצהרת נגישות - Tanami360 Studio",
   "url": "https://www.tanami360.com/legal",
-  "publisher": { "@type": "Organization", "name": "Tanami360 Studio", "email": "hello@tanami360.com" }
+  "publisher": { "@type": "Organization", "name": "Tanami360 Studio", "email": "contact@tanami360.com" }
 };
   return (
     <>

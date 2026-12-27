@@ -94,8 +94,8 @@ export function SignaturePad({ open, onClose, onSave, locale }: Props) {
 
   return (
     <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/50 sm:items-center" role="dialog" aria-modal>
-      <div className="w-full max-w-lg rounded-t-2xl bg-white p-4 shadow-xl sm:rounded-2xl sm:p-6">
-        <h3 className="text-lg font-bold text-slate-900">
+      <div className="w-full max-w-lg rounded-t-2xl bg-slate-900/90 p-4 shadow-xl sm:rounded-2xl sm:p-6">
+        <h3 className="text-lg font-bold text-white">
           {locale === "he" ? "ציירו את החתימה" : "Draw your signature"}
         </h3>
         <p className="mt-1 text-xs text-slate-500">
@@ -103,7 +103,7 @@ export function SignaturePad({ open, onClose, onSave, locale }: Props) {
             ? "השתמשו בעכבר או באצבע. החתימה תופיע בגודל המסגרת שסימנתם בטופס."
             : "Use mouse or finger. Signature will fit the box you marked on the form."}
         </p>
-        <div className="mt-3 overflow-hidden rounded-xl border-2 border-dashed border-slate-300 bg-white">
+        <div className="mt-3 overflow-hidden rounded-xl border-2 border-dashed border-slate-300 bg-slate-900/90">
           <canvas
             ref={canvasRef}
             className="h-40 w-full touch-none sm:h-48"

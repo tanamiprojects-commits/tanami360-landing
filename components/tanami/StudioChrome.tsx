@@ -94,7 +94,7 @@ export function StudioLegalFooter() {
             <ul className="space-y-1.5">
               <li className="flex items-center gap-2"><MapPin className="w-3.5 h-3.5 text-sky-400" /> <span>אזור הרצליה, ישראל</span></li>
               <li className="flex items-center gap-2"><Phone className="w-3.5 h-3.5 text-emerald-400" /> <a href="tel:+972506094445" dir="ltr" className="hover:text-white transition">050-609-4445</a></li>
-              <li className="flex items-center gap-2"><Mail className="w-3.5 h-3.5 text-amber-400" /> <a href="mailto:hello@tanami360.com" className="hover:text-white transition">hello@tanami360.com</a></li>
+              <li className="flex items-center gap-2"><Mail className="w-3.5 h-3.5 text-amber-400" /> <a href="mailto:contact@tanami360.com" className="hover:text-white transition">contact@tanami360.com</a></li>
             </ul>
           </div>
         </div>

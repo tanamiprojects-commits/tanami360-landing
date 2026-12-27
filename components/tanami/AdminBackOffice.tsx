@@ -144,14 +144,67 @@ export default function AdminBackOffice() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-8">
-        <div className="flex flex-wrap gap-2.5 mb-8">
-                    <button onClick={() => setTab("os")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-extrabold ${tab === "os" ? "bg-gradient-to-l from-sky-500 to-indigo-600 text-white shadow-lg" : "bg-slate-900 text-sky-300 border border-sky-500/40"}`}>מרכז פיקוד ו-Workspace OS</button>
-          <button onClick={() => setTab("users")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-extrabold ${tab === "users" ? "bg-emerald-600 text-white shadow-lg" : "bg-slate-900 text-emerald-300 border border-emerald-500/40"}`}>משתמשים, אישורים וטוקנים</button>
-          <button onClick={() => setTab("crm")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "crm" ? "bg-sky-600 text-white" : "bg-slate-900 text-slate-300 border border-slate-800"}`}><Users className="w-4 h-4" /> מעקב לקוחות ואישי ({crmList.length})</button>
-          <button onClick={() => setTab("quotes")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "quotes" ? "bg-sky-600 text-white" : "bg-slate-900 text-slate-300 border border-slate-800"}`}><FileText className="w-4 h-4" /> הצעות מחיר ({quotes.length})</button><button onClick={() => setTab("ledger")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "ledger" ? "bg-sky-600 text-white" : "bg-slate-900 text-slate-300 border border-slate-800"}`}>הנה״ח ודיווחים ({ledger.length})</button>
-          <button onClick={() => setTab("marketing")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "marketing" ? "bg-amber-500 text-slate-950" : "bg-slate-900 text-amber-300 border border-amber-500/30"}`}>שיווק אורגני ומערבל תכנים</button><button onClick={() => setTab("ops")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "ops" ? "bg-indigo-600 text-white" : "bg-slate-900 text-indigo-300 border border-indigo-500/30"}`}>מרכז שליטה ותחזוקת מותג</button><button onClick={() => setTab("trust")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "trust" ? "bg-emerald-600 text-white" : "bg-slate-900 text-emerald-300 border border-emerald-500/30"}`}>ביקורות, מוניטיזציה ואינטגרציות</button><button onClick={() => setTab("rights")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "rights" ? "bg-emerald-600 text-white" : "bg-slate-900 text-emerald-300 border border-emerald-500/30"}`}>זכויות, רשויות ותבניות</button>
-          <button onClick={() => setTab("tools")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "tools" ? "bg-sky-600 text-white" : "bg-slate-900 text-slate-300 border border-slate-800"}`}><Wrench className="w-4 h-4" /> כלים ואנליטיקה ({TANAMI_TOOLS.length})</button>
-          <button onClick={() => setTab("backup")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold ${tab === "backup" ? "bg-emerald-600 text-white" : "bg-slate-900 text-slate-300 border border-slate-800"}`}><Download className="w-4 h-4" /> גיבוי וסנכרון</button>
+        <div className="space-y-3 mb-8 bg-slate-900/60 border border-slate-800/90 rounded-2xl p-4">
+          {/* שכבה 1: 4 עולמות הניהול הראשיים */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <button
+              type="button"
+              onClick={() => setTab("os")}
+              className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition ${tab === "os" || tab === "ops" ? "bg-gradient-to-l from-sky-500 to-indigo-600 text-white shadow-lg" : "bg-slate-950 text-sky-300 border border-slate-800 hover:border-sky-500/40"}`}
+            >
+              1. מרכז פיקוד ו-Workspace OS
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab("users")}
+              className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition ${tab === "users" ? "bg-emerald-600 text-white shadow-lg" : "bg-slate-950 text-emerald-300 border border-slate-800 hover:border-emerald-500/40"}`}
+            >
+              2. בקרת משתמשים, אבטחה וטוקנים
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab("crm")}
+              className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition ${tab === "crm" || tab === "quotes" || tab === "ledger" || tab === "rights" ? "bg-cyan-600 text-white shadow-lg" : "bg-slate-950 text-cyan-300 border border-slate-800 hover:border-cyan-500/40"}`}
+            >
+              3. עסקים, לקוחות ורשויות
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab("trust")}
+              className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition ${tab === "trust" || tab === "marketing" || tab === "tools" || tab === "backup" ? "bg-amber-500 text-slate-950 shadow-lg" : "bg-slate-950 text-amber-300 border border-slate-800 hover:border-amber-500/40"}`}
+            >
+              4. הכנסות, שיווק ותשתית
+            </button>
+          </div>
+
+          {/* שכבה 2: תתי-לשוניות ממוקדות לפי העולם שנבחר */}
+          <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-800/80">
+            {(tab === "os" || tab === "ops") && (
+              <>
+                <button onClick={() => setTab("os")} className={`px-3.5 py-1.5 rounded-lg text-xs font-bold ${tab === "os" ? "bg-sky-600 text-white" : "bg-slate-950 text-slate-300 border border-slate-800"}`}>שולחן עבודה ראשי (OS)</button>
+                <button onClick={() => setTab("ops")} className={`px-3.5 py-1.5 rounded-lg text-xs font-bold ${tab === "ops" ? "bg-indigo-600 text-white" : "bg-slate-950 text-slate-300 border border-slate-800"}`}>תחזוקה ובקרת מותג</button>
+              </>
+            )}
+            {tab === "users" && (
+              <span className="text-xs text-emerald-300 font-semibold px-2 py-1">ניהול משתמשים, הנפקת טוקני Cloudflare, הגנה מפני שימוש לרעה וריבונות נתונים</span>
+            )}
+            {(tab === "crm" || tab === "quotes" || tab === "ledger" || tab === "rights") && (
+              <>
+                <button onClick={() => setTab("crm")} className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold ${tab === "crm" ? "bg-sky-600 text-white" : "bg-slate-950 text-slate-300 border border-slate-800"}`}><Users className="w-3.5 h-3.5" /> מעקב לקוחות ואישי ({crmList.length})</button>
+                <button onClick={() => setTab("quotes")} className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold ${tab === "quotes" ? "bg-sky-600 text-white" : "bg-slate-950 text-slate-300 border border-slate-800"}`}><FileText className="w-3.5 h-3.5" /> הצעות מחיר ({quotes.length})</button>
+                <button onClick={() => setTab("ledger")} className={`px-3.5 py-1.5 rounded-lg text-xs font-bold ${tab === "ledger" ? "bg-sky-600 text-white" : "bg-slate-950 text-slate-300 border border-slate-800"}`}>הנה״ח ודיווחים ({ledger.length})</button>
+                <button onClick={() => setTab("rights")} className={`px-3.5 py-1.5 rounded-lg text-xs font-bold ${tab === "rights" ? "bg-emerald-600 text-white" : "bg-slate-950 text-slate-300 border border-slate-800"}`}>זכויות, רשויות ותבניות</button>
+              </>
+            )}
+            {(tab === "trust" || tab === "marketing" || tab === "tools" || tab === "backup") && (
+              <>
+                <button onClick={() => setTab("trust")} className={`px-3.5 py-1.5 rounded-lg text-xs font-bold ${tab === "trust" ? "bg-emerald-600 text-white" : "bg-slate-950 text-slate-300 border border-slate-800"}`}>מוניטיזציה, ביקורות וחסויות</button>
+                <button onClick={() => setTab("marketing")} className={`px-3.5 py-1.5 rounded-lg text-xs font-bold ${tab === "marketing" ? "bg-amber-500 text-slate-950" : "bg-slate-950 text-slate-300 border border-slate-800"}`}>שיווק אורגני ומערבל תכנים</button>
+                <button onClick={() => setTab("tools")} className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold ${tab === "tools" ? "bg-sky-600 text-white" : "bg-slate-950 text-slate-300 border border-slate-800"}`}><Wrench className="w-3.5 h-3.5" /> כלים ואנליטיקה ({TANAMI_TOOLS.length})</button>
+                <button onClick={() => setTab("backup")} className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold ${tab === "backup" ? "bg-emerald-600 text-white" : "bg-slate-950 text-slate-300 border border-slate-800"}`}><Download className="w-3.5 h-3.5" /> גיבוי וסנכרון</button>
+              </>
+            )}
+          </div>
         </div>
 
         {tab === "os" && <CommandCenterOS />}{tab === "users" && <AdminUserGovernanceHub />}{tab === "crm" && (

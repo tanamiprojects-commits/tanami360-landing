@@ -114,6 +114,26 @@ export function UserDashboard() {
     flash("טוקן הגישה אומת בהצלחה! סביבת Pro Workspace OS מסונכרנת כעת לענן.");
   };
 
+    const handleImportData = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || "{}"));
+        const importedTasks = Array.isArray(parsed.tasks) ? parsed.tasks : tasks;
+        const importedPad = typeof parsed.scratchpad === "string" ? parsed.scratchpad : scratchpad;
+        setTasks(importedTasks);
+        setScratchpad(importedPad);
+        await syncToCloud(importedTasks, importedPad);
+        flash("הגיבוי יובא וסונכרן בהצלחה לאזור האישי שלך!");
+      } catch {
+        flash("קובץ הגיבוי אינו תקין.");
+      }
+    };
+    reader.readAsText(file);
+  };
+
   const handleExportAllData = () => {
     const exportObj = {
       exportedAt: new Date().toISOString(),
@@ -305,8 +325,7 @@ export function UserDashboard() {
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition"
             >
               <Download className="w-4 h-4" />
-              <span>ייצוא כל נתוני החשבון (JSON)</span>
-            </button>
+              <span>ייצוא כל נתוני החשבון (JSON)</span></button><label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600/20 border border-sky-500/40 text-sky-300 hover:bg-sky-600 hover:text-white text-xs font-bold transition"><span>ייבוא גיבוי (JSON)</span><input type="file" accept=".json" onChange={handleImportData} className="hidden" /></label>
             <button
               type="button"
               onClick={handleDeleteAllData}

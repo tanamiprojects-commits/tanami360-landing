@@ -236,7 +236,7 @@ export default function TrustAndMonetizationAdmin() {
         </div>
 
         {/* הוספה מהירה של המלצה מאומתת */}
-        <form onSubmit={handleAddVerifiedReview} className="grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-950/70 p-4 rounded-2xl border border-slate-800">
+        <form onSubmit={handleAddVerifiedReview} className="grid grid-cols-1 md:grid-cols-5 gap-3 bg-slate-950/70 p-4 rounded-2xl border border-slate-800">
           <input
             type="text"
             required

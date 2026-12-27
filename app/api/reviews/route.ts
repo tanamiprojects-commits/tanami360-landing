@@ -112,11 +112,18 @@ export async function POST(req: Request) {
 
         const monCfg = (currentPayload.monetizationConfig as Record<string, unknown>) || {};
     if (typeof monCfg.webhookUrl === "string" && monCfg.webhookUrl.startsWith("https://")) {
-      fetch(monCfg.webhookUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ event: "new_review_pending", review: newReview }),
-      }).catch(() => {});
+      try {
+        const parsedUrl = new URL(monCfg.webhookUrl);
+        const host = parsedUrl.hostname.toLowerCase();
+        const isInternal = host === "localhost" || host.startsWith("127.") || host.startsWith("10.") || host.startsWith("192.168.") || host.endsWith(".local");
+        if (parsedUrl.protocol === "https:" && !isInternal) {
+          fetch(parsedUrl.toString(), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ event: "new_review_pending", review: newReview }),
+          }).catch(() => {});
+        }
+      } catch {}
     }
     return NextResponse.json({ ok: true, message: "המשוב נשלח בהצלחה וממתין לאישור מנהל." });
   } catch {

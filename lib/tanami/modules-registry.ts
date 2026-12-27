@@ -36,6 +36,12 @@ export const TANAMI_ENTITLEMENT_MODULES: TanamiModuleDef[] = [
     shortDesc: "איחוד PDF, המרת WebP וכיווץ וידאו 100% בדפדפן",
     route: "/tools",
   },
+  {
+    id: "message-studio",
+    title: "מחולל מסרים ותבניות חכם (WhatsApp, מייל ורשתות)",
+    shortDesc: "אלגוריתם הרכבת טקסטים מקומי עם מאגר מילים לחיץ, שליחה ישירה ושמירת תבניות",
+    route: "/tools/message-studio",
+  },
 ];
 
 export const ALL_MODULE_IDS = TANAMI_ENTITLEMENT_MODULES.map((m) => m.id);

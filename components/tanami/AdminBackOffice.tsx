@@ -3,6 +3,7 @@ import TrustAndMonetizationAdmin from "@/components/tanami/TrustAndMonetizationA
 import CommandCenterOS from "@/components/tanami/CommandCenterOS";
 import AdminUserGovernanceHub from "@/components/tanami/AdminUserGovernanceHub";
 import SmartBackupStudio from "@/components/tanami/SmartBackupStudio";
+import SmartMessageStudio from "@/components/tanami/SmartMessageStudio";
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { Users, FileText, Wrench, Download, Plus, Trash2, Printer, Shield, CheckCircle, ArrowRight } from "lucide-react";
@@ -297,6 +298,20 @@ export default function AdminBackOffice() {
                 <Link href={`/tools/${t.slug}`} className="text-xs text-sky-400 hover:underline">פתח דף כלי חי ←</Link>
               </div>
             ))}
+          </div>
+        )}
+
+        {tab === "marketing" && (
+          <div className="mb-6">
+            <SmartMessageStudio
+              mode="admin"
+              onSyncSavedMessages={(items) => {
+                try {
+                  localStorage.setItem("tanami_admin_saved_messages_v1", JSON.stringify(items));
+                  window.dispatchEvent(new Event("tanami:cloud-push"));
+                } catch {}
+              }}
+            />
           </div>
         )}
 

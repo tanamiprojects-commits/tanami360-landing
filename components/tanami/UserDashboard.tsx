@@ -8,6 +8,7 @@ import {
 import { StudioTopBar, StudioLegalFooter } from "@/components/tanami/StudioChrome";
 import SocialProofHub from "@/components/tanami/SocialProofHub";
 import SmartBackupStudio from "@/components/tanami/SmartBackupStudio";
+import SmartMessageStudio from "@/components/tanami/SmartMessageStudio";
 import { TANAMI_ENTITLEMENT_MODULES } from "@/lib/tanami/modules-registry";
 
 interface UserTask {
@@ -395,6 +396,13 @@ export function UserDashboard() {
           onExportSystemJson={handleExportAllData}
           onSyncBackupHistory={(entries) => {
             syncToCloud(tasks, scratchpad, { backupHistory: entries });
+          }}
+        />
+
+        <SmartMessageStudio
+          mode="user"
+          onSyncSavedMessages={(items) => {
+            syncToCloud(tasks, scratchpad, { savedMessages: items });
           }}
         />
 

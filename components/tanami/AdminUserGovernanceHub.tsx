@@ -61,6 +61,7 @@ export default function AdminUserGovernanceHub() {
   const [selectedModules, setSelectedModules] = useState<string[]>(ALL_MODULE_IDS);
   const [cfEnabled, setCfEnabled] = useState(true);
   const [auditNotes, setAuditNotes] = useState("");
+  const [showTokenGuide, setShowTokenGuide] = useState(false);
 
   useEffect(() => {
     fetch("/api/admin/users")
@@ -75,6 +76,28 @@ export default function AdminUserGovernanceHub() {
   const showNotice = (m: string) => {
     setToast(m);
     setTimeout(() => setToast(null), 4000);
+  };
+
+  const applyPreset = (type: "full-pro" | "trial-7" | "friend-gift") => {
+    if (type === "full-pro") {
+      setPlanInput("pro");
+      setExpiryPreset("never");
+      setSelectedModules(ALL_MODULE_IDS);
+      setAuditNotes("לקוח משלם — גישה מלאה לכל מודולי המותג (עוסק פטור)");
+      showNotice("נטען תרחיש: לקוח Pro מלא (כל המודולים ללא הגבלת זמן)");
+    } else if (type === "trial-7") {
+      setPlanInput("pro");
+      setExpiryPreset("7");
+      setSelectedModules(["smart-backup", "message-studio", "smartform-pro"]);
+      setAuditNotes("טוקן הדגמה והתנסות ל-7 ימים");
+      showNotice("נטען תרחיש: הדגמת ניסיון ל-7 ימים");
+    } else {
+      setPlanInput("pro");
+      setExpiryPreset("30");
+      setSelectedModules(["smart-backup", "message-studio"]);
+      setAuditNotes("פרגון גישה ללא עלות למכר / קולגה ל-30 יום");
+      showNotice("נטען תרחיש: פרגון מודולים נבחרים ל-30 יום");
+    }
   };
 
   const toggleModule = (modId: string) => {

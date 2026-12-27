@@ -1,6 +1,7 @@
 "use client";
 import SocialProofHub from "@/components/tanami/SocialProofHub";
 import SmartBackupStudio from "@/components/tanami/SmartBackupStudio";
+import SmartMessageStudio from "@/components/tanami/SmartMessageStudio";
 import React, { useState, useRef } from "react";
 import { FileText, Image as ImageIcon, Video, Sparkles, UploadCloud, Search, ExternalLink, RefreshCw } from "lucide-react";
 import { TANAMI_TOOLS, TOOL_CATEGORIES, ToolCategory, TanamiToolItem } from "@/lib/tanami/tools-registry";
@@ -119,7 +120,9 @@ export default function SmartToolsWorkspace({ initialSlug }: { initialSlug?: str
               {files.length > 0 && <button onClick={() => { setFiles([]); resetOut(); }} className="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300"><RefreshCw className="w-3.5 h-3.5" /> איפוס</button>}
             </div>
 
-            {tool.slug === "smart-backup" ? (
+            {tool.slug === "message-studio" ? (
+              <SmartMessageStudio mode="public" />
+            ) : tool.slug === "smart-backup" ? (
               <SmartBackupStudio mode="public" />
             ) : tool.isExternalPlatform ? (
               <div className="rounded-2xl bg-slate-950/80 border border-slate-800 p-8 text-center">

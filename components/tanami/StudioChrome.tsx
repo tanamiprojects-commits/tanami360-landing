@@ -18,7 +18,7 @@ export function StudioTopBar() {
           </span>
         </div>
         <nav aria-label="ניווט ראשי" className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
-          <Link href="/tools" className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition">כלי עבודה</Link><Link href="/tools/smart-backup" className="px-3 py-1.5 rounded-lg text-emerald-300 hover:text-emerald-200 font-semibold transition">גיבוי חכם</Link><Link href="/proofcraft" className="px-3 py-1.5 rounded-lg text-sky-300 hover:text-sky-200 font-semibold transition">כספת AI</Link><Link href="/guides" className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition">מדריכים</Link>
+          <Link href="/tools" className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition">כלי עבודה</Link><Link href="/tools/smart-backup" className="px-3 py-1.5 rounded-lg text-emerald-300 hover:text-emerald-200 font-semibold transition">גיבוי חכם</Link><Link href="/tools/message-studio" className="px-3 py-1.5 rounded-lg text-amber-300 hover:text-amber-200 font-semibold transition">מחולל מסרים</Link><Link href="/proofcraft" className="px-3 py-1.5 rounded-lg text-sky-300 hover:text-sky-200 font-semibold transition">כספת AI</Link><Link href="/guides" className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition">מדריכים</Link>
           <Link href="/about" className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition">אודות</Link>
           <Link href="/pricing" className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition">מסלולים</Link>
           <Link href="/dashboard" className="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition">אזור אישי</Link>

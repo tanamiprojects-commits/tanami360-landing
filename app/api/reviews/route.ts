@@ -29,7 +29,7 @@ export async function GET() {
     if (!supabase) {
       return NextResponse.json({ reviews: [], monetization: null, guides: [] }, { headers });
     }
-    const { data } = await supabase
+    const { data, error: dbErr } = await supabase
       .from("tanami_os_state")
       .select("payload")
       .eq("user_id", "00000000-0000-0000-0000-000000000000")
@@ -40,7 +40,7 @@ export async function GET() {
       {
         reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
         monetization: parsed.monetization || null,
-        guides: Array.isArray(parsed.guides) ? parsed.guides : [],
+        guides: Array.isArray(parsed.guides) ? parsed.guides : [], debugErr: dbErr?.message || null, urlPrefix: (process.env.NEXT_PUBLIC_SUPABASE_URL || "").slice(0, 20),
       },
       { headers }
     );

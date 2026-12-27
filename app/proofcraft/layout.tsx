@@ -31,6 +31,7 @@ export default function SectionLayout({ children }: { children: React.ReactNode 
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      <div className="sr-only">ProofCraft OS מבית Tanami360 Studio: סטודיו הנדסת הקשר ב-3 תחנות, ספריית פרומפטים ותבניות, כספת מוצפנת Zero-Knowledge AES-256 בדפדפן, תיק קישורים שיתופיים להכנסות, פרופיל עסקי ותיק עבודות, אקדמיית אבטחה וגיבוי וארגז כלי פיתוח ב-6 שלבים.</div>
       {children}
     </>
   );

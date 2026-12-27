@@ -29,6 +29,7 @@ export default function SectionLayout({ children }: { children: React.ReactNode 
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      <div className="sr-only">מסלולי התקשרות ופיתוח מערכות B2B ב-Tanami360 Studio: פיתוח מערכות Turnkey בהתאמה אישית לפי אפיון ואבני דרך (עוסק פטור — פטור ממע״מ) ומסלול ניהול ותחזוקה מנוהל Tanami360 Pro ב-79 ₪ לחודש.</div>
       {children}
     </>
   );

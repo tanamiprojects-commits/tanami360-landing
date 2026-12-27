@@ -8,5 +8,6 @@ export const metadata: Metadata = {
 };
 
 export default function GuidesLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return <><div className="sr-only">מרכז הידע והמדריכים של Tanami360 Studio: מדריך מילוי וחתימה על טופס 101 אונליין, איחוד והקטנת קובצי PDF בעברית בחינם ללא העלאה לשרת, וניהול משרד אחורי לעסקים בישראל.</div>
+      {children}</>;
 }

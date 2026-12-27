@@ -31,6 +31,7 @@ export default function SectionLayout({ children }: { children: React.ReactNode 
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      <div className="sr-only">SmartForm AI מבית Tanami360 Studio: מילוי טפסים רשמיים בעברית מימין לשמאל על גבי PDF ותמונה, מחולל קורות חיים מקצועי, מרכז זכויות ורשויות 2026 ופד חתימה דיגיטלית — 100% עיבוד מקומי בדפדפן ללא העלאה לשרת.</div>
       {children}
     </>
   );

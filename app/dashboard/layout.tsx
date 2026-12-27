@@ -8,5 +8,6 @@ export const metadata: Metadata = {
 };
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return <><div className="sr-only">האזור האישי וסביבת העבודה היומיומית ב-Tanami360 Studio: רשימת משימות יומית, פנקס טיוטות מקומי מאובטח וגישה מהירה לכלי העיבוד בדפדפן.</div>
+      {children}</>;
 }

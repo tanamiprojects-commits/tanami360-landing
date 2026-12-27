@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
@@ -22,10 +23,11 @@ function getServiceClient() {
 }
 
 export async function GET() {
+  const headers = { "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0" };
   try {
     const supabase = getServiceClient();
     if (!supabase) {
-      return NextResponse.json({ reviews: [], monetization: null, guides: [] });
+      return NextResponse.json({ reviews: [], monetization: null, guides: [] }, { headers });
     }
     const { data } = await supabase
       .from("tanami_os_state")
@@ -34,13 +36,16 @@ export async function GET() {
       .maybeSingle();
 
     const parsed = (data?.payload as Record<string, unknown>) || {};
-    return NextResponse.json({
-      reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
-      monetization: parsed.monetization || null,
-      guides: Array.isArray(parsed.guides) ? parsed.guides : [],
-    });
+    return NextResponse.json(
+      {
+        reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
+        monetization: parsed.monetization || null,
+        guides: Array.isArray(parsed.guides) ? parsed.guides : [],
+      },
+      { headers }
+    );
   } catch {
-    return NextResponse.json({ reviews: [], monetization: null, guides: [] });
+    return NextResponse.json({ reviews: [], monetization: null, guides: [] }, { headers });
   }
 }
 
@@ -59,7 +64,6 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    // Honeypot anti-bot trap
     if (body.website_url) {
       return NextResponse.json({ ok: true });
     }
@@ -82,6 +86,7 @@ export async function POST(req: Request) {
     const { data: stateRow } = await supabase
       .from("tanami_os_state")
       .select("user_id, payload")
+      .neq("user_id", "00000000-0000-0000-0000-000000000000")
       .order("updated_at", { ascending: false })
       .limit(1)
       .maybeSingle();

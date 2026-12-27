@@ -15,6 +15,7 @@ interface MonetizationConfig {
 
 export default function PricingAndPlansPage() {
   const [loading, setLoading] = useState(false);
+  const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const [remoteConfig, setRemoteConfig] = useState<MonetizationConfig | null>(null);
 
   useEffect(() => {
@@ -26,19 +27,24 @@ export default function PricingAndPlansPage() {
       .catch(() => {});
   }, []);
 
-  const planTitle = remoteConfig?.planName || "ניהול ותחזוקה (Pro)";
-  const planPrice = remoteConfig?.monthlyPriceIls || 190;
+  const planTitle = remoteConfig?.planName || "Tanami360 Pro";
+  const planPrice = remoteConfig?.monthlyPriceIls ?? 79;
   const customCheckoutUrl = remoteConfig?.enabled && remoteConfig?.checkoutUrl ? remoteConfig.checkoutUrl : "";
   const ctaText = remoteConfig?.ctaLabel || "הצטרפות למסלול Pro ←";
 
   const handleSubscribe = async () => {
+    setStatusNotice(null);
     if (customCheckoutUrl) {
       window.open(customCheckoutUrl, "_blank", "noopener,noreferrer");
       return;
     }
+    const priceId = process.env.NEXT_PUBLIC_STRIPE_PRO_PRICE_ID || "";
+    if (!priceId) {
+      setStatusNotice("המסלול פתוח כעת בהרשמה ישירה דרך טופס האפיון או בטלפון 050-609-4445.");
+      return;
+    }
     setLoading(true);
     try {
-      const priceId = "price_1Ts1UxHaU1rZ5s1kJCYGBObR";
       const res = await fetch("/api/stripe/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -48,10 +54,10 @@ export default function PricingAndPlansPage() {
       if (data.url) {
         window.location.href = data.url;
       } else {
-        alert("ניתן להשאיר פנייה בטופס האפיון או ליצור קשר ישיר בטלפון 050-609-4445.");
+        setStatusNotice("ניתן להשאיר פנייה בטופס האפיון או ליצור קשר ישיר בטלפון 050-609-4445.");
       }
     } catch {
-      alert("שגיאה זמנית בחיבור לסליקה. ניתן לפנות ישירות ל-contact@tanami360.com.");
+      setStatusNotice("שגיאה זמנית בחיבור לסליקה. ניתן לפנות ישירות ל-contact@tanami360.com.");
     } finally {
       setLoading(false);
     }
@@ -127,10 +133,17 @@ export default function PricingAndPlansPage() {
                 <li className="flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" /> סליקה מאובטחת • ביטול בכל עת ללא התחייבות</li>
               </ul>
             </div>
-            <button onClick={handleSubscribe} disabled={loading} className="w-full py-3.5 px-5 rounded-xl bg-gradient-to-l from-sky-500 to-indigo-600 hover:opacity-95 text-white font-bold text-sm transition disabled:opacity-50 inline-flex items-center justify-center gap-2">
-              <span>{loading ? "מעביר לסליקה מאובטחת..." : ctaText}</span>
-              {customCheckoutUrl && <ExternalLink className="w-4 h-4" />}
-            </button>
+            <div className="space-y-2.5">
+              {statusNotice && (
+                <div className="p-3 rounded-xl bg-sky-500/15 border border-sky-500/35 text-xs text-sky-200 font-semibold">
+                  {statusNotice}
+                </div>
+              )}
+              <button onClick={handleSubscribe} disabled={loading} className="w-full py-3.5 px-5 rounded-xl bg-gradient-to-l from-sky-500 to-indigo-600 hover:opacity-95 text-white font-bold text-sm transition disabled:opacity-50 inline-flex items-center justify-center gap-2">
+                <span>{loading ? "מעביר לסליקה מאובטחת..." : ctaText}</span>
+                {customCheckoutUrl && <ExternalLink className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
         </div>
       </main>

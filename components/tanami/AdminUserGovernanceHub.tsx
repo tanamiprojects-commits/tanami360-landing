@@ -5,7 +5,7 @@ import { ShieldCheck, Key, UserCheck, UserX, Copy, Check, Cloud, Search, Save, A
 interface ManagedUser {
   id: string;
   email: string;
-  fullName: string;
+  fullName: string; role?: string;
   planTier: "free" | "pro";
   status: "pending" | "approved" | "suspended";
   workspaceToken: string;
@@ -232,7 +232,7 @@ export default function AdminUserGovernanceHub() {
               <div key={u.email} className="rounded-2xl bg-slate-950 border border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-extrabold text-white">{u.fullName}</span>
+                    <span className="text-sm font-extrabold text-white">{u.fullName}</span>{u.role === "founder" && <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-gradient-to-l from-amber-500/25 to-yellow-500/20 text-amber-300 border border-amber-400/40">מייסד ומפתח ראשי · Owner</span>}
                     <span className="text-xs text-slate-400 font-mono" dir="ltr">({u.email})</span>
                     <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${u.planTier === "pro" && u.status === "approved" ? "bg-emerald-500/20 text-emerald-300" : "bg-slate-800 text-slate-300"}`}>
                       {u.planTier === "pro" && u.status === "approved" ? "Pro Workspace פעיל" : u.status === "suspended" ? "מושעה (זכאי לייצוא/מחיקה)" : "חינמי"}
@@ -257,9 +257,9 @@ export default function AdminUserGovernanceHub() {
                   <button type="button" onClick={() => handleRegenerateToken(u)} className="px-3.5 py-2 rounded-xl bg-sky-600/20 border border-sky-500/40 text-sky-300 hover:bg-sky-600 hover:text-white text-xs font-bold transition">
                     חדש טוקן
                   </button>
-                  <button type="button" onClick={() => handleRevoke(u.email)} className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-300 hover:bg-rose-600 hover:text-white text-xs font-bold transition">
+                  {u.role !== "founder" && (<button type="button" onClick={() => handleRevoke(u.email)} className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-300 hover:bg-rose-600 hover:text-white text-xs font-bold transition">
                     <UserX className="w-3.5 h-3.5" /> השעה גישה
-                  </button>
+                  </button>)}
                 </div>
               </div>
             ))}

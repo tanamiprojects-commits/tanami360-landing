@@ -24,9 +24,31 @@ export async function GET() {
     .eq("user_id", auth.user.id)
     .maybeSingle();
 
-  const payload = (adminRow?.payload as Record<string, unknown>) || {};
-  const managedUsers = Array.isArray(payload.managedUsers) ? payload.managedUsers : [];
+    const payload = (adminRow?.payload as Record<string, unknown>) || {};
+  let managedUsers = Array.isArray(payload.managedUsers) ? [...payload.managedUsers] : [];
   const cloudflareConfig = (payload.cloudflareConfig as Record<string, string>) || { accountId: "", zoneId: "", apiTokenMasked: "", accessDomain: "" };
+
+  const ownerEmail = (auth.user.email || "").toLowerCase();
+  const hasOwner = managedUsers.some((u: Record<string, unknown>) => String(u.email).toLowerCase() === ownerEmail);
+  if (!hasOwner) {
+    const ownerToken = `T360-CF-OWNER-${crypto.randomBytes(14).toString("hex").toUpperCase()}`;
+    const ownerEntry = {
+      id: auth.user.id,
+      email: ownerEmail,
+      fullName: "עמנואל תנמי · Tanami360 Studio",
+      role: "founder",
+      planTier: "pro",
+      status: "approved",
+      workspaceToken: ownerToken,
+      cfPolicyEnabled: true,
+      auditNotes: "מייסד, אדריכל מערכות ומנהל ראשי (Owner)",
+      updatedAt: new Date().toISOString(),
+    };
+    managedUsers = [ownerEntry, ...managedUsers];
+    await auth.supabase
+      .from("tanami_os_state")
+      .upsert({ user_id: auth.user.id, payload: { ...payload, managedUsers }, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+  }
 
   return NextResponse.json({ managedUsers, cloudflareConfig, publicRowId: PUBLIC_ROW_ID });
 }

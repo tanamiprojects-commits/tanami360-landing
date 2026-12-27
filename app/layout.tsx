@@ -39,6 +39,44 @@ export default function RootLayout({
   return (
     <html lang="he" dir="rtl">
       <body className={`${heebo.className} ${inter.className} bg-slate-950 text-white antialiased`}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "Organization",
+                  "@id": "https://tanami360.com",
+                  "name": "Tanami360 Studio",
+                  "url": "https://tanami360.com",
+                  "logo": {
+                    "@type": "ImageObject",
+                    "url": "https://tanami360.com",
+                    "width": 512,
+                    "height": 512
+                  },
+                  "image": "https://tanami360.com",
+                  "telephone": "+972-50-609-4445",
+                  "email": "contact@tanami360.com",
+                  "address": {
+                    "@type": "PostalAddress",
+                    "addressLocality": "Herzliya",
+                    "addressCountry": "IL"
+                  }
+                },
+                {
+                  "@type": "WebSite",
+                  "@id": "https://tanami360.com",
+                  "url": "https://tanami360.com",
+                  "name": "Tanami360 Studio",
+                  "publisher": { "@id": "https://tanami360.com" },
+                  "inLanguage": "he-IL"
+                }
+              ]
+            }),
+          }}
+        />
         <SensoryRuntimeHost />
         {children}
         <FloatingHubNav />

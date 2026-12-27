@@ -10,17 +10,44 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: now,
     changeFrequency: "weekly",
     priority: 0.9,
+    images: [`${base}/brand/module-tools.webp`],
   }));
 
   return [
-    { url: base, lastModified: now, changeFrequency: "daily", priority: 1.0 },
-    { url: `${base}/tools`, lastModified: now, changeFrequency: "daily", priority: 0.95 },
+    {
+      url: base,
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 1.0,
+      images: [`${base}/brand/logo-mark.webp`, `${base}/brand/hero-studio.webp`],
+    },
+    {
+      url: `${base}/tools`,
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.95,
+      images: [`${base}/brand/module-tools.webp`],
+    },
+    {
+      url: `${base}/smartform`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.95,
+      images: [`${base}/brand/module-smartform.webp`],
+    },
+    {
+      url: `${base}/proofcraft`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.95,
+      images: [`${base}/brand/module-proofcraft.webp`],
+    },
     { url: `${base}/guides`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.85 },
-    { url: `${base}/smartform`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${base}/proofcraft`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/pricing`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     { url: `${base}/legal`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${base}/privacy`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${base}/terms`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     ...toolRoutes,
   ];
 }

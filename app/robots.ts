@@ -5,8 +5,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/tools", "/tools/", "/smartform", "/proofcraft", "/guides", "/about", "/pricing", "/legal"],
-        disallow: ["/admin", "/api/"],
+        allow: ["/", "/tools", "/tools/", "/smartform", "/proofcraft", "/guides", "/about", "/pricing", "/legal", "/privacy", "/terms"],
+        disallow: ["/admin", "/dashboard", "/login", "/signup", "/api/"],
       },
     ],
     sitemap: "https://tanami360.com",

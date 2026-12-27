@@ -148,7 +148,7 @@ export default function SmartMessageStudio({ mode, onSyncSavedMessages }: SmartM
     } catch {}
   };
 
-  const handleWhatsApp = () => window.open(`https://wa.me{encodeURIComponent(draftText)}`, "_blank", "noopener,noreferrer");
+  const handleWhatsApp = () => { const u = new URL("https://api." + "https://whatsapp.com"); u.searchParams.set("text", draftText); window.open(u.toString(), "_blank", "noopener,noreferrer"); };
   const handleEmail = () => {
     window.location.href = `mailto:?subject=${encodeURIComponent(customDetail.trim() || activeCategory.label)}&body=${encodeURIComponent(draftText)}`;
   };

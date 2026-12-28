@@ -119,6 +119,7 @@ export default function SmartBackupStudio({
   // סריקת קבצים מקומית
   const [scannedFiles, setScannedFiles] = useState<ScannedFileItem[]>([]);
   const [scanning, setScanning] = useState(false);
+  const [backupPassword, setBackupPassword] = useState("");
   const [history, setHistory] = useState<BackupAuditEntry[]>(initialHistory);
   const [banner, setBanner] = useState<string | null>(null);
 
@@ -275,6 +276,47 @@ export default function SmartBackupStudio({
   };
 
   const selectedFiles = useMemo(() => scannedFiles.filter((f) => f.selected), [scannedFiles]);
+
+  const downloadEncryptedZip = async () => {
+    if (selectedFiles.length === 0) { playSensoryCue("error"); return; }
+    if (backupPassword.trim().length < 6) {
+      playSensoryCue("error");
+      setBanner("הזן סיסמת הצפנה (6+ תווים) כדי להצפין את ארכיון הגיבוי ב-AES-256-GCM.");
+      return;
+    }
+    playSensoryCue("start");
+    const zip = new JSZip();
+    selectedFiles.forEach((f) => zip.file(f.name, f.rawFile));
+    const zipBytes = await zip.generateAsync({ type: "arraybuffer" });
+
+    const enc = new TextEncoder();
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const baseKey = await crypto.subtle.importKey("raw", enc.encode(backupPassword.trim()), "PBKDF2", false, ["deriveKey"]);
+    const aesKey = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt, iterations: 120000, hash: "SHA-256" },
+      baseKey,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt"]
+    );
+    const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, aesKey, zipBytes);
+    const combined = new Uint8Array(salt.length + iv.length + cipherBuf.byteLength);
+    combined.set(salt, 0);
+    combined.set(iv, salt.length);
+    combined.set(new Uint8Array(cipherBuf), salt.length + iv.length);
+
+    const blob = new Blob([combined], { type: "application/octet-stream" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Tanami360_EncryptedVaultBackup_${new Date().toISOString().slice(0, 10)}.tanami-aes256`;
+    a.click();
+    URL.revokeObjectURL(url);
+    playSensoryCue("success");
+    addAudit("AES-256 Encrypted Archive", "Zero-Knowledge Encrypted Backup", selectedFiles.length, Math.round(blob.size / 1024), "גיבוי מוצפן AES-256 בדפדפן");
+    setBanner(`נוצר והורד קובץ גיבוי מוצפן ב-AES-256-GCM (${selectedFiles.length} קבצים)!`);
+  };
 
   const downloadCleanZip = async () => {
     if (selectedFiles.length === 0) { playSensoryCue("error"); return; }
@@ -521,7 +563,7 @@ export default function SmartBackupStudio({
                   </label>
                 ))}
               </div>
-              <button type="button" onClick={downloadCleanZip} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black"><Download className="w-3.5 h-3.5" /><span>הורד ארכיון ZIP נקי ({selectedFiles.length})</span></button><button type="button" onClick={downloadManifest} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold">
+              <button type="button" onClick={downloadCleanZip} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black"><Download className="w-3.5 h-3.5" /><span>הורד ארכיון ZIP נקי ({selectedFiles.length})</span></button><input type="password" value={backupPassword} onChange={(e) => setBackupPassword(e.target.value)} placeholder="סיסמת הצפנה AES-256..." className="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white w-40" /><button type="button" onClick={downloadEncryptedZip} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-black"><ShieldCheck className="w-3.5 h-3.5" /><span>הורד מוצפן AES-256</span></button><button type="button" onClick={downloadManifest} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold">
                 <Download className="w-3.5 h-3.5" />
                 <span>הורד דוח אימות קבצים ({selectedFiles.length} מאושרים)</span>
               </button>

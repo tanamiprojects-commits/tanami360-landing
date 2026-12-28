@@ -19,6 +19,7 @@ export async function optimizeImagesBatch(
     format: "image/webp" | "image/jpeg" | "image/png";
     quality: number;
     maxWidth?: number;
+    filterMode?: "none" | "grayscale" | "high-contrast" | "bright";
   },
   onProgress?: (percent: number) => void
 ): Promise<{ results: OptimizedImageResult[]; zipBlob?: Blob }> {
@@ -48,6 +49,9 @@ export async function optimizeImagesBatch(
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Canvas context unavailable");
 
+    if (options.filterMode === "grayscale") ctx.filter = "grayscale(100%) contrast(115%)";
+    else if (options.filterMode === "high-contrast") ctx.filter = "contrast(135%) saturate(110%)";
+    else if (options.filterMode === "bright") ctx.filter = "brightness(112%) contrast(105%)";
     ctx.drawImage(bitmap, 0, 0, width, height);
     bitmap.close();
 
@@ -94,6 +98,7 @@ export interface PdfEnhanceOptions {
   rotateDeg?: 0 | 90 | 180 | 270;
   watermarkText?: string;
   addPageNumbers?: boolean;
+  reverseOrder?: boolean;
 }
 
 async function applyPdfEnhancements(doc: PDFDocument, opts?: PdfEnhanceOptions) {
@@ -334,4 +339,43 @@ export function formatBytes(bytes: number): string {
   const sizes = ["B", "KB", "MB", "GB"];
   const i = Math.floor(Math.log(bytes) / Math.log(k));
   return `${parseFloat((bytes / Math.pow(k, i)).toFixed(2))} ${sizes[i]}`;
+}
+export async function imagesToPdf(
+  files: File[],
+  onProgress?: (percent: number) => void,
+  enhance?: PdfEnhanceOptions
+): Promise<{ blob: Blob; pageCount: number; fileName: string }> {
+  const pdfDoc = await PDFDocument.create();
+  const ordered = enhance?.reverseOrder ? [...files].reverse() : files;
+
+  for (let i = 0; i < ordered.length; i++) {
+    const file = ordered[i];
+    const bitmap = await createImageBitmap(file);
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas unavailable");
+    ctx.drawImage(bitmap, 0, 0);
+    bitmap.close();
+
+    const jpgBlob = await new Promise<Blob>((res, rej) =>
+      canvas.toBlob((b) => (b ? res(b) : rej(new Error("Image encode failed"))), "image/jpeg", 0.92)
+    );
+    const jpgBytes = await jpgBlob.arrayBuffer();
+    const embedded = await pdfDoc.embedJpg(jpgBytes);
+    const page = pdfDoc.addPage([embedded.width, embedded.height]);
+    page.drawImage(embedded, { x: 0, y: 0, width: embedded.width, height: embedded.height });
+    onProgress?.(Math.round(((i + 1) / ordered.length) * 90));
+  }
+
+  await applyPdfEnhancements(pdfDoc, enhance);
+  onProgress?.(100);
+  const pdfBytes = await pdfDoc.save();
+  const blob = new Blob([new Uint8Array(pdfBytes)], { type: "application/pdf" });
+  return {
+    blob,
+    pageCount: pdfDoc.getPageCount(),
+    fileName: `Tanami360_ScannedDocs_${Date.now()}.pdf`,
+  };
 }

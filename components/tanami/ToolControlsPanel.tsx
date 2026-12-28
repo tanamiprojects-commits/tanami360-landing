@@ -3,8 +3,8 @@ import React from "react";
 
 export interface ControlsProps {
   slug: string;
-  pdfMode: "merge" | "split";
-  setPdfMode: (m: "merge" | "split") => void;
+  pdfMode: "merge" | "split" | "images-to-pdf";
+  setPdfMode: (m: "merge" | "split" | "images-to-pdf") => void;
   fromPage: number;
   setFromPage: (n: number) => void;
   toPage: number;
@@ -14,6 +14,10 @@ export interface ControlsProps {
   pdfWatermark?: string;
   setPdfWatermark?: (w: string) => void;
   pdfPageNumbers?: boolean;
+  pdfReverse?: boolean;
+  setPdfReverse?: (b: boolean) => void;
+  imgFilter?: "none" | "grayscale" | "high-contrast" | "bright";
+  setImgFilter?: (f: "none" | "grayscale" | "high-contrast" | "bright") => void;
   setPdfPageNumbers?: (b: boolean) => void;
   imgFormat: "image/webp" | "image/jpeg" | "image/png";
   setImgFormat: (f: "image/webp" | "image/jpeg" | "image/png") => void;
@@ -43,6 +47,7 @@ export function ToolControlsPanel(p: ControlsProps) {
             <div className="flex gap-2">
               <button type="button" onClick={() => p.setPdfMode("merge")} className={`flex-1 py-2 rounded-lg text-sm font-medium ${p.pdfMode === "merge" ? "bg-sky-600 text-white" : "bg-slate-800 text-slate-300"}`}>איחוד PDF</button>
               <button type="button" onClick={() => p.setPdfMode("split")} className={`flex-1 py-2 rounded-lg text-sm font-medium ${p.pdfMode === "split" ? "bg-sky-600 text-white" : "bg-slate-800 text-slate-300"}`}>חילוץ עמודים</button>
+              <button type="button" onClick={() => p.setPdfMode("images-to-pdf")} className={`flex-1 py-2 rounded-lg text-sm font-medium ${p.pdfMode === "images-to-pdf" ? "bg-emerald-600 text-white" : "bg-slate-800 text-slate-300"}`}>תמונות ל-PDF</button>
             </div>
           </div>
           {p.pdfMode === "split" ? (
@@ -70,7 +75,7 @@ export function ToolControlsPanel(p: ControlsProps) {
           <div className="bg-slate-950/70 p-4 rounded-xl border border-slate-800 flex items-center justify-between">
             <div>
               <div className="text-xs font-semibold text-white">מספור עמודים אוטומטי בתחתית</div>
-              <div className="text-[11px] text-slate-400">מוסיף Page X / Y מסודר לכל עמוד</div>
+              <div className="text-[11px] text-slate-400">מוסיף Page X / Y • <button type="button" onClick={() => p.setPdfReverse?.(!p.pdfReverse)} className="text-sky-400 underline">{p.pdfReverse ? "סדר הפוך פעיל ✓" : "הפוך סדר עמודים"}</button></div>
             </div>
             <input type="checkbox" checked={Boolean(p.pdfPageNumbers)} onChange={(e) => p.setPdfPageNumbers?.(e.target.checked)} className="h-5 w-5 accent-sky-500 rounded cursor-pointer" />
           </div>
@@ -99,7 +104,8 @@ export function ToolControlsPanel(p: ControlsProps) {
           </select>
         </div>
         <div className="bg-slate-950/70 p-4 rounded-xl border border-slate-800">
-          <label className="block text-xs text-slate-400 mb-2">איכות דחיסה: {Math.round(p.imgQuality * 100)}%</label>
+          <label className="block text-xs text-slate-400 mb-1">איכות: {Math.round(p.imgQuality * 100)}% • פילטר Pro:</label>
+          <select value={p.imgFilter ?? "none"} onChange={(e) => p.setImgFilter?.(e.target.value as "none" | "grayscale" | "high-contrast" | "bright")} className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white mb-1.5"><option value="none">טבעי (ללא פילטר)</option><option value="grayscale">שחור-לבן חד (מסמכים/סריקות)</option><option value="high-contrast">ניגודיות גבוהה (Pro Contrast)</option><option value="bright">הבהרה וריכוך (Studio Bright)</option></select>
           <input type="range" min={0.2} max={1} step={0.05} value={p.imgQuality} onChange={(e) => p.setImgQuality(Number(e.target.value))} className="w-full accent-sky-500 mt-2" />
         </div>
       </div>

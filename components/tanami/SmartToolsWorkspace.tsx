@@ -5,7 +5,7 @@ import SmartMessageStudio from "@/components/tanami/SmartMessageStudio";
 import React, { useState, useRef } from "react";
 import { FileText, Image as ImageIcon, Video, Sparkles, UploadCloud, Search, ExternalLink, RefreshCw } from "lucide-react";
 import { TANAMI_TOOLS, TOOL_CATEGORIES, ToolCategory, TanamiToolItem } from "@/lib/tanami/tools-registry";
-import { optimizeImagesBatch, mergePdfFiles, extractPdfPages, compressMediaClientSide, formatBytes, OptimizedImageResult } from "@/lib/tanami/media-engines";
+import { optimizeImagesBatch, mergePdfFiles, extractPdfPages, imagesToPdf, compressMediaClientSide, formatBytes, OptimizedImageResult } from "@/lib/tanami/media-engines";
 import { StudioTopBar, StudioPromoSidebar, StudioLegalFooter } from "./StudioChrome";
 import { ToolControlsPanel } from "./ToolControlsPanel";
 import { ToolOutputPanel } from "./ToolOutputPanel";
@@ -23,17 +23,19 @@ export default function SmartToolsWorkspace({ initialSlug }: { initialSlug?: str
   const [err, setErr] = useState<string | null>(null);
   const [done, setDone] = useState(false);
 
-  const [pdfMode, setPdfMode] = useState<"merge" | "split">("merge");
+  const [pdfMode, setPdfMode] = useState<"merge" | "split" | "images-to-pdf">("merge");
   const [fromPage, setFromPage] = useState(1);
   const [toPage, setToPage] = useState(2);
   const [pdfRotate, setPdfRotate] = useState<0 | 90 | 180 | 270>(0);
   const [pdfWatermark, setPdfWatermark] = useState("");
   const [pdfPageNumbers, setPdfPageNumbers] = useState(false);
+  const [pdfReverse, setPdfReverse] = useState(false);
   const [pdfOut, setPdfOut] = useState<{ url: string; name: string; pages: number; size: number } | null>(null);
 
   const [imgFormat, setImgFormat] = useState<"image/webp" | "image/jpeg" | "image/png">("image/webp");
   const [imgQuality, setImgQuality] = useState(0.8);
   const [imgMaxWidth, setImgMaxWidth] = useState(0);
+  const [imgFilter, setImgFilter] = useState<"none" | "grayscale" | "high-contrast" | "bright">("none");
   const [imgResults, setImgResults] = useState<OptimizedImageResult[]>([]);
   const [zipUrl, setZipUrl] = useState<string | null>(null);
 
@@ -62,10 +64,10 @@ export default function SmartToolsWorkspace({ initialSlug }: { initialSlug?: str
     playSensoryCue("start"); setBusy(true); setErr(null); setPct(10);
     try {
       if (tool.slug === "pdf-studio") {
-        const enh = { rotateDeg: pdfRotate, watermarkText: pdfWatermark, addPageNumbers: pdfPageNumbers }; const r = pdfMode === "merge" ? await mergePdfFiles(files, setPct, enh) : await extractPdfPages(files[0], fromPage, toPage, enh);
+        const enh = { rotateDeg: pdfRotate, watermarkText: pdfWatermark, addPageNumbers: pdfPageNumbers, reverseOrder: pdfReverse }; const r = pdfMode === "images-to-pdf" ? await imagesToPdf(files, setPct, enh) : pdfMode === "merge" ? await mergePdfFiles(files, setPct, enh) : await extractPdfPages(files[0], fromPage, toPage, enh);
         setPdfOut({ url: URL.createObjectURL(r.blob), name: r.fileName, pages: r.pageCount, size: r.blob.size });
       } else if (tool.slug === "image-optimizer") {
-        const r = await optimizeImagesBatch(files, { format: imgFormat, quality: imgQuality, maxWidth: imgMaxWidth > 0 ? imgMaxWidth : undefined }, setPct);
+        const r = await optimizeImagesBatch(files, { format: imgFormat, quality: imgQuality, maxWidth: imgMaxWidth > 0 ? imgMaxWidth : undefined, filterMode: imgFilter }, setPct);
         setImgResults(r.results);
         if (r.zipBlob) setZipUrl(URL.createObjectURL(r.zipBlob));
       } else if (tool.slug === "media-compressor") {
@@ -190,7 +192,7 @@ export default function SmartToolsWorkspace({ initialSlug }: { initialSlug?: str
                   </div>
                 )}
 
-                <ToolControlsPanel slug={tool.slug} pdfMode={pdfMode} setPdfMode={setPdfMode} fromPage={fromPage} setFromPage={setFromPage} toPage={toPage} setToPage={setToPage} imgFormat={imgFormat} setImgFormat={setImgFormat} imgQuality={imgQuality} setImgQuality={setImgQuality} mediaMode={mediaMode} setMediaMode={setMediaMode} targetMb={targetMb} setTargetMb={setTargetMb} pdfRotate={pdfRotate} setPdfRotate={setPdfRotate} pdfWatermark={pdfWatermark} setPdfWatermark={setPdfWatermark} pdfPageNumbers={pdfPageNumbers} setPdfPageNumbers={setPdfPageNumbers} imgMaxWidth={imgMaxWidth} setImgMaxWidth={setImgMaxWidth} mediaScale={mediaScale} setMediaScale={setMediaScale} trimStart={trimStart} setTrimStart={setTrimStart} trimEnd={trimEnd} setTrimEnd={setTrimEnd} />
+                <ToolControlsPanel slug={tool.slug} pdfMode={pdfMode} setPdfMode={setPdfMode} fromPage={fromPage} setFromPage={setFromPage} toPage={toPage} setToPage={setToPage} imgFormat={imgFormat} setImgFormat={setImgFormat} imgQuality={imgQuality} setImgQuality={setImgQuality} mediaMode={mediaMode} setMediaMode={setMediaMode} targetMb={targetMb} setTargetMb={setTargetMb} pdfRotate={pdfRotate} setPdfRotate={setPdfRotate} pdfWatermark={pdfWatermark} setPdfWatermark={setPdfWatermark} pdfPageNumbers={pdfPageNumbers} setPdfPageNumbers={setPdfPageNumbers} pdfReverse={pdfReverse} setPdfReverse={setPdfReverse} imgMaxWidth={imgMaxWidth} setImgMaxWidth={setImgMaxWidth} imgFilter={imgFilter} setImgFilter={setImgFilter} mediaScale={mediaScale} setMediaScale={setMediaScale} trimStart={trimStart} setTrimStart={setTrimStart} trimEnd={trimEnd} setTrimEnd={setTrimEnd} />
 
                 <button type="button" disabled={busy || !files.length} onClick={run} className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-l from-sky-500 to-indigo-600 disabled:opacity-40 text-white font-bold text-base shadow-lg">
                   {busy ? `מעבד בדפדפן... ${pct}%` : "הפעל עיבוד מיידי בדפדפן"}

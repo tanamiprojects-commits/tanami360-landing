@@ -1,5 +1,6 @@
 "use client";
 import TrustAndMonetizationAdmin from "@/components/tanami/TrustAndMonetizationAdmin";
+import FlowArcadeAdminHub from "@/components/tanami/FlowArcadeAdminHub";
 import CommandCenterOS from "@/components/tanami/CommandCenterOS";
 import AdminUserGovernanceHub from "@/components/tanami/AdminUserGovernanceHub";
 import SmartBackupStudio from "@/components/tanami/SmartBackupStudio";
@@ -35,7 +36,7 @@ export interface QuoteRecord {
 }
 
 export default function AdminBackOffice() {
-  const [tab, setTab] = useState<"os" | "users" | "crm" | "quotes" | "ledger" | "rights" | "marketing" | "tools" | "ops" | "trust" | "backup">("os");
+  const [tab, setTab] = useState<"os" | "users" | "crm" | "quotes" | "ledger" | "rights" | "marketing" | "tools" | "ops" | "trust" | "flow" | "backup">("os");
   const [crmList, setCrmList] = useState<CrmRecord[]>([]);
   const [quotes, setQuotes] = useState<QuoteRecord[]>([]);
   const [telemetry, setTelemetry] = useState<Record<string, number | string>>({}); const [ledger, setLedger] = useState<LedgerEntry[]>([]); const [bizType, setBizType] = useState<"עוסק מורשה" | "עוסק פטור" | "חברה בע״מ">("עוסק מורשה");
@@ -173,7 +174,7 @@ export default function AdminBackOffice() {
             <button
               type="button"
               onClick={() => setTab("trust")}
-              className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition ${tab === "trust" || tab === "marketing" || tab === "tools" || tab === "backup" ? "bg-amber-500 text-slate-950 shadow-lg" : "bg-slate-950 text-amber-300 border border-slate-800 hover:border-amber-500/40"}`}
+              className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition ${tab === "trust" || tab === "marketing" || tab === "tools" || tab === "flow" || tab === "backup" ? "bg-amber-500 text-slate-950 shadow-lg" : "bg-slate-950 text-amber-300 border border-slate-800 hover:border-amber-500/40"}`}
             >
               4. הכנסות, שיווק ותשתית
             </button>
@@ -198,12 +199,12 @@ export default function AdminBackOffice() {
                 <button onClick={() => setTab("rights")} className={`px-3.5 py-1.5 rounded-lg text-xs font-bold ${tab === "rights" ? "bg-emerald-600 text-white" : "bg-slate-950 text-slate-300 border border-slate-800"}`}>זכויות, רשויות ותבניות</button>
               </>
             )}
-            {(tab === "trust" || tab === "marketing" || tab === "tools" || tab === "backup") && (
+            {(tab === "trust" || tab === "marketing" || tab === "tools" || tab === "flow" || tab === "backup") && (
               <>
                 <button onClick={() => setTab("trust")} className={`px-3.5 py-1.5 rounded-lg text-xs font-bold ${tab === "trust" ? "bg-emerald-600 text-white" : "bg-slate-950 text-slate-300 border border-slate-800"}`}>מוניטיזציה, ביקורות וחסויות</button>
                 <button onClick={() => setTab("marketing")} className={`px-3.5 py-1.5 rounded-lg text-xs font-bold ${tab === "marketing" ? "bg-amber-500 text-slate-950" : "bg-slate-950 text-slate-300 border border-slate-800"}`}>שיווק אורגני ומערבל תכנים</button>
                 <button onClick={() => setTab("tools")} className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold ${tab === "tools" ? "bg-sky-600 text-white" : "bg-slate-950 text-slate-300 border border-slate-800"}`}><Wrench className="w-3.5 h-3.5" /> כלים ואנליטיקה ({TANAMI_TOOLS.length})</button>
-                <button onClick={() => setTab("backup")} className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold ${tab === "backup" ? "bg-emerald-600 text-white" : "bg-slate-950 text-slate-300 border border-slate-800"}`}><Download className="w-3.5 h-3.5" /> גיבוי וסנכרון</button>
+                <button onClick={() => setTab("flow")} className={`px-3.5 py-1.5 rounded-lg text-xs font-bold ${tab === "flow" ? "bg-amber-500 text-slate-950" : "bg-slate-950 text-amber-300 border border-slate-800"}`}>מתחם הפנאי (/flow)</button><button onClick={() => setTab("backup")} className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold ${tab === "backup" ? "bg-emerald-600 text-white" : "bg-slate-950 text-slate-300 border border-slate-800"}`}><Download className="w-3.5 h-3.5" /> גיבוי וסנכרון</button>
               </>
             )}
           </div>
@@ -285,7 +286,7 @@ export default function AdminBackOffice() {
           </div>
         )}
 
-        {tab === "marketing" && <OrganicMarketingStudio />}{tab === "ops" && <BrandOperationsHub />}{tab === "trust" && <TrustAndMonetizationAdmin />}{tab === "rights" && <RightsAndGovHub />}{tab === "ledger" && <AccountingLedgerPanel entries={ledger} onSaveEntries={(n) => { setLedger(n); localStorage.setItem("tanami_admin_ledger", JSON.stringify(n)); window.dispatchEvent(new Event("tanami:cloud-push")); }} businessType={bizType} onChangeBusinessType={setBizType} />}
+        {tab === "marketing" && <OrganicMarketingStudio />}{tab === "ops" && <BrandOperationsHub />}{tab === "trust" && <TrustAndMonetizationAdmin />}{tab === "flow" && <FlowArcadeAdminHub />}{tab === "rights" && <RightsAndGovHub />}{tab === "ledger" && <AccountingLedgerPanel entries={ledger} onSaveEntries={(n) => { setLedger(n); localStorage.setItem("tanami_admin_ledger", JSON.stringify(n)); window.dispatchEvent(new Event("tanami:cloud-push")); }} businessType={bizType} onChangeBusinessType={setBizType} />}
         {tab === "tools" && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {TANAMI_TOOLS.map((t) => (

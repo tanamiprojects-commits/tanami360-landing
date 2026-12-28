@@ -77,6 +77,7 @@ export function StudioTopBar() {
           <Link href="/smartform" onClick={() => playSensoryCue("click")} className="px-2.5 py-1.5 rounded-lg text-sky-300 hover:text-sky-200 font-semibold transition">טפסים וחתימה</Link>
           <Link href="/tools/message-studio" onClick={() => playSensoryCue("click")} className="px-2.5 py-1.5 rounded-lg text-amber-300 hover:text-amber-200 font-semibold transition">מחולל מסרים</Link>
           <Link href="/proofcraft" onClick={() => playSensoryCue("click")} className="px-2.5 py-1.5 rounded-lg text-emerald-300 hover:text-emerald-200 font-semibold transition">כספת AI</Link>
+          <Link href="/flow" onClick={() => playSensoryCue("click")} className="px-2.5 py-1.5 rounded-lg bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 border border-amber-500/30 font-extrabold transition">60 שנ׳ פנאי</Link>
           <Link href="/pricing" onClick={() => playSensoryCue("click")} className="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white transition">מסלולים</Link>
           <Link href="/dashboard" onClick={() => playSensoryCue("click")} className="px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition">אזור אישי</Link>
 
@@ -179,6 +180,7 @@ export function StudioLegalFooter() {
               <li><Link href="/tools" className="hover:text-sky-400 transition">אולר כלי עיבוד מקומי (PDF, מדיה, תמונות)</Link></li>
               <li><Link href="/smartform" className="hover:text-sky-400 transition">SmartForm AI — מילוי טפסים וחתימה בעברית</Link></li>
               <li><Link href="/proofcraft" className="hover:text-sky-400 transition">ProofCraft OS — הנדסת הקשר וכספת מוצפנת</Link></li>
+              <li><Link href="/flow" className="hover:text-amber-400 transition">Life-Admin Arcade — ניקוי מטלות ב-60 שניות</Link></li>
               <li><Link href="/admin" className="hover:text-sky-400 transition">Tanami360 BackOffice OS — משרד אחורי לעסקים</Link></li>
             </ul>
           </div>

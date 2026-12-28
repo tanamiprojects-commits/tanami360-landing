@@ -42,6 +42,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.95,
       images: [`${base}/brand/module-proofcraft.webp`],
     },
+    { url: `${base}/flow`, lastModified: now, changeFrequency: "daily", priority: 0.95, images: [`${base}/brand/hero-studio.webp`] },
     { url: `${base}/guides`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.85 },
     { url: `${base}/pricing`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },

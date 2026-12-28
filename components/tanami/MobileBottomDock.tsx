@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import Link from "next/link";
 import { FileText, Image as ImageIcon, Video, Sparkles } from "lucide-react";
 import { ToolCategory } from "@/lib/tanami/tools-registry";
 
@@ -40,6 +41,7 @@ export function MobileBottomDock({
           </button>
         );
       })}
+          <Link href="/flow" className="flex flex-col items-center justify-center gap-1 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-500/15 text-amber-300 border border-amber-500/30"><Sparkles className="w-4 h-4" /><span>60 שנ׳ פנאי</span></Link>
     </nav>
   );
 }

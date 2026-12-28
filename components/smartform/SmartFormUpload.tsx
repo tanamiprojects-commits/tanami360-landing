@@ -12,6 +12,7 @@ import {
 import { processUpload } from "@/lib/smartform/ocr";
 import { guessDocumentType } from "@/lib/smartform/fieldExtractor";
 import { saveJob } from "@/lib/smartform/jobStore";
+import { createDemoPdfFile } from "@/lib/tanami/demo-pdf-generator";
 import type { DocumentJob, ExtractedField } from "@/types/document";
 
 type Status = "idle" | "working" | "error";

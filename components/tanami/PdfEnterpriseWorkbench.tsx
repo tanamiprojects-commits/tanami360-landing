@@ -8,6 +8,7 @@ import {
   Download, Copy, Check, Layers, ShieldCheck,
 } from "lucide-react";
 import { playSensoryCue } from "@/lib/tanami/sensory-engine";
+import { createDemoPdfFile } from "@/lib/tanami/demo-pdf-generator";
 
 interface PageMeta {
   index: number;
@@ -60,6 +61,13 @@ export function PdfEnterpriseWorkbench() {
     } finally {
       setOrgBusy(false);
     }
+  };
+
+  const loadStudioDemoMode = async () => {
+    const demoPdf = await createDemoPdfFile("studio");
+    await handleLoadOrganizerPdf(demoPdf);
+    setDocA("1. תקופת ההתקשרות הינה ל-12 חודשים בלבד ללא חידוש אוטומטי.\n2. התשלום יבוצע תוך 30 יום ממועד הפקת חשבונית.\n3. סודיות מוחלטת תחול על הצדדים.");
+    setDocB("1. תקופת ההתקשרות הינה ל-12 חודשים ותתחדש אוטומטית לשנה נוספת אלא אם ניתנה הודעה 60 יום מראש.\n2. התשלום יבוצע תוך 30 יום ממועד הפקת חשבונית.\n3. קנס יציאה מוקדמת יעמוד על 3 חודשי שירות.");
   };
 
   const togglePageSelect = (idx: number) => {
@@ -154,7 +162,8 @@ export function PdfEnterpriseWorkbench() {
           <div className="text-xs font-bold text-sky-400">PDF Studio Enterprise • מודולים מתקדמים</div>
           <h3 className="text-base font-extrabold text-white">ניהול עמודים סלקטיבי, OCR בעברית/אנגלית והשוואת חוזים</h3>
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button type="button" onClick={loadStudioDemoMode} className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500/15 border border-amber-500/40 px-3 py-1.5 text-xs font-extrabold text-amber-300 hover:bg-amber-500/25 transition">התנסות ב-5 שניות (טען מסמך הדגמה)</button>
           <button
             type="button"
             onClick={() => { playSensoryCue("click"); setActiveTab("organizer"); }}

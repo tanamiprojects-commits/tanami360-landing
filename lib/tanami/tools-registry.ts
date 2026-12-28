@@ -36,6 +36,48 @@ export const TOOL_CATEGORIES: { id: ToolCategory | "all"; label: string }[] = [
 ];
 
 export const TANAMI_TOOLS: TanamiToolItem[] = [
+  {
+    slug: "crypto-vaults",
+    title: "ניהול ארנקי Web3 ו-6 כספות הקריפטו (Non-Custodial)",
+    shortTitle: "6 כספות הקריפטו Web3",
+    description: "חיבור ישיר ל-MetaMask, WalletConnect, Coinbase ו-Trust Wallet, ניהול 6 כספות מופרדות ובדיקת רשתות בלוקצ׳יין.",
+    longDescription: "מערכת ניהול ארנקים וכספות קריפטו בשליטה עצמית מלאה (Non-Custodial) מבית Tanami360 Studio: הפרדה חכמה בין כספת חיסכון קרה, שימוש יומיומי, גישור בין רשתות, סביבת בדיקות ואוצר עמלות.",
+    category: "ai-platforms",
+    categoryLabel: "פלטפורמות AI של הסטודיו",
+    badge: "חדש",
+    isExternalPlatform: true,
+    externalUrl: "/tools/crypto-vaults",
+    keywords: ["6 כספות קריפטו", "ארנק Web3", "MetaMask", "Base Mainnet", "Tanami360 Crypto"],
+    accentColor: "from-indigo-500 to-sky-600",
+    promoContextTitle: "רוצה לשמור גם קודים ומסמכים בהצפנה?",
+    promoContextDesc: "השתמש בכספת My-Vault של Tanami360 לשמירת חפצים, מפתחות וסיסמאות בהצפנת AES-256-GCM בדפדפן.",
+    promoCtaText: "כניסה לכספת My-Vault",
+    promoCtaUrl: "/tools/my-vault",
+    faqs: [
+      { q: "האם לאתר יש גישה למפתח הפרטי שלי?", a: "לעולם לא. החיבור מתבצע בארכיטקטורת Non-Custodial עם הרשאת קריאת כתובת וחתימה מאושרת בלבד." }
+    ]
+  },
+  {
+    slug: "my-vault",
+    title: "Tanami360 My-Vault — כספת אישית ומשרדית בהצפנת AES-256",
+    shortTitle: "כספת My-Vault מוצפנת",
+    description: "שמירת מיקומי חפצים, אזור נסתר נעול PIN, כספת סודות וסיסמאות בהצפנת AES-256-GCM ושיתופים מהירים.",
+    longDescription: "הכספת האישית והמשרדית של Tanami360 Studio: ניהול חפצים לפי חדרים וקטגוריות, כספת סודות מוצפנת מקומית בדפדפן לפני שמירה בענן, ושיתוף מאובטח בלחיצת כפתור.",
+    category: "ai-platforms",
+    categoryLabel: "פלטפורמות AI של הסטודיו",
+    badge: "חדש",
+    isExternalPlatform: true,
+    externalUrl: "/tools/my-vault",
+    keywords: ["כספת סיסמאות מוצפנת", "AES-256", "ניהול חפצים ומסמכים", "My-Vault Tanami360"],
+    accentColor: "from-emerald-500 to-teal-600",
+    promoContextTitle: "מנהל נכסי קריפטו ורשתות Web3?",
+    promoContextDesc: "עבור אל מרכז 6 כספות הקריפטו של Tanami360 לחיבור ארנקים מאובטח וניהול יתרות.",
+    promoCtaText: "כניסה ל-6 כספות הקריפטו",
+    promoCtaUrl: "/tools/crypto-vaults",
+    faqs: [
+      { q: "איך הסודות שלי מוגנים בכספת?", a: "כל סוד מוצפן בדפדפן בתקן AES-256-GCM עם גזירת מפתח PBKDF2 מקוד ה-PIN שלך לפני הסנכרון לענן." }
+    ]
+  },
 {
     slug: "pdf-studio",
     title: "איחוד, פיצול והקטנת קובצי PDF בדפדפן",

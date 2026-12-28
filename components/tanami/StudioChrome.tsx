@@ -1,4 +1,5 @@
 "use client";
+import { Web3IdentityCard } from "@/components/tanami/Web3IdentityCard";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -80,6 +81,7 @@ export function StudioTopBar() {
           <Link href="/flow" onClick={() => playSensoryCue("click")} className="px-2.5 py-1.5 rounded-lg bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 border border-amber-500/30 font-extrabold transition">60 שנ׳ פנאי</Link>
           <Link href="/pricing" onClick={() => playSensoryCue("click")} className="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white transition">מסלולים</Link>
           <Link href="/dashboard" onClick={() => playSensoryCue("click")} className="px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition">אזור אישי</Link>
+          
 
           <button
             type="button"

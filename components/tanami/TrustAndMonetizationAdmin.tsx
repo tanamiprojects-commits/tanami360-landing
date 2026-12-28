@@ -1,4 +1,5 @@
 "use client";
+import { Web3AdminMonitorCard } from "@/components/tanami/Web3AdminMonitorCard";
 import { DEFAULT_MY_VAULT_ADMIN } from "@/lib/tanami/my-vault-engine";
 
 import React, { useEffect, useState } from "react";
@@ -450,6 +451,7 @@ export default function TrustAndMonetizationAdmin() {
             <CryptoVaultsManager vaults={config.crypto.vaults} acceptedTokens={config.crypto.acceptedTokens} compact />
           </div>
         )}
+        <Web3AdminMonitorCard />
         {activeTab === "myvault" && (
           <div className="mt-5 space-y-4">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">

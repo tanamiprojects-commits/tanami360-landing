@@ -1,4 +1,5 @@
 "use client";
+import { Web3IdentityCard } from "@/components/tanami/Web3IdentityCard";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -227,12 +228,16 @@ export function UserDashboard() {
           </div>
         )}
 
+        
+
         {/* קיצורי דרך לכל 3 הפלטפורמות */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             { title: "מילוי טפסים וחתימה", desc: "SmartForm AI • עברית RTL", href: "/smartform", icon: FileText },
             { title: "הנדסת הקשר וכספת", desc: "ProofCraft OS • AES-256", href: "/proofcraft", icon: FolderLock },
             { title: "אולר כלי PDF ומדיה", desc: "איחוד, דחיסה והמרה", href: "/tools", icon: Wrench },
+            { title: "6 כספות הקריפטו (Web3)", desc: "ארנקי Non-Custodial ורשתות", href: "/tools/crypto-vaults", icon: ShieldCheck },
+            { title: "כספת My-Vault (AES-256)", desc: "שמירת חפצים וסיסמאות מוצפנת", href: "/tools/my-vault", icon: FolderLock },
             { title: "מרכז הידע והמדריכים", desc: "מדריכים מעשיים לעסקים", href: "/guides", icon: BookOpen },
           ].map((item) => {
             const Icon = item.icon;

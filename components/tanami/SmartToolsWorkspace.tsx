@@ -181,7 +181,7 @@ export default function SmartToolsWorkspace({ initialSlug }: { initialSlug?: str
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-8">
           {shown.map((t) => (
-            <div key={t.slug} onClick={() => { setTool(t); resetOut(); setFiles([]); if (window.innerWidth < 1024) workspaceBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className={`cursor-pointer rounded-2xl p-4 border transition ${tool.slug === t.slug ? "bg-slate-900 border-sky-500 ring-2 ring-sky-500/20" : "bg-slate-900/40 border-slate-800 hover:border-slate-700"}`}>
+            <div key={t.slug} onClick={() => { setTool(t); resetOut(); setFiles([]); workspaceBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); }} className={`cursor-pointer rounded-2xl p-4 border transition ${tool.slug === t.slug ? "bg-slate-900 border-sky-500 ring-2 ring-sky-500/20" : "bg-slate-900/40 border-slate-800 hover:border-slate-700"}`}>
               <div className="flex items-center justify-between mb-2">{icon(t.category)}{t.badge && <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-sky-300">{t.badge}</span>}</div>
               <h2 className="font-bold text-white text-sm mb-1">{t.shortTitle}</h2>
               <p className="text-xs text-slate-400 line-clamp-2">{t.description}</p>

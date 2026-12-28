@@ -228,7 +228,7 @@ export default function LifeAdminArcade() {
 
   const shareFlexCard = () => {
     playSensoryCue("click"); triggerFlowTactileCue("detent");
-    const text = `ניקיתי ${progress.clearedToday || 1} מטלות מעצבנות תוך דקה ב-Tanami360 בזמן ההמתנה לתור! נסו גם: https://tanami360.com`;
+    const text = `ניקיתי ${progress.clearedToday || 1} מטלות מעצבנות תוך דקה ב-Tanami360 בזמן ההמתנה לתור! נסו גם: https://https://tanami360.com`;
     window.open(`https://wa.me{encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   };
 

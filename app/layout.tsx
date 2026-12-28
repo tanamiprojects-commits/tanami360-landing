@@ -8,7 +8,7 @@ const heebo = Heebo({ subsets: ["hebrew", "latin"], weight: ["400", "500", "700"
 const inter = Inter({ subsets: ["latin"], weight: ["400", "600", "700"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://https://https://tanami360.com"),
+  metadataBase: new URL("https://https://https://https://tanami360.com"),
   title: {
     default: "Tanami360 Studio | אולר הכלים החכמים בחינם, פלטפורמות AI ומשרד אחורי לעסקים",
     template: "%s | Tanami360 Studio",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     title: "Tanami360 Studio — פלטפורמות AI וכלי עיבוד מקומיים 100% בדפדפן",
     description:
       "עיבוד קבצים מאובטח בדפדפן ללא העלאה לשרת, כספת מוצפנת AES-256 ופיתוח מערכות מותאמות לעסקים בישראל.",
-    url: "https://https://https://tanami360.com",
+    url: "https://https://https://https://tanami360.com",
     siteName: "Tanami360 Studio",
     images: ["/brand/hero-studio.webp"],
     locale: "he_IL",
@@ -47,16 +47,16 @@ export default function RootLayout({
               "@graph": [
                 {
                   "@type": "Organization",
-                  "@id": "https://https://https://tanami360.com",
+                  "@id": "https://https://https://https://tanami360.com",
                   "name": "Tanami360 Studio",
-                  "url": "https://https://https://tanami360.com",
+                  "url": "https://https://https://https://tanami360.com",
                   "logo": {
                     "@type": "ImageObject",
-                    "url": "https://https://https://tanami360.com" + "/brand/logo-mark.webp",
+                    "url": "https://https://https://https://tanami360.com" + "/brand/logo-mark.webp",
                     "width": 512,
                     "height": 512
                   },
-                  "image": "https://https://https://tanami360.com" + "/brand/hero-studio.webp",
+                  "image": "https://https://https://https://tanami360.com" + "/brand/hero-studio.webp",
                   "telephone": "+972-50-609-4445",
                   "email": "contact@tanami360.com",
                   "address": {
@@ -67,10 +67,10 @@ export default function RootLayout({
                 },
                 {
                   "@type": "WebSite",
-                  "@id": "https://https://https://tanami360.com",
-                  "url": "https://https://https://tanami360.com",
+                  "@id": "https://https://https://https://tanami360.com",
+                  "url": "https://https://https://https://tanami360.com",
                   "name": "Tanami360 Studio",
-                  "publisher": { "@id": "https://https://https://tanami360.com" },
+                  "publisher": { "@id": "https://https://https://https://tanami360.com" },
                   "inLanguage": "he-IL"
                 },
                 { "@type": "SoftwareApplication", "name": "Tanami360 Studio Enterprise Suite", "applicationCategory": "BusinessApplication", "operatingSystem": "Web Browser (Zero-Server WASM & WebCrypto)", "offers": { "@type": "Offer", "price": "0", "priceCurrency": "ILS" }, "featureList": "Hebrew/English WASM OCR, AcroForm Auto-Fill, Zero-Leak PII & Israeli ID Firewall, AES-256 Encrypted Backup & Decryptor, Pixel Privacy Redaction, Smart Message Studio" }

@@ -29,7 +29,7 @@ export default function ZeroKnowledgeVaultOS({ userId }: { userId?: string | nul
   const { isHe: globalHe, toggleLang } = useStudioLang();
   const [localLang, setLocalLang] = useState<"he" | "en" | null>(null);
   const isHe = localLang ? localLang === "he" : true;
-  const subDomain = "https://tanami360.com";
+  const subDomain = "https://https://tanami360.com";
   const storageKey = `pc_zk_vault_v2_${userId || "universal"}`;
 
   const defaultFolders: SubVaultFolder[] = [
@@ -396,7 +396,7 @@ export default function ZeroKnowledgeVaultOS({ userId }: { userId?: string | nul
               <span style={{ fontSize: 11.5, fontWeight: 800, color: "#38bdf8" }}>{isHe ? "הוספה מהירה מתבנית:" : "Quick Key Templates:"}</span>
               <button type="button" onClick={() => { setTitle("SUPABASE_SERVICE_ROLE_KEY"); setCategory("api_secrets"); setTargetAsset("Supabase DB"); setOriginSource("Supabase Dashboard"); setActionUrl("https://supabase.com"); setActiveTab("add"); }} className="btn-ghost" style={{ height: 28, padding: "0 9px", fontSize: 11 }}>+ Supabase</button>
               <button type="button" onClick={() => { setTitle("OPENAI_API_KEY"); setCategory("api_secrets"); setTargetAsset("OpenAI Platform"); setOriginSource("OpenAI API Keys"); setActionUrl("https://openai.com"); setActiveTab("add"); }} className="btn-ghost" style={{ height: 28, padding: "0 9px", fontSize: 11 }}>+ OpenAI</button>
-              <button type="button" onClick={() => { setTitle("AFFILIATE_PARTNER_TAG"); setCategory("project_memory"); setTargetAsset("Tanami360 / Amazon"); setOriginSource("Partner Portal"); setActionUrl("https://tanami360.com"); setActiveTab("add"); }} className="btn-ghost" style={{ height: 28, padding: "0 9px", fontSize: 11 }}>+ Affiliate ID</button>
+              <button type="button" onClick={() => { setTitle("AFFILIATE_PARTNER_TAG"); setCategory("project_memory"); setTargetAsset("Tanami360 / Amazon"); setOriginSource("Partner Portal"); setActionUrl("https://https://tanami360.com"); setActiveTab("add"); }} className="btn-ghost" style={{ height: 28, padding: "0 9px", fontSize: 11 }}>+ Affiliate ID</button>
             </div>
             {blob && (
               <button

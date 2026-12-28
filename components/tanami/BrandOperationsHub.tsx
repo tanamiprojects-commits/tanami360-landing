@@ -3,8 +3,8 @@ import React, { useState, useEffect } from "react";
 import { ExternalLink, Copy, Check, ShieldCheck, Scale, Sparkles, Server, Activity } from "lucide-react";
 
 const INFRA_LINKS = [
-  { name: "אתר ראשי חי", url: "https://tanami360.com", note: "דף הבית ואולר הכלים" },
-  { name: "SmartForm AI (חי)", url: "https://tanami360.com", note: "מערכת הטפסים בתת-דומיין" },
+  { name: "אתר ראשי חי", url: "https://https://tanami360.com", note: "דף הבית ואולר הכלים" },
+  { name: "SmartForm AI (חי)", url: "https://https://tanami360.com", note: "מערכת הטפסים בתת-דומיין" },
   { name: "לוח בקרה Vercel", url: "https://vercel.com", note: "דיפלוי, לוגים ומשתני סביבה" },
   { name: "מסד נתונים Supabase", url: "https://supabase.com", note: "טבלאות, RLS ואימות מנהל" },
   { name: "ניהול DNS Cloudflare", url: "https://cloudflare.com", note: "מצב DNS Only (ענן אפור)" },
@@ -12,7 +12,7 @@ const INFRA_LINKS = [
   { name: "סליקה Stripe", url: "https://stripe.com", note: "מנויים ותשלומי Pro" },
   { name: "שליחת מיילים Resend", url: "https://resend.com", note: "לידים נכנסים מ-contact@tanami360.com" },
   { name: "גוגל Search Console", url: "https://google.com", note: "הגשת sitemap.xml ואינדוקס" },
-  { name: "מפת אתר Sitemap", url: "https://tanami360.com", note: "כל דפי ה-SEO הדינמיים" },
+  { name: "מפת אתר Sitemap", url: "https://https://tanami360.com", note: "כל דפי ה-SEO הדינמיים" },
 ];
 
 const CHECKLIST_ITEMS = [

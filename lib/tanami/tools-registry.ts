@@ -52,7 +52,7 @@ export const TANAMI_TOOLS: TanamiToolItem[] = [
     promoContextTitle: "ממלאים טפסים ידנית בעסק?",
     promoContextDesc: "ב-Tanami360 Studio פיתחנו את SmartForm AI — מערכת למילוי וחתימה על טפסי PDF בעברית תקינה על גבי המסמך המקורי.",
     promoCtaText: "נסה את SmartForm AI בחינם",
-    promoCtaUrl: "https://tanami360.com#studio-services",
+    promoCtaUrl: "https://https://tanami360.com#studio-services",
     faqs: [
       { q: "האם הקבצים שלי נשמרים בשרת?", a: "לא. כל פעולת האיחוד והפיצול מתבצעת בזיכרון הדפדפן שלך בלבד. הקובץ לעולם לא נשלח לרשת." },
       { q: "האם הכלי חינמי וללא הגבלה?", a: "כן, הכלי פתוח לשימוש חופשי ויומיומי ללא צורך בהרשמה או השארת אימייל." }
@@ -96,7 +96,7 @@ export const TANAMI_TOOLS: TanamiToolItem[] = [
     promoContextTitle: "הסדר והארגון של Tanami360 — אצלך בעסק",
     promoContextDesc: "במקום להתפזר בין עשרות קובצי אקסל ופתקים, נקים עבורך מערכת שליטה אחת מאובטחת ומותאמת בדיוק לדרך העבודה שלך.",
     promoCtaText: "לתיאום אפיון המערכת שלך",
-    promoCtaUrl: "https://tanami360.com#studio-services",
+    promoCtaUrl: "https://https://tanami360.com#studio-services",
     faqs: [
       { q: "האם המערכת מתאימה גם לניהול אישי וגם לעסק?", a: "כן. אנו מתאימים את המודולים בדיוק לצרכים שלך — מניהול משימות וקשרים יומיומיים ועד הצעות מחיר ושיווק." }
     ]
@@ -117,7 +117,7 @@ export const TANAMI_TOOLS: TanamiToolItem[] = [
     promoContextTitle: "רוצה אתר מהיר שמדורג גבוה בגוגל?",
     promoContextDesc: "Tanami360 Studio (מבית Tanami360 Studio) בונה אתרי מוצר ופלטפורמות Next.js מהירות במיוחד עם ארכיטקטורת SEO מובנית.",
     promoCtaText: "לתיאום אפיון אתר או מערכת",
-    promoCtaUrl: "https://tanami360.com#studio-services",
+    promoCtaUrl: "https://https://tanami360.com#studio-services",
     faqs: [
       { q: "כמה תמונות אפשר לכווץ בבת אחת?", a: "ניתן לגרור עשרות תמונות במקביל, לבחור איכות דחיסה ופורמט יעד (WebP, JPEG, PNG) ולהוריד את כולן בקובץ ZIP." },
       { q: "האם איכות התמונה נפגעת?", a: "המנוע מאזן חכם בין רמת הדחיסה לחדות התמונה, כך שהחיסכון בנפח מקסימלי ללא ירידה מורגשת לעין." }
@@ -139,7 +139,7 @@ export const TANAMI_TOOLS: TanamiToolItem[] = [
     promoContextTitle: "מייצר תוכן וידאו או מנהל שיווק?",
     promoContextDesc: "גלה את מערכות האוטומציה ויצירת התוכן של Tanami360 והפוך תהליכים ידניים למכונה משומנת.",
     promoCtaText: "הכר את פתרונות הסטודיו",
-    promoCtaUrl: "https://tanami360.com#studio-services",
+    promoCtaUrl: "https://https://tanami360.com#studio-services",
     faqs: [
       { q: "האם הסרטון עולה לשרת חיצוני?", a: "לעולם לא. העיבוד מתבצע בדפדפן שלך בלבד, כך שסרטונים פרטיים ועסקיים נשארים מאובטחים אצלך." },
       { q: "איך מכווצים סרטון לגודל שמתאים למייל?", a: "בחר במצב 'גודל יעד', הגדר 20MB (מתחת למגבלת ה-25MB של Gmail) והמנוע יתאים את קצב הנתונים אוטומטית." }
@@ -161,7 +161,7 @@ export const TANAMI_TOOLS: TanamiToolItem[] = [
     promoContextTitle: "רוצה מערכת טפסים או פורטל לקוחות לעסק שלך?",
     promoContextDesc: "אנו מטמיעים מנועי PDF וטפסים דיגיטליים בהתאמה אישית מלאה לארגונים, משרדים ועצמאים.",
     promoCtaText: "הזמן מערכת מותאמת",
-    promoCtaUrl: "https://tanami360.com#studio-services",
+    promoCtaUrl: "https://https://tanami360.com#studio-services",
     faqs: [
       { q: "האם המערכת תומכת בעברית מימין לשמאל (RTL)?", a: "כן, המערכת נבנתה מהיסוד לעברית תקינה על גבי טפסים רשמיים." }
     ]
@@ -182,7 +182,7 @@ export const TANAMI_TOOLS: TanamiToolItem[] = [
     promoContextTitle: "רוצה להפיץ כלים ומוצרים כשותף?",
     promoContextDesc: "הצטרף בחינם למרכז השותפים של ProofCraft OS וקבל קישורים חכמים עם מעקב ואנליטיקה בזמן אמת.",
     promoCtaText: "כניסה ל-ProofCraft OS",
-    promoCtaUrl: "https://tanami360.com#studio-services",
+    promoCtaUrl: "https://https://tanami360.com#studio-services",
     faqs: [
       { q: "האם פתיחת חשבון ב-ProofCraft OS כרוכה בעלות?", a: "לא, ניתן להתחיל ללא עלות הקמה ולנהל קישורים חכמים ותיק עבודות מאומת." }
     ]

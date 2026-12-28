@@ -1,26 +1,47 @@
-# 🌊 Tanami360 Studio — פלטפורמת AI, משרד אחורי ואולר כלים מקומיים
+# Tanami360 Studio — Developer & Handover Guide
 
-בית תוכנה וסטודיו (עוסק פטור רשום בישראל) לאפיון ופיתוח מערכות AI, פלטפורמות SaaS, משרדים אחוריים לעסקים וכלי עיבוד קבצים מאובטחים 100% בדפדפן.
+## 1. ארכיטקטורה וטכנולוגיות (Tech Stack)
+- **Framework:** Next.js 16 (App Router) + React 19 + TypeScript
+- **Styling:** Tailwind CSS
+- **Database & Auth:** Supabase
+- **Hosting & CI/CD:** Vercel (Auto-deploys on push to `main`)
+- **Analytics:** Google Analytics 4 (`G-THE8K58M85`)
 
-- **אתר רשמי:** https://tanami360.com
-- **יצירת קשר / WhatsApp:** 050-609-4445 | contact@tanami360.com
+---
 
-## 🚀 מערכות וכלים מרכזיים (Zero-Server & Privacy-First)
+## 2. מבנה התיקיות המרכזי (Project Structure)
+- `app/` — כל 35 עמודי האתר:
+  - `app/page.tsx` — דף הבית הראשי (SaaS Landing)
+  - `app/tools/` — כל הכלים של הסטודיו (עיבוד מקומי בדפדפן - Zero-Server)
+  - `app/pricing/` — עמוד תמחור, מנויים וחבילות
+  - `app/dashboard/` — אזור אישי למשתמשים רשומים
+  - `app/admin/` — מרכז שליטה וניהול ראשי (Admin OS)
+  - `app/api/` — נקודות קצה (לידים, סנכרון הגדרות ענן, ניהול משתמשים)
+- `components/tanami/` — רכיבי ליבה של המערכת:
+  - `AnalyticsRuntimeHost.tsx` & `AnalyticsControlCard.tsx` — ניהול ומעקב GA4
+  - `TrustAndMonetizationAdmin.tsx` — שליטה במחירים, סליקה, מכסות והמלצות
+- `lib/tanami/` — לוגיקה עסקית, מודל חיוב והרשאות (`usage-and-billing.ts`)
 
-1. **אולר הכלים המקומיים (`/tools`):** איחוד ופיצול PDF, דחיסת תמונות (WebP/ZIP), וכיווץ וידאו/אודיו בזיכרון הדפדפן ללא העלאת קבצים לשרת.
-2. **חתימה דיגיטלית מתקדמת וכספת חתומים (`/tools/digital-signature`):** ציור והטמעת חתימה על גבי PDF במיקום מותאם, חותמת זמן ואימות SHA-256 בדפדפן.
-3. **מחולל מסמכים עסקיים RTL (`/tools/business-docs`):** הפקת הצעות מחיר, חוזים וחשבוניות בעברית עם תמיכה בעוסק פטור או מע״מ וייצוא ל-PDF.
-4. **עורך ומתמצת AI בעברית (`/tools/hebrew-ai-studio`):** סיכום מסמכים לנקודות מפתח, ניסוח רשמי/שיווקי וליטוש שפה 100% מקומי.
-5. **SmartForm AI (`/smartform`) & ProofCraft OS (`/proofcraft`):** מילוי טפסים רשמיים בעברית וכספת מוצפנת AES-256.
-6. **מתחם הפנאי המשחקי (`/flow`):** ניקוי מטלות יומיומיות ב-60 שניות.
+---
 
-## 💳 מנוע סליקה ישראלית, Freemium ואזור אישי
+## 3. הרצה מקומית במחשב (Local Development)
+```bash
+npm install
+npm run dev
+```
+האתר ייפתח מקומית בכתובת: `http://localhost:3000`
 
-- **סליקה ישראלית Plug & Play (`/admin`):** חיבור ללא קוד ל-Meshulam, CardCom, Tranzila, PayPlus, Morning ו-Stripe, כולל מצב Sandbox/Live, מכסות שימוש יומיות ותמחור פרטני לכל כלי.
-- **אזור אישי (`/dashboard`):** מעקב משימות, כספת מוצפנת ויומן היסטוריית שימוש אוטומטי בכלים.
-- **תיעוד מסירה מלא:** זמין בקובץ `ARCHITECTURE_AND_HANDOFF.md`.
+---
 
-## 🛡 אבטחה ונגישות
+## 4. פעולות ניהול נפוצות (ללא צורך בקוד)
+דרך ממשק הניהול החי בכתובת **`https://tanami360.com`** ניתן לשלוט בזמן אמת על:
+1. **תמחור ומכסות:** שינוי מכסת השימוש החינמית היומית, מחיר מנוי חודשי (79 ₪), חבילה חד-פעמית (249 ₪) ומחירי כלים בודדים.
+2. **סליקה ותשלומים:** בחירת ספק סליקה (Meshulam / CardCom / Morning / PayPlus), הזנת קישורי סליקה (`checkoutUrl`) ומעבר בין `Sandbox` ל-`Live`.
+3. **אנליטיקס (GA4):** ניהול מזהה המדידה (`G-THE8K58M85`) ושידור אירועי בדיקה.
 
-- עיבוד מקומי 100% בדפדפן (`Zero-Server Upload`), הצפנת AES-256, ואימות מבוסס Supabase Auth & RLS.
-- התאמה לתקן נגישות ישראלי 5568 ותיקון 13 לחוק הגנת הפרטיות.
+---
+
+## 5. איך להוסיף כלי חדש לאתר
+1. צור תיקייה חדשה תחת `app/tools/<tool-slug>/page.tsx`.
+2. הוסף את הכלי לרשימת הכלים המרכזית ב-`lib/tanami/` ובמפת האתר (`app/sitemap.ts`).
+3. הרץ `npm run build` לוודא 0 שגיאות, ובצע `git push` לענף `main` לפריסה אוטומטית ב-Vercel.

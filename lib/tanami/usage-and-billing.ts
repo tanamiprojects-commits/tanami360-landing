@@ -1,3 +1,4 @@
+import { DEFAULT_MY_VAULT_ADMIN, type MyVaultAdminSettings } from "./my-vault-engine";
 import { CryptoPaymentConfig, DEFAULT_CRYPTO_CONFIG } from "./crypto-vaults-engine";
 
 export type IsraeliProviderId = "tranzila" | "meshulam" | "cardcom" | "payplus" | "morning" | "custom";
@@ -43,6 +44,7 @@ export interface ExtendedMonetizationConfig {
   analyticsId: string;
   tranzila: TranzilaAdvancedSettings;
   crypto: CryptoPaymentConfig;
+  myVault?: MyVaultAdminSettings;
   toolPricing: Record<string, ToolPricingRule>;
 }
 
@@ -197,6 +199,7 @@ export const DEFAULT_EXTENDED_MONETIZATION: ExtendedMonetizationConfig = {
     currencyCode: "1",
   },
   crypto: DEFAULT_CRYPTO_CONFIG,
+  myVault: DEFAULT_MY_VAULT_ADMIN,
   toolPricing: DEFAULT_TOOL_PRICING,
 };
 const HISTORY_STORAGE_KEY = "tanami_user_usage_history_v1";

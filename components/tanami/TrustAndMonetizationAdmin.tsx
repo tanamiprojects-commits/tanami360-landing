@@ -1,4 +1,6 @@
 "use client";
+import { DEFAULT_MY_VAULT_ADMIN } from "@/lib/tanami/my-vault-engine";
+
 import React, { useEffect, useState } from "react";
 import { ShieldCheck, Check, X, Trash2, CreditCard, Link2, Save, Star, PlusCircle, Sliders, Building2, Wallet, Copy, ClipboardPaste, BookOpen } from "lucide-react";
 import AnalyticsControlCard from "./AnalyticsControlCard";
@@ -13,7 +15,7 @@ import {
 } from "@/lib/tanami/usage-and-billing";
 import { DEFAULT_CRYPTO_CONFIG, SUPPORTED_WEB3_CHAINS } from "@/lib/tanami/crypto-vaults-engine";
 
-type AdminSubTab = "fiat" | "crypto" | "pricing" | "guide";
+type AdminSubTab = "fiat" | "crypto" | "myvault" | "pricing" | "guide";
 
 export default function TrustAndMonetizationAdmin() {
   const [activeTab, setActiveTab] = useState<AdminSubTab>("fiat");
@@ -133,7 +135,7 @@ export default function TrustAndMonetizationAdmin() {
         <div className="mt-4 flex flex-wrap gap-2 border-b border-slate-800 pb-4">
           {[
             { id: "fiat", label: "1. סליקה ישראלית וטרנזילה", icon: CreditCard },
-            { id: "crypto", label: "2. קריפטו ו-6 הכספות", icon: Wallet },
+            { id: "crypto", label: "2. קריפטו ו-6 הכספות", icon: Wallet }, { id: "myvault", label: "3. כספת My-Vault", icon: ShieldCheck },
             { id: "pricing", label: "3. מחירי כלים ומכסות", icon: Sliders },
             { id: "guide", label: "4. מדריך עוסק פטור והמלצות", icon: BookOpen },
           ].map((tab) => {
@@ -448,6 +450,48 @@ export default function TrustAndMonetizationAdmin() {
             <CryptoVaultsManager vaults={config.crypto.vaults} acceptedTokens={config.crypto.acceptedTokens} compact />
           </div>
         )}
+        {activeTab === "myvault" && (
+          <div className="mt-5 space-y-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              {[
+                { key: "enabled", label: "הפעלת כספת My-Vault באתר" },
+                { key: "allowCloudSync", label: "סנכרון ענן למשתמשים (Supabase)" },
+                { key: "enforceAes256", label: "אכיפת הצפנת AES-256-GCM" },
+              ].map((opt) => (
+                <label key={opt.key} className="flex items-center justify-between rounded-2xl border border-slate-800 bg-slate-900/70 p-4 cursor-pointer">
+                  <span className="text-xs font-bold text-white">{opt.label}</span>
+                  <input
+                    type="checkbox"
+                    checked={Boolean((config.myVault || DEFAULT_MY_VAULT_ADMIN)[opt.key as keyof typeof DEFAULT_MY_VAULT_ADMIN])}
+                    onChange={(e) => setConfig({ ...config, myVault: { ...(config.myVault || DEFAULT_MY_VAULT_ADMIN), [opt.key]: e.target.checked } })}
+                    className="h-5 w-5 accent-indigo-500"
+                  />
+                </label>
+              ))}
+            </div>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+                <label className="block text-xs font-bold text-slate-300 mb-1">מכסת פריטים חינמית למשתמש</label>
+                <input
+                  type="number"
+                  value={(config.myVault || DEFAULT_MY_VAULT_ADMIN).freeItemsLimit}
+                  onChange={(e) => setConfig({ ...config, myVault: { ...(config.myVault || DEFAULT_MY_VAULT_ADMIN), freeItemsLimit: Number(e.target.value) } })}
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                />
+              </div>
+              <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+                <label className="block text-xs font-bold text-slate-300 mb-1">כותרת באנר בכספת My-Vault</label>
+                <input
+                  type="text"
+                  value={(config.myVault || DEFAULT_MY_VAULT_ADMIN).announcementBanner}
+                  onChange={(e) => setConfig({ ...config, myVault: { ...(config.myVault || DEFAULT_MY_VAULT_ADMIN), announcementBanner: e.target.value } })}
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
         {activeTab === "pricing" && (
           <div className="mt-5 space-y-5">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">

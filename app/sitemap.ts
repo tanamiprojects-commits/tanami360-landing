@@ -47,8 +47,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.85 },
     { url: `${base}/pricing`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     { url: `${base}/legal`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
-    { url: `${base}/privacy`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${base}/terms`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     ...toolRoutes,
   ];
 }

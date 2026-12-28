@@ -12,3 +12,16 @@ create policy "Owner full access only"
   for all
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
+
+-- ============================================================
+-- Tanami360 Monetization, Tranzila & 6 Crypto Vaults Sync Check
+-- Safe & Idempotent (Zero duplicates)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.tanami_os_state (
+  user_id uuid PRIMARY KEY,
+  payload jsonb NOT NULL DEFAULT '{}'::jsonb,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_tanami_os_state_updated_at
+  ON public.tanami_os_state (updated_at DESC);

@@ -1,4 +1,17 @@
-export type IsraeliProviderId = "meshulam" | "cardcom" | "tranzila" | "payplus" | "morning" | "stripe" | "custom";
+import { CryptoPaymentConfig, DEFAULT_CRYPTO_CONFIG } from "./crypto-vaults-engine";
+
+export type IsraeliProviderId = "tranzila" | "meshulam" | "cardcom" | "payplus" | "morning" | "custom";
+
+export interface TranzilaAdvancedSettings {
+  terminalName: string;
+  tranzilaPw: string;
+  enableBit: boolean;
+  enableAppleGooglePay: boolean;
+  enableStandingOrder: boolean;
+  exemptDealerReceipt: boolean;
+  iframeMode: boolean;
+  currencyCode: "1" | "2"; // 1 = ILS, 2 = USD
+}
 
 export interface ToolPricingRule {
   slug: string;
@@ -21,9 +34,15 @@ export interface ExtendedMonetizationConfig {
   apiPublicKey: string;
   sandboxMode: boolean;
   checkoutUrl: string;
+  monthlyCheckoutUrl: string;
+  oneTimeCheckoutUrl: string;
   ctaLabel: string;
   webhookUrl: string;
+  successRedirectUrl: string;
+  failRedirectUrl: string;
   analyticsId: string;
+  tranzila: TranzilaAdvancedSettings;
+  crypto: CryptoPaymentConfig;
   toolPricing: Record<string, ToolPricingRule>;
 }
 
@@ -35,6 +54,67 @@ export interface UsageHistoryItem {
   timestamp: string;
   fileSizeKb?: number;
 }
+
+export const ISRAELI_PROVIDERS_CATALOG: Record<
+  IsraeliProviderId,
+  {
+    name: string;
+    badge: string;
+    exemptDealerReady: boolean;
+    supportsBit: boolean;
+    supportsRecurring: boolean;
+    docsHint: string;
+  }
+> = {
+  tranzila: {
+    name: "Tranzila (טרנזילה — מומלץ למפתחים ועוסק פטור)",
+    badge: "מומלץ • API מלא + Bit + הוראת קבע",
+    exemptDealerReady: true,
+    supportsBit: true,
+    supportsRecurring: true,
+    docsHint: "הזן שם מסוף (Terminal) ומפתח TranzilaPW. דף הסליקה תומך בהפקת קבלה לעוסק פטור ללא מע״מ.",
+  },
+  meshulam: {
+    name: "Meshulam / Grow (משולם)",
+    badge: "קל להפעלה • Bit + Apple Pay",
+    exemptDealerReady: true,
+    supportsBit: true,
+    supportsRecurring: true,
+    docsHint: "הדבק את קישור דף התשלום (Payment Page URL) שנוצר בממשק Grow/משולם.",
+  },
+  cardcom: {
+    name: "CardCom (קארדקום)",
+    badge: "אישורית זהב • קבלות עוסק פטור",
+    exemptDealerReady: true,
+    supportsBit: true,
+    supportsRecurring: true,
+    docsHint: "הזן מספר מסוף קארדקום וקישור לדף סליקה מאובטח (Low Profile).",
+  },
+  payplus: {
+    name: "PayPlus (פייפלוס)",
+    badge: "ממשק מודרני • סליקה מהירה",
+    exemptDealerReady: true,
+    supportsBit: true,
+    supportsRecurring: true,
+    docsHint: "הזן Payment Page Link מתוך לוח הבקרה של PayPlus.",
+  },
+  morning: {
+    name: "Morning (חשבונית ירוקה)",
+    badge: "אידיאלי לעוסק פטור • קבלה אוטומטית",
+    exemptDealerReady: true,
+    supportsBit: true,
+    supportsRecurring: true,
+    docsHint: "צור טופס תשלום ב-Morning (מוגדר כעוסק פטור) והדבק כאן את הקישור.",
+  },
+  custom: {
+    name: "ספק מותאם אישית / קישור ישיר",
+    badge: "גמיש",
+    exemptDealerReady: true,
+    supportsBit: false,
+    supportsRecurring: false,
+    docsHint: "הדבק כל כתובת URL מאובטחת של דף תשלום חיצוני.",
+  },
+};
 
 export const DEFAULT_TOOL_PRICING: Record<string, ToolPricingRule> = {
   "smartform-ai": {
@@ -63,7 +143,7 @@ export const DEFAULT_TOOL_PRICING: Record<string, ToolPricingRule> = {
   },
   "business-docs": {
     slug: "business-docs",
-    label: "מחולל מסמכים עסקיים (הצעות, חוזים, חשבוניות)",
+    label: "מחולל מסמכים עסקיים (הצעות, חוזים, קבלות)",
     freeDailyLimit: 3,
     oneTimePriceIls: 39,
     checkoutUrl: "",
@@ -93,18 +173,32 @@ export const DEFAULT_EXTENDED_MONETIZATION: ExtendedMonetizationConfig = {
   monthlyPriceIls: 79,
   oneTimeAllAccessIls: 249,
   freeDailyGlobalLimit: 5,
-  providerId: "meshulam",
-  providerName: "Meshulam (Grow)",
+  providerId: "tranzila",
+  providerName: "Tranzila (טרנזילה)",
   terminalId: "",
   apiPublicKey: "",
   sandboxMode: true,
   checkoutUrl: "",
+  monthlyCheckoutUrl: "",
+  oneTimeCheckoutUrl: "",
   ctaLabel: "שדרוג למסלול Pro ללא הגבלה",
-  webhookUrl: "",
+  webhookUrl: "https://tanami360.com",
+  successRedirectUrl: "https://tanami360.com",
+  failRedirectUrl: "https://tanami360.com",
   analyticsId: "G-THE8K58M85",
+  tranzila: {
+    terminalName: "",
+    tranzilaPw: "",
+    enableBit: true,
+    enableAppleGooglePay: true,
+    enableStandingOrder: true,
+    exemptDealerReceipt: true,
+    iframeMode: false,
+    currencyCode: "1",
+  },
+  crypto: DEFAULT_CRYPTO_CONFIG,
   toolPricing: DEFAULT_TOOL_PRICING,
 };
-
 const HISTORY_STORAGE_KEY = "tanami_user_usage_history_v1";
 const DAILY_USAGE_KEY = "tanami_daily_usage_counts_v1";
 const UNLOCKED_TOOLS_KEY = "tanami_unlocked_tools_v1";

@@ -57,7 +57,7 @@ export default function AnalyticsRuntimeHost() {
   return (
     <>
       <Script
-        src={`https://googletagmanager.com{gaId}`}
+        src={"https://googletagmanager.com" + "/gtag/js?id=" + gaId}
         strategy="afterInteractive"
       />
       <Script id="tanami-ga4-init" strategy="afterInteractive">

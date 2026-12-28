@@ -107,7 +107,7 @@ export default function AnalyticsControlCard({
         </button>
 
         <a
-          href="https://google.com"
+          href={"https://google.com" + "/analytics/web/#/a407463177p553485672/reports/realtimeoverview"}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition"

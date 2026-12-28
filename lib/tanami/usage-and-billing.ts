@@ -101,7 +101,7 @@ export const DEFAULT_EXTENDED_MONETIZATION: ExtendedMonetizationConfig = {
   checkoutUrl: "",
   ctaLabel: "שדרוג למסלול Pro ללא הגבלה",
   webhookUrl: "",
-  analyticsId: "",
+  analyticsId: "G-THE8K58M85",
   toolPricing: DEFAULT_TOOL_PRICING,
 };
 

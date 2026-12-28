@@ -1,4 +1,5 @@
 import FloatingHubNav from "@/components/tanami/FloatingHubNav";
+import AnalyticsRuntimeHost from "@/components/tanami/AnalyticsRuntimeHost";
 import SensoryRuntimeHost from "@/components/tanami/SensoryRuntimeHost";
 import type { Metadata } from "next";
 import { Heebo, Inter } from "next/font/google";
@@ -78,6 +79,7 @@ export default function RootLayout({
             }),
           }}
         />
+        <AnalyticsRuntimeHost />
         <SensoryRuntimeHost />
         {children}
         <FloatingHubNav />

@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { ShieldCheck, Check, X, Trash2, CreditCard, Link2, Save, Star, PlusCircle, Sliders, Building2 } from "lucide-react";
+import AnalyticsControlCard from "./AnalyticsControlCard";
 import type { VerifiedReview } from "./SocialProofHub";
 import {
   DEFAULT_EXTENDED_MONETIZATION,
@@ -339,6 +340,13 @@ export default function TrustAndMonetizationAdmin() {
           <span>{saving ? "שומר ומסנכרן לענן..." : "שמירת הגדרות הסליקה, התמחור וה-GA4 לענן"}</span>
         </button>
       </div>
+
+            <AnalyticsControlCard
+        analyticsId={config.analyticsId}
+        onChangeAnalyticsId={(nextId) => setConfig({ ...config, analyticsId: nextId })}
+        onQuickSave={() => syncToCloud(reviews, config)}
+        saving={saving}
+      />
 
       <div className="rounded-3xl bg-slate-900/80 border border-emerald-500/30 p-6 space-y-6">
         <div className="border-b border-slate-800 pb-4">

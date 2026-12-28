@@ -199,7 +199,7 @@ export default function SmartToolsWorkspace({ initialSlug }: { initialSlug?: str
                 </button>
 
                 {err && <div className="mt-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-sm">{err}</div>}
-                {done && <ToolOutputPanel tool={tool} pdfOut={pdfOut} imgResults={imgResults} zipUrl={zipUrl} mediaOut={mediaOut} onSelectNextTool={(s) => { const n = TANAMI_TOOLS.find((x) => x.slug === s); if (n) { setTool(n); resetOut(); } }} />}
+                {done && <ToolOutputPanel tool={tool} pdfOut={pdfOut} imgResults={imgResults} originalFiles={files} zipUrl={zipUrl} mediaOut={mediaOut} onSelectNextTool={(s) => { const n = TANAMI_TOOLS.find((x) => x.slug === s); if (n) { setTool(n); resetOut(); } }} />}
               </>
             )}
           </section>

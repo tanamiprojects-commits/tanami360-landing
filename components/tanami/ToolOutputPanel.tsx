@@ -4,17 +4,19 @@ import Link from "next/link";
 import { CheckCircle2, Download, Coffee, ArrowLeft, Share2, Check } from "lucide-react";
 import { OptimizedImageResult, formatBytes } from "@/lib/tanami/media-engines";
 import { TanamiToolItem } from "@/lib/tanami/tools-registry";
+import { ImagePrivacyAndCompareStudio } from "./ImagePrivacyAndCompareStudio";
 
 export interface OutputProps {
   tool: TanamiToolItem;
   pdfOut: { url: string; name: string; pages: number; size: number } | null;
   imgResults: OptimizedImageResult[];
+  originalFiles?: File[];
   zipUrl: string | null;
   mediaOut: { url: string; name: string; orig: number; next: number } | null;
   onSelectNextTool: (slug: string) => void;
 }
 
-export function ToolOutputPanel({ tool, pdfOut, imgResults, zipUrl, mediaOut, onSelectNextTool }: OutputProps) {
+export function ToolOutputPanel({ tool, pdfOut, imgResults, originalFiles, zipUrl, mediaOut, onSelectNextTool }: OutputProps) {
   const [shared, setShared] = useState(false);
 
   const handleOrganicShare = () => {
@@ -55,6 +57,7 @@ export function ToolOutputPanel({ tool, pdfOut, imgResults, zipUrl, mediaOut, on
 
       {imgResults.length > 0 && (
         <div className="space-y-3">
+          <ImagePrivacyAndCompareStudio item={imgResults[0]} originalFile={originalFiles?.[0]} />
           {zipUrl && (
             <a href={zipUrl} download={`Tanami360_Images_${Date.now()}.zip`} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">
               <Download className="w-4 h-4" /> הורד הכל כקובץ ZIP ({imgResults.length})

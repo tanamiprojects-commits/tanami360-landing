@@ -116,7 +116,7 @@ export default function BuilderPortfolioHub() {
                 dir="ltr"
                 value={profile.projectLiveUrl}
                 onChange={(e) => setProfile({ ...profile, projectLiveUrl: e.target.value })}
-                placeholder="https://https://tanami360.com"
+                placeholder="https://www.tanami360.com"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-600 text-sm text-white focus:border-sky-400 outline-none"
               />
             </div>

@@ -44,7 +44,7 @@ export default function ProofCraftContextStudio({ defaultStageLabel = "", extern
   const lineCount = useMemo(() => (rawInput ? rawInput.split("\n").length : 0), [rawInput]);
   const piiAudit = useMemo(() => runZeroLeakPiiFirewall(rawInput, maskSecrets), [rawInput, maskSecrets]);
   const analysis = useMemo(() => analyzeAndFilterContext(piiAudit.sanitizedText, filterMode), [piiAudit.sanitizedText, filterMode]);
-  const enrichedInput = useMemo(() => (hasInput ? `${isHe ? analysis.executiveBriefHe : analysis.executiveBriefEn}\n\n${analysis.filteredText}\n\n---\nPackaged with Tanami360 Smart Context Method (https://https://tanami360.com)` : ""), [hasInput, isHe, analysis]);
+  const enrichedInput = useMemo(() => (hasInput ? `${isHe ? analysis.executiveBriefHe : analysis.executiveBriefEn}\n\n${analysis.filteredText}\n\n---\nPackaged with Tanami360 Smart Context Method (https://www.tanami360.com)` : ""), [hasInput, isHe, analysis]);
   const result = useMemo(() => buildContextPackets({ rawInput: enrichedInput, category, lang: effectiveLang, projectTitle, stageLabel, chunkLimit: Math.max(config.defaultChunkLimit || 1500000, 1500000), maskSecrets }), [enrichedInput, category, effectiveLang, projectTitle, stageLabel, config.defaultChunkLimit, maskSecrets]);
   const scrollToResults = () => { setTimeout(() => { resultsStationRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, 110); };
 
@@ -94,7 +94,7 @@ export default function ProofCraftContextStudio({ defaultStageLabel = "", extern
       summary: isHe
         ? `נותחו ${lineCount.toLocaleString()} שורות (${analysis.errorLines.length} שגיאות, ${result.maskedSecretsCount} מפתחות הוסתרו אוטומטית). מוכן להזנה לצ׳אט AI.`
         : `Analyzed ${lineCount.toLocaleString()} lines (${analysis.errorLines.length} errors, ${result.maskedSecretsCount} keys masked). Ready for AI chat.`,
-      liveUrl: "https://https://tanami360.com",
+      liveUrl: "https://www.tanami360.com",
       assetKind: "context_pack",
       priceBadge: isHe ? "מאומת Context OS" : "Context OS Verified",
       ctaLabel: isHe ? "פתח ב-Context Studio" : "Open Context Studio",

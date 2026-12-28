@@ -218,7 +218,7 @@ export default function AdminUserGovernanceHub() {
     const expText = u.expiresAt
       ? `בתוקף עד: ${new Date(u.expiresAt).toLocaleDateString("he-IL")}`
       : "ללא הגבלת זמן";
-    const msg = `שלום ${u.fullName}, הרשאת הגישה שלך ל-Tanami360 Studio הופעלה!\n\nטוקן אישי: ${u.workspaceToken}\nמודולים פתוחים: ${mods}\nתוקף: ${expText}\n\nלהפעלה מיידית היכנס לאזור האישי שלך:\nhttps://https://tanami360.com`;
+    const msg = `שלום ${u.fullName}, הרשאת הגישה שלך ל-Tanami360 Studio הופעלה!\n\nטוקן אישי: ${u.workspaceToken}\nמודולים פתוחים: ${mods}\nתוקף: ${expText}\n\nלהפעלה מיידית היכנס לאזור האישי שלך:\nhttps://www.tanami360.com`;
     copyText(`msg_${u.email}`, msg, "הודעת הפעלה מלאה ללקוח הועתקה ללוח!");
   };
 

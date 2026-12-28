@@ -20,7 +20,7 @@ export function ToolOutputPanel({ tool, pdfOut, imgResults, originalFiles, zipUr
   const [shared, setShared] = useState(false);
 
   const handleOrganicShare = () => {
-    const shareUrl = `https://https://tanami360.com{tool.slug}`;
+    const shareUrl = `https://www.tanami360.com{tool.slug}`;
     const shareText = `עיבדתי קובץ בשניות בחינם ובלי להעלות לשרת עם ${tool.shortTitle} של Tanami360:\n${shareUrl}`;
     if (typeof navigator !== "undefined" && navigator.share) {
       navigator.share({ title: tool.shortTitle, text: shareText, url: shareUrl }).catch(() => {});

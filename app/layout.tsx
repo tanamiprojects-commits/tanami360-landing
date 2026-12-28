@@ -72,7 +72,8 @@ export default function RootLayout({
                   "name": "Tanami360 Studio",
                   "publisher": { "@id": "https://tanami360.com" },
                   "inLanguage": "he-IL"
-                }
+                },
+                { "@type": "SoftwareApplication", "name": "Tanami360 Studio Enterprise Suite", "applicationCategory": "BusinessApplication", "operatingSystem": "Web Browser (Zero-Server WASM & WebCrypto)", "offers": { "@type": "Offer", "price": "0", "priceCurrency": "ILS" }, "featureList": "Hebrew/English WASM OCR, AcroForm Auto-Fill, Zero-Leak PII & Israeli ID Firewall, AES-256 Encrypted Backup & Decryptor, Pixel Privacy Redaction, Smart Message Studio" }
               ]
             }),
           }}

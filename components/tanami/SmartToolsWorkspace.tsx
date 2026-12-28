@@ -10,6 +10,7 @@ import { StudioTopBar, StudioPromoSidebar, StudioLegalFooter } from "./StudioChr
 import { ToolControlsPanel } from "./ToolControlsPanel";
 import { ToolOutputPanel } from "./ToolOutputPanel";
 import { PdfEnterpriseWorkbench } from "./PdfEnterpriseWorkbench";
+import { MediaEnterpriseWorkbench } from "./MediaEnterpriseWorkbench";
 import { MobileBottomDock } from "./MobileBottomDock";
 import { BrandAuthoritySection } from "./BrandAuthoritySection";
 import { playSensoryCue } from "@/lib/tanami/sensory-engine";
@@ -201,6 +202,7 @@ export default function SmartToolsWorkspace({ initialSlug }: { initialSlug?: str
 
                 {err && <div className="mt-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-sm">{err}</div>}
                 {tool.slug === "pdf-studio" && <PdfEnterpriseWorkbench />}
+                {tool.slug === "media-compressor" && <MediaEnterpriseWorkbench />}
                 {done && <ToolOutputPanel tool={tool} pdfOut={pdfOut} imgResults={imgResults} originalFiles={files} zipUrl={zipUrl} mediaOut={mediaOut} onSelectNextTool={(s) => { const n = TANAMI_TOOLS.find((x) => x.slug === s); if (n) { setTool(n); resetOut(); } }} />}
               </>
             )}

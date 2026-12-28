@@ -32,8 +32,9 @@ export function UserDashboard() {
   const [businessNote, setBusinessNote] = useState("");
   const [syncing, setSyncing] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [heroAsset, setHeroAsset] = useState<BrandAssetItem>(DEFAULT_BRAND_ASSETS.items.dashboardHero);
-  useEffect(() => { fetch("/api/public/state").then((r) => (r.ok ? r.json() : null)).then((d) => { const reg = mergeBrandAssets(d?.payload?.brandAssets); if (reg.items.dashboardHero) setHeroAsset(reg.items.dashboardHero); }).catch(() => {}); }, []);
+  const [brandRegistry, setBrandRegistry] = useState(DEFAULT_BRAND_ASSETS);
+  const heroAsset: BrandAssetItem = brandRegistry.items.dashboardHero || DEFAULT_BRAND_ASSETS.items.dashboardHero;
+  useEffect(() => { fetch("/api/public/state").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.payload?.brandAssets) setBrandRegistry(mergeBrandAssets(d.payload.brandAssets)); }).catch(() => {}); }, []);
 
   useEffect(() => {
     try {
@@ -247,22 +248,46 @@ export function UserDashboard() {
 
         
 
-        {/* קיצורי דרך לכל 3 הפלטפורמות */}
+        {/* קיצורי דרך יוקרתיים עם תמונות רקע עדינות מסונכרנות מה-Admin */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { title: "מילוי טפסים וחתימה", desc: "SmartForm AI • עברית RTL", href: "/smartform", icon: FileText },
-            { title: "הנדסת הקשר וכספת", desc: "ProofCraft OS • AES-256", href: "/proofcraft", icon: FolderLock },
-            { title: "אולר כלי PDF ומדיה", desc: "איחוד, דחיסה והמרה", href: "/tools", icon: Wrench },
-            { title: "6 כספות הקריפטו (Web3)", desc: "ארנקי Non-Custodial ורשתות", href: "/tools/crypto-vaults", icon: ShieldCheck },
-            { title: "כספת My-Vault (AES-256)", desc: "שמירת חפצים וסיסמאות מוצפנת", href: "/tools/my-vault", icon: FolderLock },
-            { title: "מרכז הידע והמדריכים", desc: "מדריכים מעשיים לעסקים", href: "/guides", icon: BookOpen },
+            { title: "מילוי טפסים וחתימה", desc: "SmartForm AI • עברית RTL", href: "/smartform", icon: FileText, assetKey: "platformsBanner", accent: "text-sky-400" },
+            { title: "הנדסת הקשר וכספת", desc: "ProofCraft OS • AES-256", href: "/proofcraft", icon: FolderLock, assetKey: "homeHero", accent: "text-indigo-400" },
+            { title: "אולר כלי PDF ומדיה", desc: "איחוד, דחיסה והמרה", href: "/tools", icon: Wrench, assetKey: "toolsHero", accent: "text-cyan-400" },
+            { title: "6 כספות הקריפטו (Web3)", desc: "ארנקי Non-Custodial ורשתות", href: "/tools/crypto-vaults", icon: ShieldCheck, assetKey: "cryptoVaultsHero", accent: "text-emerald-400" },
+            { title: "כספת My-Vault (AES-256)", desc: "שמירת חפצים וסיסמאות מוצפנת", href: "/tools/my-vault", icon: FolderLock, assetKey: "myVaultHero", accent: "text-amber-400" },
+            { title: "מחולל מסרים ותבניות", desc: "ניסוחים חכמים לוואטסאפ ומייל", href: "/tools/message-studio", icon: Sparkles, assetKey: "messagesHero", accent: "text-violet-400" },
+            { title: "60 שניות ניקוי ראש", desc: "מיקרו-פרודוקטיביות • Flow Arcade", href: "/flow", icon: Rocket, assetKey: "flowArcadeHero", accent: "text-rose-400" },
+            { title: "מרכז הידע והמדריכים", desc: "מדריכים מעשיים לעסקים", href: "/guides", icon: BookOpen, assetKey: "playbooksHero", accent: "text-teal-400" },
           ].map((item) => {
             const Icon = item.icon;
+            const bgAsset = brandRegistry.items[item.assetKey] || DEFAULT_BRAND_ASSETS.items[item.assetKey];
             return (
-              <Link key={item.href} href={item.href} className="rounded-2xl bg-slate-900/75 border border-slate-800 hover:border-sky-500/40 p-5 transition group">
-                <Icon className="w-6 h-6 text-sky-400 mb-3" />
-                <h2 className="text-base font-extrabold text-white group-hover:text-sky-300">{item.title}</h2>
-                <p className="text-xs text-slate-400 mt-1">{item.desc}</p>
+              <Link
+                key={item.href}
+                href={item.href}
+                className="relative overflow-hidden rounded-2xl bg-slate-900/85 border border-slate-800/90 hover:border-sky-500/50 p-5 transition-all duration-300 group shadow-lg hover:shadow-sky-950/30"
+              >
+                {bgAsset && (
+                  <>
+                    <img
+                      src={bgAsset.url}
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).src = bgAsset.fallbackUrl;
+                      }}
+                      alt={item.title}
+                      className={`absolute inset-0 h-full w-full object-cover ${bgAsset.position} opacity-20 group-hover:opacity-35 group-hover:scale-105 transition-all duration-500 pointer-events-none`}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#070B14] via-[#070B14]/80 to-[#070B14]/55 pointer-events-none" />
+                  </>
+                )}
+                <div className="relative z-10">
+                  <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-slate-950/80 border border-slate-800 group-hover:border-sky-500/40 mb-3 transition">
+                    <Icon className={`w-5 h-5 ${item.accent}`} />
+                  </div>
+                  <h2 className="text-base font-extrabold text-white group-hover:text-sky-300 transition">{item.title}</h2>
+                  <p className="text-xs text-slate-300/90 mt-1">{item.desc}</p>
+                </div>
               </Link>
             );
           })}

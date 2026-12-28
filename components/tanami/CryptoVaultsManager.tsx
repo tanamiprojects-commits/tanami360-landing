@@ -1,16 +1,34 @@
 "use client";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   Wallet, Shield, Copy, Check, ExternalLink, LogOut, Sparkles,
-  AlertTriangle, Send, ArrowDownLeft, Repeat, PieChart, Layers, CheckCircle2
+  AlertTriangle, Send, ArrowDownLeft, Repeat, PieChart, Layers, CheckCircle2, RefreshCw
 } from "lucide-react";
 import { DEFAULT_SIX_VAULTS, SUPPORTED_WEB3_CHAINS, type TanamiCryptoVault } from "@/lib/tanami/crypto-vaults-engine";
+import { TANAMI_BRAND } from "@/lib/tanami/brand-config";
 
 interface EthereumProvider {
+  isMetaMask?: boolean;
+  isCoinbaseWallet?: boolean;
+  isTrust?: boolean;
   request: (args: { method: string; params?: unknown[] }) => Promise<unknown>;
 }
 
 type VaultActionTab = "send" | "receive" | "bridge" | "allocator";
+
+const ERC20_CONTRACTS: Record<number, { USDC?: string; USDT?: string }> = {
+  1: {
+    USDC: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    USDT: "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+  },
+  8453: {
+    USDC: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  },
+  137: {
+    USDC: "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+    USDT: "0xc2132D05D31c914a87C6611C10748AEb04B58e8F",
+  },
+};
 
 export default function CryptoVaultsManager({
   vaults = DEFAULT_SIX_VAULTS,
@@ -22,8 +40,14 @@ export default function CryptoVaultsManager({
   compact?: boolean;
 }) {
   const [account, setAccount] = useState<string | null>(null);
+  const [walletLabel, setWalletLabel] = useState<string>("Web3 Wallet");
   const [chainId, setChainId] = useState<number | null>(null);
-  const [balanceEth, setBalanceEth] = useState<string>("0.0000");
+  const [balances, setBalances] = useState<{ ETH: string; USDC: string; USDT: string }>({
+    ETH: "0.0000",
+    USDC: "0.00",
+    USDT: "0.00",
+  });
+  const [loadingBalances, setLoadingBalances] = useState(false);
   const [connecting, setConnecting] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [walletError, setWalletError] = useState<string | null>(null);
@@ -40,15 +64,52 @@ export default function CryptoVaultsManager({
   const getEth = (): EthereumProvider | null =>
     typeof window !== "undefined" ? ((window as unknown as { ethereum?: EthereumProvider }).ethereum ?? null) : null;
 
-  const refreshWalletState = async (eth: EthereumProvider, addr: string) => {
-    try {
-      const hexChain = (await eth.request({ method: "eth_chainId" })) as string;
-      setChainId(parseInt(hexChain, 16));
-      const hexBal = (await eth.request({ method: "eth_getBalance", params: [addr, "latest"] })) as string;
-      const ethVal = Number(BigInt(hexBal || "0x0")) / 1e18;
-      setBalanceEth(ethVal.toFixed(4));
-    } catch {}
+  const detectWalletProviderName = (eth: EthereumProvider) => {
+    if (eth.isMetaMask) return "MetaMask";
+    if (eth.isCoinbaseWallet) return "Coinbase Wallet";
+    if (eth.isTrust) return "Trust Wallet";
+    return "Web3 Wallet";
   };
+
+  const readErc20Balance = async (eth: EthereumProvider, tokenAddr: string | undefined, ownerAddr: string): Promise<string> => {
+    if (!tokenAddr) return "0.00";
+    try {
+      const paddedOwner = ownerAddr.toLowerCase().replace(/^0x/, "").padStart(64, "0");
+      const data = `0x70a08231${paddedOwner}`;
+      const rawHex = (await eth.request({
+        method: "eth_call",
+        params: [{ to: tokenAddr, data }, "latest"],
+      })) as string;
+      const val = Number(BigInt(rawHex || "0x0")) / 1e6;
+      return val.toFixed(2);
+    } catch {
+      return "0.00";
+    }
+  };
+
+  const refreshWalletState = useCallback(async (eth: EthereumProvider, addr: string) => {
+    setLoadingBalances(true);
+    try {
+      setWalletLabel(detectWalletProviderName(eth));
+      const hexChain = (await eth.request({ method: "eth_chainId" })) as string;
+      const currentChain = parseInt(hexChain, 16);
+      setChainId(currentChain);
+
+      const hexBal = (await eth.request({ method: "eth_getBalance", params: [addr, "latest"] })) as string;
+      const ethVal = (Number(BigInt(hexBal || "0x0")) / 1e18).toFixed(4);
+
+      const contracts = ERC20_CONTRACTS[currentChain] || {};
+      const [usdcVal, usdtVal] = await Promise.all([
+        readErc20Balance(eth, contracts.USDC, addr),
+        readErc20Balance(eth, contracts.USDT, addr),
+      ]);
+
+      setBalances({ ETH: ethVal, USDC: usdcVal, USDT: usdtVal });
+    } catch {
+    } finally {
+      setLoadingBalances(false);
+    }
+  }, []);
 
   useEffect(() => {
     const eth = getEth();
@@ -60,13 +121,15 @@ export default function CryptoVaultsManager({
         refreshWalletState(eth, list[0]);
       }
     }).catch(() => {});
-  }, []);
+  }, [refreshWalletState]);
 
-  const connectWallet = async () => {
+  const connectWallet = async (preferredName?: string) => {
     setWalletError(null);
     const eth = getEth();
     if (!eth) {
-      setWalletError("לא זוהה תוסף ארנק בדפדפן. התקן MetaMask / Coinbase Wallet או פתח מתוך אפליקציית הארנק בנייד.");
+      setWalletError(
+        `לא זוהה תוסף ${preferredName || "ארנק Web3"} בדפדפן. התקן MetaMask / Coinbase Wallet / Trust Wallet או פתח מתוך דפדפן האפליקציה בנייד.`
+      );
       return;
     }
     setConnecting(true);
@@ -82,7 +145,6 @@ export default function CryptoVaultsManager({
       setConnecting(false);
     }
   };
-
   const switchNetwork = async (targetChainId: number) => {
     setWalletError(null);
     const eth = getEth();
@@ -113,7 +175,7 @@ export default function CryptoVaultsManager({
     const targetVault = vaults.find((v) => v.id === selectedVaultId);
     const toAddr = (customRecipient.trim() || targetVault?.address || "").trim();
     if (!toAddr.startsWith("0x") || toAddr.length < 40) {
-      setWalletError("לכספת זו טרם הוגדרה כתובת 0x ב-Admin. הזן כתובת יעד תקינה או הגדר אותה בממשק הניהול.");
+      setWalletError("הזן כתובת יעד תקינה (0x...) בשדה למעלה כדי לשדר העברה ישירה מהארנק.");
       return;
     }
     const valNum = parseFloat(sendAmount);
@@ -136,10 +198,11 @@ export default function CryptoVaultsManager({
       setSendingTx(false);
     }
   };
+
   const disconnectWallet = () => {
     setAccount(null);
     setChainId(null);
-    setBalanceEth("0.0000");
+    setBalances({ ETH: "0.0000", USDC: "0.00", USDT: "0.00" });
     setWalletError(null);
   };
 
@@ -165,7 +228,7 @@ export default function CryptoVaultsManager({
     { id: "savings", label: "כספת חיסכון (Cold Storage)", pct: 50 },
     { id: "reserve", label: "עתודה מקצועית (Multisig)", pct: 20 },
     { id: "daily", label: "כספת שימוש יומיומי", pct: 15 },
-    { id: "bridge", label: "תחנת גישור בין רשתות", pct: 10 },
+    { id: "transit", label: "תחנת גישור בין רשתות", pct: 10 },
     { id: "treasury", label: "אוצר ועמלות פלטפורמה", pct: 5 },
   ];
 
@@ -178,22 +241,44 @@ export default function CryptoVaultsManager({
           </div>
           <div>
             <h3 className="text-lg sm:text-xl font-extrabold text-white flex flex-wrap items-center gap-2">
-              מרכז ארנקים ו-6 כספות הקריפטו — Tanami360 Web3
+              מרכז ארנקים ו-6 כספות הקריפטו — {TANAMI_BRAND.name} Web3
               <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300 border border-emerald-500/30">Non-Custodial</span>
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">חיבור מאובטח ל-MetaMask, WalletConnect, Coinbase ו-Trust | מטבעות: {acceptedTokens.join(" • ")}</p>
+            <p className="text-xs text-slate-400 mt-0.5">תמיכה מלאה ב-MetaMask, WalletConnect, Coinbase Wallet ו-Trust Wallet | מטבעות: {acceptedTokens.join(" • ")}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {!account ? (
-            <button type="button" onClick={connectWallet} disabled={connecting} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-l from-indigo-600 to-violet-600 px-5 py-3 text-sm font-extrabold text-white shadow-lg hover:from-indigo-500 hover:to-violet-500 transition">
-              <Sparkles className="h-4 w-4" />
-              {connecting ? "מתחבר לארנק..." : "חיבור ארנק (MetaMask / Web3)"}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {["MetaMask", "Coinbase Wallet", "Trust Wallet", "WalletConnect"].map((wName) => (
+                <button
+                  key={wName}
+                  type="button"
+                  onClick={() => connectWallet(wName)}
+                  disabled={connecting}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 hover:bg-indigo-600 border border-slate-700 hover:border-indigo-400 px-3.5 py-2.5 text-xs font-extrabold text-white transition"
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-indigo-300" />
+                  {connecting ? "מתחבר..." : wName}
+                </button>
+              ))}
+            </div>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-mono text-emerald-300" dir="ltr">{chainInfo?.name || `Chain #${chainId}`} • {balanceEth} ETH</span>
+              <span className="rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1.5 text-xs font-bold text-indigo-300">{walletLabel}</span>
+              <span className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-mono text-emerald-300" dir="ltr">
+                {chainInfo?.name || `Chain #${chainId}`} • {balances.ETH} ETH • {balances.USDC} USDC • {balances.USDT} USDT
+              </span>
               <span className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-mono text-slate-200" dir="ltr">{account.slice(0, 6)}...{account.slice(-4)}</span>
+              <button
+                type="button"
+                onClick={() => { const eth = getEth(); if (eth && account) refreshWalletState(eth, account); }}
+                disabled={loadingBalances}
+                className="rounded-xl border border-slate-700 bg-slate-900 p-2 text-slate-300 hover:text-white"
+                title="רענן יתרות מהבלוקצ׳יין"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${loadingBalances ? "animate-spin" : ""}`} />
+              </button>
               <button type="button" onClick={disconnectWallet} className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-bold text-rose-300 hover:bg-rose-500/20 transition">
                 <LogOut className="h-3.5 w-3.5" /> התנתק
               </button>
@@ -225,7 +310,8 @@ export default function CryptoVaultsManager({
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {activeVaults.map((vault) => {
           const chain = SUPPORTED_WEB3_CHAINS[vault.chainId];
-          const hasAddr = vault.address && vault.address.startsWith("0x") && vault.address.length > 10;
+          const displayAddr = (vault.address && vault.address.startsWith("0x") && vault.address.length > 10 ? vault.address : account) || "";
+          const hasConfiguredAddr = Boolean(vault.address && vault.address.startsWith("0x") && vault.address.length > 10);
           return (
             <div key={vault.id} className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/75 p-5 hover:border-indigo-500/40 transition space-y-4">
               <div>
@@ -240,119 +326,129 @@ export default function CryptoVaultsManager({
               </div>
               <div className="pt-3 border-t border-slate-800/80 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  {hasAddr ? <span className="font-mono text-xs text-emerald-300" dir="ltr">{vault.address.slice(0, 8)}...{vault.address.slice(-6)}</span> : <span className="inline-flex items-center gap-1.5 text-xs text-sky-300 font-semibold"><Shield className="w-3.5 h-3.5 text-emerald-400" /> תבנית כספת מאובטחת (Non-Custodial)</span>}
-                  {hasAddr && (
-                    <div className="flex items-center gap-1.5">
-                      <button type="button" onClick={() => copyAddress(vault.id, vault.address)} className="rounded-lg border border-slate-700 bg-slate-800 p-1.5 text-slate-300 hover:text-white" title="העתק כתובת כספת">{copiedId === vault.id ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}</button>
-                      {chain && <a href={`${chain.explorer}/address/${vault.address}`} target="_blank" rel="noreferrer" className="rounded-lg border border-slate-700 bg-slate-800 p-1.5 text-slate-300 hover:text-white" title="Explorer"><ExternalLink className="h-3.5 w-3.5" /></a>}
-                    </div>
-                  )}
-                </div>
-                {!compact && (
-                  <div className="grid grid-cols-2 gap-2">
-                    <button type="button" onClick={() => openVaultAction(vault.id, "send")} className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/35 text-indigo-200 border border-indigo-500/30 text-xs font-bold transition"><Send className="w-3.5 h-3.5" /> הפקד / שלח</button>
-                    <button type="button" onClick={() => openVaultAction(vault.id, "receive")} className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition"><ArrowDownLeft className="w-3.5 h-3.5" /> קבלה / כתובת</button>
+                  {displayAddr ? (
+                    <span className="font-mono text-xs text-emerald-300" dir="ltr">
+                      {displayAddr.slice(0, 8)}...{displayAddr.slice(-6)} {!hasConfiguredAddr ? "(Personal)" : ""}
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 text-xs text-sky-300 font-semibold">
+                      <Shield className="w-3.5 h-3.5 text-emerald-400" /> כספת Non-Custodial מוכנה לחיבור
+                  </span>
+                )}
+                {displayAddr && (
+                  <div className="flex items-center gap-1.5">
+                    <button type="button" onClick={() => copyAddress(vault.id, displayAddr)} className="rounded-lg border border-slate-700 bg-slate-800 p-1.5 text-slate-300 hover:text-white" title="העתק כתובת כספת">{copiedId === vault.id ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}</button>
+                    {chain && <a href={`${chain.explorer}/address/${displayAddr}`} target="_blank" rel="noreferrer" className="rounded-lg border border-slate-700 bg-slate-800 p-1.5 text-slate-300 hover:text-white" title="Explorer"><ExternalLink className="h-3.5 w-3.5" /></a>}
                   </div>
                 )}
               </div>
-            </div>
-          );
-        })}
-      </div>
-      {!compact && (
-        <div ref={actionBoxRef} className="rounded-3xl border border-indigo-500/30 bg-slate-900/90 p-5 sm:p-6 space-y-5">
-          <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-4">
-            <button type="button" onClick={() => setActionTab("send")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition ${actionTab === "send" ? "bg-indigo-600 text-white shadow" : "bg-slate-950 text-slate-300 border border-slate-800 hover:bg-slate-800"}`}>
-              <Send className="w-4 h-4" /> 1. שליחה / הפקדה לכספת
-            </button>
-            <button type="button" onClick={() => setActionTab("receive")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition ${actionTab === "receive" ? "bg-indigo-600 text-white shadow" : "bg-slate-950 text-slate-300 border border-slate-800 hover:bg-slate-800"}`}>
-              <ArrowDownLeft className="w-4 h-4" /> 2. קבלת כספים וכתובת
-            </button>
-            <button type="button" onClick={() => setActionTab("bridge")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition ${actionTab === "bridge" ? "bg-indigo-600 text-white shadow" : "bg-slate-950 text-slate-300 border border-slate-800 hover:bg-slate-800"}`}>
-              <Repeat className="w-4 h-4" /> 3. גישור בין רשתות והמרה (Bridge & Swap)
-            </button>
-            <button type="button" onClick={() => setActionTab("allocator")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition ${actionTab === "allocator" ? "bg-indigo-600 text-white shadow" : "bg-slate-950 text-slate-300 border border-slate-800 hover:bg-slate-800"}`}>
-              <PieChart className="w-4 h-4" /> 4. מחשבון הקצאה חכמה ל-6 כספות
-            </button>
-          </div>
-
-          {actionTab === "send" && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1.5">כספת יעד מתוך 6 הכספות</label>
-                  <select value={selectedVaultId} onChange={(e) => { setSelectedVaultId(e.target.value); setCustomRecipient(""); }} className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white">
-                    {activeVaults.map((v) => (<option key={v.id} value={v.id}>{v.nameHe} ({v.chainName})</option>))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1.5">או כתובת יעד מותאמת (0x...)</label>
-                  <input type="text" dir="ltr" value={customRecipient} onChange={(e) => setCustomRecipient(e.target.value)} placeholder={selectedVault?.address || "0x..."} className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm font-mono text-white" />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1.5">סכום להעברה (ETH / מטבע בסיס)</label>
-                  <input type="number" step="0.001" min="0" dir="ltr" value={sendAmount} onChange={(e) => setSendAmount(e.target.value)} className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm font-mono text-white" />
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <span className="text-xs text-slate-400">העסקה נחתמת ישירות בארנק שלך ואינה עוברת דרך שרתי Tanami360.</span>
-                <button type="button" onClick={handleSendToVault} disabled={sendingTx} className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-sm font-extrabold shadow-lg transition">
-                  <Send className="w-4 h-4" />
-                  {sendingTx ? "ממתין לאישור בארנק..." : "בצע העברה מאובטחת עכשיו"}
-                </button>
-              </div>
-              {lastTxHash && (
-                <div className="rounded-xl bg-emerald-500/15 border border-emerald-500/35 p-3.5 text-xs text-emerald-200 flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 font-bold"><CheckCircle2 className="w-4 h-4 text-emerald-400" /> העסקה שודרה בהצלחה לבלוקצ׳יין!</span>
-                  <span className="font-mono" dir="ltr">{lastTxHash}</span>
+              {!compact && (
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" onClick={() => openVaultAction(vault.id, "send")} className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/35 text-indigo-200 border border-indigo-500/30 text-xs font-bold transition"><Send className="w-3.5 h-3.5" /> הפקד / שלח</button>
+                  <button type="button" onClick={() => openVaultAction(vault.id, "receive")} className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition"><ArrowDownLeft className="w-3.5 h-3.5" /> קבלה / כתובת</button>
                 </div>
               )}
             </div>
-          )}
+          </div>
+        );
+      })}
+    </div>
 
-          {actionTab === "receive" && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
-              <div className="space-y-3">
-                <label className="block text-xs font-bold text-slate-300">בחר כספת להצגת כתובת קבלה</label>
-                <select value={selectedVaultId} onChange={(e) => setSelectedVaultId(e.target.value)} className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white">
+    {!compact && (
+      <div ref={actionBoxRef} className="rounded-3xl border border-indigo-500/30 bg-slate-900/90 p-5 sm:p-6 space-y-5">
+        <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-4">
+          <button type="button" onClick={() => setActionTab("send")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition ${actionTab === "send" ? "bg-indigo-600 text-white shadow" : "bg-slate-950 text-slate-300 border border-slate-800 hover:bg-slate-800"}`}>
+            <Send className="w-4 h-4" /> 1. שליחה / הפקדה לכספת
+          </button>
+          <button type="button" onClick={() => setActionTab("receive")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition ${actionTab === "receive" ? "bg-indigo-600 text-white shadow" : "bg-slate-950 text-slate-300 border border-slate-800 hover:bg-slate-800"}`}>
+            <ArrowDownLeft className="w-4 h-4" /> 2. קבלת כספים וכתובת
+          </button>
+          <button type="button" onClick={() => setActionTab("bridge")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition ${actionTab === "bridge" ? "bg-indigo-600 text-white shadow" : "bg-slate-950 text-slate-300 border border-slate-800 hover:bg-slate-800"}`}>
+            <Repeat className="w-4 h-4" /> 3. גישור בין רשתות והמרה (Bridge & Swap)
+          </button>
+          <button type="button" onClick={() => setActionTab("allocator")} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition ${actionTab === "allocator" ? "bg-indigo-600 text-white shadow" : "bg-slate-950 text-slate-300 border border-slate-800 hover:bg-slate-800"}`}>
+            <PieChart className="w-4 h-4" /> 4. מחשבון הקצאה חכמה ל-6 כספות
+          </button>
+        </div>
+
+        {actionTab === "send" && (
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1.5">כספת יעד מתוך 6 הכספות</label>
+                <select value={selectedVaultId} onChange={(e) => { setSelectedVaultId(e.target.value); setCustomRecipient(""); }} className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white">
                   {activeVaults.map((v) => (<option key={v.id} value={v.id}>{v.nameHe} ({v.chainName})</option>))}
                 </select>
-                <p className="text-xs text-slate-400">ודא שהשולח מעביר כספים אך ורק על גבי רשת <strong>{selectedVault?.chainName}</strong>.</p>
               </div>
-              <div className="rounded-2xl bg-slate-950 border border-slate-800 p-4 space-y-2">
-                <div className="text-xs text-slate-400">כתובת קבלה פעילה:</div>
-                <div className="font-mono text-xs sm:text-sm text-emerald-300 break-all" dir="ltr">
-                  {receiveAddress || "חבר ארנק Web3 למעלה כדי להציג כתובת קבלה פעילה ברשת הנבחרת."}
-                </div>
-                {receiveAddress && (
-                  <button type="button" onClick={() => copyAddress("receive-box", receiveAddress)} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
-                    {copiedId === "receive-box" ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                    {copiedId === "receive-box" ? "הכתובת הועתקה!" : "העתק כתובת קבלה"}
-                  </button>
-                )}
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1.5">או כתובת יעד מותאמת (0x...)</label>
+                <input type="text" dir="ltr" value={customRecipient} onChange={(e) => setCustomRecipient(e.target.value)} placeholder={selectedVault?.address || "0x..."} className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm font-mono text-white" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1.5">סכום להעברה (ETH / מטבע בסיס)</label>
+                <input type="number" step="0.001" min="0" dir="ltr" value={sendAmount} onChange={(e) => setSendAmount(e.target.value)} className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm font-mono text-white" />
               </div>
             </div>
-          )}
-          {actionTab === "bridge" && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <a href="https://superbridge.app" target="_blank" rel="noreferrer" className="rounded-2xl bg-slate-950 border border-slate-800 hover:border-sky-500/50 p-4 space-y-1.5 transition">
-                <div className="text-sm font-extrabold text-white flex items-center justify-between"><span>Superbridge — גשר ל-Base</span><ExternalLink className="w-4 h-4 text-sky-400" /></div>
-                <p className="text-xs text-slate-400">העברת ETH ו-USDC בין Ethereum Mainnet לרשת Base בעמלות נמוכות.</p>
-              </a>
-              <a href="https://uniswap.org" target="_blank" rel="noreferrer" className="rounded-2xl bg-slate-950 border border-slate-800 hover:border-pink-500/50 p-4 space-y-1.5 transition">
-                <div className="text-sm font-extrabold text-white flex items-center justify-between"><span>Uniswap DEX — המרת מטבעות</span><ExternalLink className="w-4 h-4 text-pink-400" /></div>
-                <p className="text-xs text-slate-400">המרה מבוזרת (Swap) בין ETH, USDC ו-USDT ישירות מהארנק ללא מתווכים.</p>
-              </a>
-              <a href="https://polygon.technology" target="_blank" rel="noreferrer" className="rounded-2xl bg-slate-950 border border-slate-800 hover:border-violet-500/50 p-4 space-y-1.5 transition">
-                <div className="text-sm font-extrabold text-white flex items-center justify-between"><span>Polygon Portal Bridge</span><ExternalLink className="w-4 h-4 text-violet-400" /></div>
-                <p className="text-xs text-slate-400">גשר רשמי להעברת נכסים בין רשת Ethereum לרשת Polygon Mainnet.</p>
-              </a>
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <span className="text-xs text-slate-400">העסקה נחתמת ישירות בארנק שלך ואינה עוברת דרך שרתי {TANAMI_BRAND.name}.</span>
+              <button type="button" onClick={handleSendToVault} disabled={sendingTx} className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-sm font-extrabold shadow-lg transition">
+                <Send className="w-4 h-4" />
+                {sendingTx ? "ממתין לאישור בארנק..." : "בצע העברה מאובטחת עכשיו"}
+              </button>
             </div>
-          )}
+            {lastTxHash && (
+              <div className="rounded-xl bg-emerald-500/15 border border-emerald-500/35 p-3.5 text-xs text-emerald-200 flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 font-bold"><CheckCircle2 className="w-4 h-4 text-emerald-400" /> העסקה שודרה בהצלחה לבלוקצ׳יין!</span>
+                <span className="font-mono" dir="ltr">{lastTxHash}</span>
+              </div>
+            )}
+          </div>
+        )}
 
-          {actionTab === "allocator" && (
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-3">
+        {actionTab === "receive" && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+            <div className="space-y-3">
+              <label className="block text-xs font-bold text-slate-300">בחר כספת להצגת כתובת קבלה</label>
+              <select value={selectedVaultId} onChange={(e) => setSelectedVaultId(e.target.value)} className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white">
+                {activeVaults.map((v) => (<option key={v.id} value={v.id}>{v.nameHe} ({v.chainName})</option>))}
+              </select>
+              <p className="text-xs text-slate-400">ודא שהשולח מעביר כספים אך ורק על גבי רשת <strong>{selectedVault?.chainName}</strong>.</p>
+            </div>
+            <div className="rounded-2xl bg-slate-950 border border-slate-800 p-4 space-y-2">
+              <div className="text-xs text-slate-400">כתובת קבלה פעילה:</div>
+              <div className="font-mono text-xs sm:text-sm text-emerald-300 break-all" dir="ltr">
+                {receiveAddress || "חבר ארנק Web3 למעלה כדי להציג כתובת קבלה פעילה ברשת הנבחרת."}
+              </div>
+              {receiveAddress && (
+                <button type="button" onClick={() => copyAddress("receive-box", receiveAddress)} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+                  {copiedId === "receive-box" ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedId === "receive-box" ? "הכתובת הועתקה!" : "העתק כתובת קבלה"}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {actionTab === "bridge" && (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <a href="https://superbridge.app" target="_blank" rel="noreferrer" className="rounded-2xl bg-slate-950 border border-slate-800 hover:border-sky-500/50 p-4 space-y-1.5 transition">
+              <div className="text-sm font-extrabold text-white flex items-center justify-between"><span>Superbridge — גשר ל-Base</span><ExternalLink className="w-4 h-4 text-sky-400" /></div>
+              <p className="text-xs text-slate-400">העברת ETH ו-USDC בין Ethereum Mainnet לרשת Base בעמלות נמוכות.</p>
+            </a>
+            <a href="https://uniswap.org" target="_blank" rel="noreferrer" className="rounded-2xl bg-slate-950 border border-slate-800 hover:border-pink-500/50 p-4 space-y-1.5 transition">
+              <div className="text-sm font-extrabold text-white flex items-center justify-between"><span>Uniswap DEX — המרת מטבעות</span><ExternalLink className="w-4 h-4 text-pink-400" /></div>
+              <p className="text-xs text-slate-400">המרה מבוזרת (Swap) בין ETH, USDC ו-USDT ישירות מהארנק ללא מתווכים.</p>
+            </a>
+            <a href="https://polygon.technology" target="_blank" rel="noreferrer" className="rounded-2xl bg-slate-950 border border-slate-800 hover:border-violet-500/50 p-4 space-y-1.5 transition">
+              <div className="text-sm font-extrabold text-white flex items-center justify-between"><span>Polygon Portal Bridge</span><ExternalLink className="w-4 h-4 text-violet-400" /></div>
+              <p className="text-xs text-slate-400">גשר רשמי להעברת נכסים בין רשת Ethereum לרשת Polygon Mainnet.</p>
+            </a>
+          </div>
+        )}
+
+        {actionTab === "allocator" && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-3">
                 <label className="text-xs font-bold text-slate-300">סכום כולל לחלוקה חכמה בין 6 הכספות (ETH / USDC):</label>
                 <input type="number" step="0.1" min="0" dir="ltr" value={allocTotal} onChange={(e) => setAllocTotal(e.target.value)} className="w-36 rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm font-mono text-white" />
               </div>
@@ -383,7 +479,7 @@ export default function CryptoVaultsManager({
           </div>
           <ol className="list-decimal list-inside space-y-1 text-slate-400">
             <li>ודא שתוסף הארנק מותקן בדפדפן או פתח דרך אפליקציית הארנק בנייד.</li>
-            <li>לחץ על כפתור <strong>״חיבור ארנק״</strong> למעלה ואשר את החיבור (ללא גישה למפתח הפרטי).</li>
+            <li>לחץ על כפתור הארנק שלך למעלה ואשר את החיבור (ללא גישה למפתח הפרטי).</li>
             <li>בחר רשת נתמכת והעבר רק לכספת היעד המאומתת.</li>
           </ol>
         </div>

@@ -120,6 +120,7 @@ export default function SmartBackupStudio({
   const [scannedFiles, setScannedFiles] = useState<ScannedFileItem[]>([]);
   const [scanning, setScanning] = useState(false);
   const [backupPassword, setBackupPassword] = useState("");
+  const [decryptPass, setDecryptPass] = useState("");
   const [history, setHistory] = useState<BackupAuditEntry[]>(initialHistory);
   const [banner, setBanner] = useState<string | null>(null);
 
@@ -276,6 +277,45 @@ export default function SmartBackupStudio({
   };
 
   const selectedFiles = useMemo(() => scannedFiles.filter((f) => f.selected), [scannedFiles]);
+
+  const decryptBackupFile = async (file: File) => {
+    if (decryptPass.trim().length < 6) {
+      playSensoryCue("error");
+      setBanner("הזן את סיסמת הפענוח (6+ תווים) לפני בחירת קובץ .tanami-aes256.");
+      return;
+    }
+    try {
+      playSensoryCue("start");
+      const buf = await file.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      const salt = bytes.slice(0, 16);
+      const iv = bytes.slice(16, 28);
+      const ciphertext = bytes.slice(28);
+      const enc = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey("raw", enc.encode(decryptPass.trim()), "PBKDF2", false, ["deriveKey"]);
+      const aesKey = await crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt, iterations: 120000, hash: "SHA-256" },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["decrypt"]
+      );
+      const plainZip = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, aesKey, ciphertext);
+      const outBlob = new Blob([plainZip], { type: "application/zip" });
+      const url = URL.createObjectURL(outBlob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = file.name.replace(/\.tanami-aes256$/i, "") + "_RESTORED.zip";
+      a.click();
+      URL.revokeObjectURL(url);
+      playSensoryCue("success");
+      addAudit("AES-256 Decryptor", "Restored Encrypted Archive", 1, Math.round(outBlob.size / 1024), "פענוח ושחזור גיבוי מוצפן");
+      setBanner("הגיבוי המוצפן פוענח בהצלחה ושוחזר כארכיון ZIP תקין!");
+    } catch {
+      playSensoryCue("error");
+      setBanner("שגיאה בפענוח: סיסמה שגויה או קובץ פגום.");
+    }
+  };
 
   const downloadEncryptedZip = async () => {
     if (selectedFiles.length === 0) { playSensoryCue("error"); return; }
@@ -538,7 +578,41 @@ export default function SmartBackupStudio({
 
       {activeTab === "scan" && (
         <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-4 space-y-3">
-          <label className="flex items-center justify-center gap-2 p-4 rounded-xl border-2 border-dashed border-slate-700 hover:border-emerald-500/60 bg-slate-950 cursor-pointer text-xs font-extrabold text-white">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <label className="flex items-center justify-center gap-2 p-4 rounded-xl border-2 border-dashed border-slate-700 hover:border-emerald-500/60 bg-slate-950 cursor-pointer text-xs font-extrabold text-white">
+              <FolderSearch className="w-5 h-5 text-emerald-400" />
+              <span>בחר תיקייה שלמה לסריקה עמוקה (Recursive Folder Scan)</span>
+              <input
+                type="file"
+                multiple
+                // @ts-expect-error webkitdirectory is supported in Chromium/Edge/Safari
+                webkitdirectory="true"
+                directory="true"
+                className="hidden"
+                onChange={handleFilesSelected}
+              />
+            </label>
+
+            <div className="rounded-xl border border-amber-500/30 bg-amber-950/15 p-3 flex flex-wrap items-center gap-2">
+              <input
+                type="password"
+                value={decryptPass}
+                onChange={(e) => setDecryptPass(e.target.value)}
+                placeholder="סיסמה לפענוח גיבוי .tanami-aes256..."
+                className="flex-1 min-w-[160px] bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"
+              />
+              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold cursor-pointer">
+                <span>פענח קובץ גיבוי</span>
+                <input
+                  type="file"
+                  accept=".tanami-aes256"
+                  className="hidden"
+                  onChange={(e) => { const f = e.target.files?.[0]; if (f) decryptBackupFile(f); }}
+                />
+              </label>
+            </div>
+          </div>
+          <label className="flex items-center justify-center gap-2 p-3 rounded-xl border border-dashed border-slate-700 hover:border-sky-500/60 bg-slate-950/70 cursor-pointer text-xs font-bold text-slate-300">
             <FileCheck2 className="w-4 h-4 text-emerald-400" />
             <span>בחר קבצים לבדיקה, זיהוי כפילויות SHA-256 ואישור ידני</span>
             <input type="file" multiple className="hidden" onChange={handleFilesSelected} />

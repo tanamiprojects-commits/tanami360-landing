@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { SurgicalFilterMode, analyzeAndFilterContext, validateAndInspectMediaFile } from "@/lib/proofcraft/context-smart-analyzer";
+import { runZeroLeakPiiFirewall } from "@/lib/proofcraft/pii-firewall";
 import ContextIntelligencePanel from "@/components/proofcraft/ContextIntelligencePanel";
 import { CATEGORY_META, ContextStudioConfig, DEFAULT_STUDIO_CONFIG, PacketCategory, SupportedLang, buildContextPackets, detectLanguageFromText } from "@/lib/proofcraft/context-packet-engine";
 import { loadPersistentPosts, savePersistentPosts, UnifiedGrowthPost } from "@/lib/proofcraft/unified-growth-engine";
@@ -41,7 +42,8 @@ export default function ProofCraftContextStudio({ defaultStageLabel = "", extern
   const isHe = effectiveLang === "he";
   const hasInput = rawInput.trim().length > 0;
   const lineCount = useMemo(() => (rawInput ? rawInput.split("\n").length : 0), [rawInput]);
-  const analysis = useMemo(() => analyzeAndFilterContext(rawInput, filterMode), [rawInput, filterMode]);
+  const piiAudit = useMemo(() => runZeroLeakPiiFirewall(rawInput, maskSecrets), [rawInput, maskSecrets]);
+  const analysis = useMemo(() => analyzeAndFilterContext(piiAudit.sanitizedText, filterMode), [piiAudit.sanitizedText, filterMode]);
   const enrichedInput = useMemo(() => (hasInput ? `${isHe ? analysis.executiveBriefHe : analysis.executiveBriefEn}\n\n${analysis.filteredText}\n\n---\nPackaged with Tanami360 Smart Context Method (https://tanami360.com)` : ""), [hasInput, isHe, analysis]);
   const result = useMemo(() => buildContextPackets({ rawInput: enrichedInput, category, lang: effectiveLang, projectTitle, stageLabel, chunkLimit: Math.max(config.defaultChunkLimit || 1500000, 1500000), maskSecrets }), [enrichedInput, category, effectiveLang, projectTitle, stageLabel, config.defaultChunkLimit, maskSecrets]);
   const scrollToResults = () => { setTimeout(() => { resultsStationRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, 110); };
@@ -196,7 +198,7 @@ export default function ProofCraftContextStudio({ defaultStageLabel = "", extern
           <p style={{ fontSize: 13, color: "#94a3b8", maxWidth: 540, margin: 0, lineHeight: 1.6 }}>{isHe ? "ברגע שתדביק פלט או תגרור קובץ, יופיעו כאן אוטומטית: (2) סיכום הממצאים, זיהוי השגיאות וניקוי המפתחות, ו-(3) כפתור העתקה, הורדה ופרסום לפיד." : "Once you paste text or drop a file, Station 2 and Station 3 will appear right here."}</p>
         </div>
       ) : (
-        <div ref={resultsStationRef} style={{ scrollMarginTop: 84, display: "flex", flexDirection: "column", gap: 18 }}>
+        <div ref={resultsStationRef} style={{ scrollMarginTop: 84, display: "flex", flexDirection: "column", gap: 18 }}><div className="rounded-xl border border-emerald-500/30 bg-emerald-950/20 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-200"><span>🛡️ <strong>Zero-Leak PII Firewall:</strong> {maskSecrets ? `פעיל — הוסוו ${piiAudit.secretsCount} מפתחות API, ${piiAudit.israeliIdsCount} ת.ז ישראליות, ${piiAudit.phonesCount} טלפונים ו-${piiAudit.emailsCount} מיילים` : "כבוי"}</span><span className="font-mono text-sky-300">~{piiAudit.estimatedTokens.toLocaleString()} Tokens</span></div>
           <div style={{ padding: 20, borderRadius: 18, background: "#0b0f17", border: "1px solid rgba(81,207,102,0.35)", display: "flex", flexDirection: "column", gap: 14 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}><span style={{ width: 28, height: 28, borderRadius: "50%", background: "#51cf66", color: "#0b0f17", fontWeight: 900, fontSize: 13.5, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>2</span><strong style={{ fontSize: 15.5, color: "#f8fafc" }}>{isHe ? "תחנה 2: מה המערכת מצאה בחומר שהזנת" : "Station 2: What We Found"}</strong></div>

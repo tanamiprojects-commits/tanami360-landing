@@ -43,7 +43,7 @@ export default function SensoryDictionaryModal({
       <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-700/80 bg-slate-900 p-5 sm:p-6 shadow-2xl text-slate-100 space-y-5">
         <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-4">
           <div className="flex items-center gap-3">
-            <img src="/brand/logo-mark.webp" alt="Tanami360 Studio" className="h-10 w-10 rounded-xl border border-sky-500/30 object-cover" />
+            <img src="/brand/tanami360_main_logo.png" alt="Tanami360 Studio" className="h-10 w-10 rounded-xl border border-sky-500/30 object-cover" />
             <div>
               <h3 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
                 <BookOpen className="h-5 w-5 text-sky-400" />

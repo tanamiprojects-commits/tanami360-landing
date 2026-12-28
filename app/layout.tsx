@@ -17,8 +17,13 @@ export const metadata: Metadata = {
   description:
     "הבית של Tanami360 Studio (עוסק פטור): כלים חינמיים לעיבוד PDF, תמונות, וידאו, גיבוי חכם (SHA-256) ומילוי טפסים 100% בדפדפן באפס העלאה לשרת, לצד אפיון ופיתוח פלטפורמות AI ומשרדים אחוריים.",
   icons: {
-    icon: "/brand/logo-mark.webp",
-    apple: "/brand/logo-mark.webp",
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/brand/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/brand/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
     title: "Tanami360 Studio — פלטפורמות AI וכלי עיבוד מקומיים 100% בדפדפן",
@@ -26,7 +31,7 @@ export const metadata: Metadata = {
       "עיבוד קבצים מאובטח בדפדפן ללא העלאה לשרת, כספת מוצפנת AES-256 ופיתוח מערכות מותאמות לעסקים בישראל.",
     url: "https://www.tanami360.com",
     siteName: "Tanami360 Studio",
-    images: ["/brand/hero-studio.webp"],
+    images: [{ url: "/brand/tanami360_og_banner.jpg", width: 1200, height: 630, alt: "Tanami360 Studio" }],
     locale: "he_IL",
     type: "website",
   },
@@ -53,11 +58,11 @@ export default function RootLayout({
                   "url": "https://www.tanami360.com",
                   "logo": {
                     "@type": "ImageObject",
-                    "url": "https://www.tanami360.com" + "/brand/logo-mark.webp",
+                    "url": "https://www.tanami360.com" + "/brand/icon-512.png",
                     "width": 512,
                     "height": 512
                   },
-                  "image": "https://www.tanami360.com" + "/brand/hero-studio.webp",
+                  "image": "https://www.tanami360.com" + "/brand/tanami360_home_hero.jpg",
                   "telephone": "+972-50-609-4445",
                   "email": "contact@tanami360.com",
                   "address": {

@@ -42,6 +42,7 @@ export default function CryptoVaultsPage() {
           </div>
         </div>
 
+        <div className="mb-8 overflow-hidden rounded-3xl border border-indigo-500/30 shadow-2xl"><img src="/brand/tanami360_crypto_vaults.jpg" alt="Tanami360 6 Crypto Vaults Web3" className="w-full h-56 sm:h-72 object-cover" /></div>
         <CryptoVaultsManager vaults={cryptoCfg.vaults} acceptedTokens={cryptoCfg.acceptedTokens} />
       </div>
     </main>

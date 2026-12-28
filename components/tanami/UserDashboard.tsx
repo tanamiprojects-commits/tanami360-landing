@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { StudioTopBar, StudioLegalFooter } from "@/components/tanami/StudioChrome";
 import SocialProofHub from "@/components/tanami/SocialProofHub";
+import UserActivityAndVaultWidget from "@/components/tanami/UserActivityAndVaultWidget";
 import SmartBackupStudio from "@/components/tanami/SmartBackupStudio";
 import SmartMessageStudio from "@/components/tanami/SmartMessageStudio";
 import { TANAMI_ENTITLEMENT_MODULES } from "@/lib/tanami/modules-registry";

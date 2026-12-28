@@ -42,6 +42,24 @@ export const TANAMI_ENTITLEMENT_MODULES: TanamiModuleDef[] = [
     shortDesc: "אלגוריתם הרכבת טקסטים מקומי עם מאגר מילים לחיץ, שליחה ישירה ושמירת תבניות",
     route: "/tools/message-studio",
   },
+  {
+    id: "digital-signature",
+    title: "חתימה דיגיטלית מתקדמת וכספת חתומים",
+    shortDesc: "הטמעת חתימה על PDF עם חותמת זמן ואימות SHA-256 בדפדפן",
+    route: "/tools/digital-signature",
+  },
+  {
+    id: "business-docs",
+    title: "מחולל מסמכים עסקיים RTL",
+    shortDesc: "הפקת הצעות מחיר, חוזים וחשבוניות בעברית עם חישוב מע״מ",
+    route: "/tools/business-docs",
+  },
+  {
+    id: "hebrew-ai-studio",
+    title: "עורך ומתמצת AI בעברית",
+    shortDesc: "סיכום מסמכים, ניסוח רשמי ושיווקי ותיקון פיסוק 100% מקומי",
+    route: "/tools/hebrew-ai-studio",
+  },
 ];
 
 export const ALL_MODULE_IDS = TANAMI_ENTITLEMENT_MODULES.map((m) => m.id);

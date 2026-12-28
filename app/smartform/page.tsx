@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { FileCheck2, Landmark, PenTool, FileUp, ShieldCheck } from "lucide-react";
 import SmartFormUpload from "@/components/smartform/SmartFormUpload";
+import { SmartAcroFormAutoFiller } from "@/components/smartform/SmartAcroFormAutoFiller";
 import { CvBuilder } from "@/components/smartform/CvBuilder";
 import { SignaturePad } from "@/components/smartform/SignaturePad";
 import { RightsAndGovHub } from "@/components/tanami/RightsAndGovHub";
@@ -74,7 +75,7 @@ export default function SmartFormUnifiedPage() {
         )}
 
         <div className="rounded-3xl bg-slate-900/50 border border-slate-800/90 p-4 sm:p-6">
-          {tab === "pdf" && <SmartFormUpload />}
+          {tab === "pdf" && (<><SmartFormUpload /><SmartAcroFormAutoFiller /></>)}
           {tab === "cv" && <CvBuilder />}
           {tab === "rights" && <RightsAndGovHub />}
         </div>

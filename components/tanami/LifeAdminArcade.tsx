@@ -11,6 +11,7 @@ import {
   FlowArcadeStats, FlowMissionConfig, FlowMissionId
 } from "@/lib/tanami/flow-arcade-engine";
 import { playSensoryCue } from "@/lib/tanami/sensory-engine";
+import { triggerFlowTactileCue } from "@/lib/tanami/flow-sensory-fx";
 
 interface LocalUserFlow {
   xp: number;
@@ -78,7 +79,7 @@ export default function LifeAdminArcade() {
   };
 
   const recordCompletion = async (mission: FlowMissionConfig, bonus = false) => {
-    playSensoryCue("success");
+    playSensoryCue("success"); triggerFlowTactileCue("combo", progress.clearedToday + 1);
     const today = new Date().toISOString().slice(0, 10);
     const gainedXp = mission.xpReward + (bonus ? config.dailyChallengeBonusXp : 0);
     const nextProg: LocalUserFlow = {
@@ -103,7 +104,7 @@ export default function LifeAdminArcade() {
         body: JSON.stringify({
           action: "complete_mission",
           missionId: mission.id,
-          secondsSaved: mission.avgSeconds,
+          secondsSaved: mission.avgSeconds, xpEarned: gainedXp,
           userProgress: nextProg,
         }),
       });
@@ -120,7 +121,7 @@ export default function LifeAdminArcade() {
       const pick = enabled[Math.floor(Math.random() * enabled.length)];
       setSpinning(false);
       setActiveMission(pick.id);
-      playSensoryCue("click");
+      playSensoryCue("click"); triggerFlowTactileCue("detent");
     }, 650);
   };
 
@@ -179,7 +180,7 @@ export default function LifeAdminArcade() {
     ctx.fillText("מוגן ע״י Tanami360 Privacy Blur", Math.round(c.width * 0.25), Math.round(c.height * 0.5));
     ctx.restore();
     setBlurApplied(true);
-    playSensoryCue("success");
+    playSensoryCue("success"); triggerFlowTactileCue("combo", progress.clearedToday + 1);
   };
 
   const downloadBlurred = () => {
@@ -214,7 +215,7 @@ export default function LifeAdminArcade() {
   const swipeChoice = (keepCompressed: boolean, mission: FlowMissionConfig) => {
     const current = swipeDeck[swipeIdx];
     if (!current) return;
-    playSensoryCue("click");
+    playSensoryCue("click"); triggerFlowTactileCue("detent");
     const freed = keepCompressed ? Math.round(current.sizeKb * 0.68) : current.sizeKb;
     setSavedKb((prev) => prev + freed);
     if (swipeIdx + 1 >= swipeDeck.length) {
@@ -226,9 +227,17 @@ export default function LifeAdminArcade() {
   };
 
   const shareFlexCard = () => {
-    playSensoryCue("click");
+    playSensoryCue("click"); triggerFlowTactileCue("detent");
     const text = `ניקיתי ${progress.clearedToday || 1} מטלות מעצבנות תוך דקה ב-Tanami360 בזמן ההמתנה לתור! נסו גם: https://tanami360.com`;
     window.open(`https://wa.me{encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+  };
+
+  const getMissionThumb = (id: FlowMissionId) => {
+    if (id === "gallery-tinder") return "/brand/flow-gallery-clean.webp";
+    if (id === "privacy-blur") return "/brand/flow-privacy-shield.webp";
+    if (id === "instant-sign") return "/brand/flow-instant-sign.webp";
+    if (id === "bureaucracy-translator") return "/brand/flow-bureaucracy-ai.webp";
+    return "/brand/flow-whatsapp-clip.webp";
   };
 
   const getMissionIcon = (id: FlowMissionId) => {
@@ -264,7 +273,7 @@ export default function LifeAdminArcade() {
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight mb-2">{config.bannerTitle}</h1>
+          <div className="relative overflow-hidden rounded-2xl border border-slate-800/90 mb-4 h-36 sm:h-44"><img src="/brand/flow-arcade-hero.webp" alt="Tanami360 Quick-Flow Arcade" className="w-full h-full object-cover object-left opacity-90" /><div className="absolute inset-0 bg-gradient-to-l from-[#070B14] via-[#070B14]/75 to-transparent flex items-center p-4 sm:p-6"><h1 className="text-xl sm:text-3xl font-black text-white leading-tight max-w-md">{config.bannerTitle}</h1></div></div>
           <p className="text-sm sm:text-base text-slate-300 leading-relaxed mb-5">{config.bannerSubtitle}</p>
 
           {/* מד הראש השקט + XP */}
@@ -322,7 +331,7 @@ export default function LifeAdminArcade() {
             </div>
             <button
               type="button"
-              onClick={() => { playSensoryCue("click"); setActiveMission(config.dailyChallengeMissionId); }}
+              onClick={() => { playSensoryCue("click"); triggerFlowTactileCue("detent"); setActiveMission(config.dailyChallengeMissionId); }}
               className="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-extrabold shrink-0"
             >
               שחק באתגר היום
@@ -448,12 +457,12 @@ export default function LifeAdminArcade() {
             <button
               key={m.id}
               type="button"
-              onClick={() => { playSensoryCue("click"); setActiveMission(m.id); }}
+              onClick={() => { playSensoryCue("click"); triggerFlowTactileCue("detent"); setActiveMission(m.id); }}
               className="text-right bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-amber-500/50 rounded-2xl p-4 transition active:scale-[0.99] flex items-start justify-between gap-3 group"
             >
               <div className="flex items-start gap-3">
                 <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 group-hover:border-amber-500/40 shrink-0">
-                  {getMissionIcon(m.id)}
+                  <img src={getMissionThumb(m.id)} alt={m.title} className="w-11 h-11 rounded-lg object-cover" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">

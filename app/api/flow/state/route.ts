@@ -80,6 +80,7 @@ export async function POST(req: Request) {
         dailyCompletions: (prevStats.dailyDate === today ? Number(prevStats.dailyCompletions || 12) : 12) + 1,
         dailyDate: today,
       };
+      await supabase.from("tanami_flow_events").insert({ mission_id: String(body.missionId || "unknown"), seconds_saved: secSaved, xp_earned: Math.max(5, Math.min(200, Number(body.xpEarned || 25))) });
       const nextPub = { ...pubPayload, flowArcadeStats: nextStats };
       await supabase.from("tanami_os_state").upsert({ user_id: PUBLIC_ROW_ID, payload: nextPub, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
 

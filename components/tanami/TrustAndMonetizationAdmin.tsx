@@ -3,8 +3,10 @@ import { Web3AdminMonitorCard } from "@/components/tanami/Web3AdminMonitorCard";
 import { DEFAULT_MY_VAULT_ADMIN } from "@/lib/tanami/my-vault-engine";
 
 import React, { useEffect, useState } from "react";
-import { ShieldCheck, Check, X, Trash2, CreditCard, Link2, Save, Star, PlusCircle, Sliders, Building2, Wallet, Copy, ClipboardPaste, BookOpen } from "lucide-react";
+import { ShieldCheck, Check, X, Trash2, CreditCard, Link2, Save, Star, PlusCircle, Sliders, Building2, Wallet, Copy, ClipboardPaste, BookOpen, Sparkles } from "lucide-react";
 import AnalyticsControlCard from "./AnalyticsControlCard";
+import BrandAssetsStudioCard from "./BrandAssetsStudioCard";
+import { DEFAULT_BRAND_ASSETS, mergeBrandAssets, type BrandAssetsRegistry } from "@/lib/tanami/brand-assets-engine";
 import CryptoVaultsManager from "./CryptoVaultsManager";
 import type { VerifiedReview } from "./SocialProofHub";
 import {
@@ -16,12 +18,13 @@ import {
 } from "@/lib/tanami/usage-and-billing";
 import { DEFAULT_CRYPTO_CONFIG, SUPPORTED_WEB3_CHAINS } from "@/lib/tanami/crypto-vaults-engine";
 
-type AdminSubTab = "fiat" | "crypto" | "myvault" | "pricing" | "guide";
+type AdminSubTab = "fiat" | "crypto" | "myvault" | "pricing" | "guide" | "assets";
 
 export default function TrustAndMonetizationAdmin() {
   const [activeTab, setActiveTab] = useState<AdminSubTab>("fiat");
   const [reviews, setReviews] = useState<VerifiedReview[]>([]);
   const [config, setConfig] = useState<ExtendedMonetizationConfig>(DEFAULT_EXTENDED_MONETIZATION);
+  const [brandAssets, setBrandAssets] = useState<BrandAssetsRegistry>(DEFAULT_BRAND_ASSETS);
   const [cachedPayload, setCachedPayload] = useState<Record<string, unknown>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -39,6 +42,7 @@ export default function TrustAndMonetizationAdmin() {
         const p = data?.payload || {};
         setCachedPayload(p);
         if (Array.isArray(p.reviews)) setReviews(p.reviews);
+        if (p.brandAssets) setBrandAssets(mergeBrandAssets(p.brandAssets));
         if (p.monetizationConfig) {
           const mc = p.monetizationConfig;
           setConfig({
@@ -62,7 +66,7 @@ export default function TrustAndMonetizationAdmin() {
     setSaving(true);
     setStatusMsg(null);
     try {
-      const mergedPayload = { ...cachedPayload, reviews: nextReviews, monetizationConfig: nextConfig };
+      const mergedPayload = { ...cachedPayload, reviews: nextReviews, monetizationConfig: nextConfig, brandAssets };
       const saveRes = await fetch("/api/admin/sync", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -139,6 +143,7 @@ export default function TrustAndMonetizationAdmin() {
             { id: "crypto", label: "2. קריפטו ו-6 הכספות", icon: Wallet }, { id: "myvault", label: "3. כספת My-Vault", icon: ShieldCheck },
             { id: "pricing", label: "3. מחירי כלים ומכסות", icon: Sliders },
             { id: "guide", label: "4. מדריך עוסק פטור והמלצות", icon: BookOpen },
+            { id: "assets", label: "5. נכסי מותג ומדיה", icon: Sparkles },
           ].map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -572,6 +577,7 @@ export default function TrustAndMonetizationAdmin() {
           </div>
         )}
 
+        {activeTab === "assets" && (<BrandAssetsStudioCard registry={brandAssets} onChange={setBrandAssets} />)}
         {activeTab === "guide" && (
           <div className="mt-5 space-y-5 text-xs text-slate-300">
             <div className="rounded-2xl border border-emerald-500/30 bg-emerald-950/20 p-4 space-y-2">

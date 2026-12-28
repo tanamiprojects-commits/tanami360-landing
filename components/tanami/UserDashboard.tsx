@@ -12,6 +12,7 @@ import UserActivityAndVaultWidget from "@/components/tanami/UserActivityAndVault
 import SmartBackupStudio from "@/components/tanami/SmartBackupStudio";
 import SmartMessageStudio from "@/components/tanami/SmartMessageStudio";
 import { TANAMI_ENTITLEMENT_MODULES } from "@/lib/tanami/modules-registry";
+import { DEFAULT_BRAND_ASSETS, mergeBrandAssets, type BrandAssetItem } from "@/lib/tanami/brand-assets-engine";
 
 interface UserTask {
   id: string;
@@ -31,6 +32,8 @@ export function UserDashboard() {
   const [businessNote, setBusinessNote] = useState("");
   const [syncing, setSyncing] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [heroAsset, setHeroAsset] = useState<BrandAssetItem>(DEFAULT_BRAND_ASSETS.items.dashboardHero);
+  useEffect(() => { fetch("/api/public/state").then((r) => (r.ok ? r.json() : null)).then((d) => { const reg = mergeBrandAssets(d?.payload?.brandAssets); if (reg.items.dashboardHero) setHeroAsset(reg.items.dashboardHero); }).catch(() => {}); }, []);
 
   useEffect(() => {
     try {
@@ -198,8 +201,21 @@ export function UserDashboard() {
     <div dir="rtl" className="min-h-screen bg-[#070B14] text-slate-100 flex flex-col">
       <StudioTopBar />
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-8 pb-16 space-y-8">
-        {/* כותרת וסטטוס חשבון */}
-        <div className="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        {/* כותרת וסטטוס חשבון עם באנר Hero יוקרתי מסונכרן */}
+        <div className="relative overflow-hidden rounded-3xl bg-slate-900/90 border border-slate-800/90 shadow-2xl">
+          <img
+            src={heroAsset.url}
+            onError={(e) => {
+              (e.currentTarget as HTMLImageElement).src = heroAsset.fallbackUrl;
+            }}
+            alt="האזור האישי של Tanami360 Studio"
+            className={`absolute inset-0 h-full w-full object-cover ${heroAsset.position} pointer-events-none`}
+          />
+          <div
+            className="absolute inset-0 bg-gradient-to-l from-[#070B14] via-[#070B14]/85 to-[#070B14]/35 pointer-events-none"
+            style={{ opacity: Math.max(0.55, heroAsset.overlayOpacity / 100) }}
+          />
+          <div className="relative z-10 p-6 sm:p-9 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
               <ShieldCheck className="w-3.5 h-3.5" /> {userEmail ? `מחובר: ${userEmail}` : "מצב שימוש חינמי בדפדפן (ללא צורך בהרשמה)"}
@@ -219,6 +235,7 @@ export function UserDashboard() {
                 {proStatus === "active" ? "Pro Workspace OS פעיל ומסונכרן" : proStatus === "pending" ? "בקשת Pro בבדיקת מנהל" : "חשבון רשום (Standard)"}
               </span>
             )}
+          </div>
           </div>
         </div>
 

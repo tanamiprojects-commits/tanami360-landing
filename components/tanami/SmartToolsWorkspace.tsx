@@ -162,9 +162,29 @@ export default function SmartToolsWorkspace({ initialSlug }: { initialSlug?: str
     <div dir="rtl" className={`min-h-screen bg-gradient-to-br ${auraGlow} text-slate-100 pb-24 md:pb-12 transition-colors duration-700`}>
       <StudioTopBar />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-8">
-        <div className="text-center max-w-3xl mx-auto mb-8">
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-white mb-3">אולר הכלים החכמים של <span className="bg-gradient-to-l from-sky-400 to-indigo-400 bg-clip-text text-transparent">Tanami360</span></h1>
-          <p className="text-slate-400 text-sm sm:text-base">עיבוד קבצים מיידי ומאובטח בדפדפן, חתימה דיגיטלית, מחולל מסמכים וכלי AI בעברית — 100% בפרטיות מלאה.</p>
+        <div className="relative overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/80 mb-8 shadow-2xl">
+          <img
+            src={tool.slug === "message-studio" ? "/images/studio/tab-messages-hero.jpg" : "/images/studio/tab-work-tools-hero.jpg"}
+            alt={tool.slug === "message-studio" ? "מחולל מסרים חכם Tanami360" : "אולר כלי עבודה חכמים Tanami360"}
+            className="w-full h-48 sm:h-60 object-cover object-left opacity-95"
+          />
+          <div className="absolute inset-0 bg-gradient-to-l from-[#070B14] via-[#070B14]/85 to-transparent flex flex-col justify-center p-6 sm:p-10">
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-sky-500/30 bg-sky-500/15 px-3 py-1 text-xs font-bold text-sky-300 mb-2">
+              {tool.slug === "message-studio" ? "תקשורת שיווקית ותפעולית חכמה" : "100% עיבוד מקומי בדפדפן • אפס העלאה לשרת"}
+            </span>
+            <h1 className="text-2xl sm:text-4xl font-extrabold text-white mb-2 max-w-2xl">
+              {tool.slug === "message-studio" ? (
+                <>מחולל המסרים והתבניות של <span className="text-amber-400">Tanami360</span></>
+              ) : (
+                <>אולר הכלים החכמים של <span className="bg-gradient-to-l from-sky-400 to-indigo-400 bg-clip-text text-transparent">Tanami360</span></>
+              )}
+            </h1>
+            <p className="text-slate-300 text-xs sm:text-base max-w-xl leading-relaxed">
+              {tool.slug === "message-studio"
+                ? "ניסוח הודעות וואטסאפ, מיילים עסקיים, מענה ללקוחות וסיכומים מקצועיים בעברית תוך שניות."
+                : "עיבוד קבצים מיידי ומאובטח בדפדפן, חתימה דיגיטלית, מחולל מסמכים וכלי AI בעברית — בפרטיות מלאה."}
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-col md:flex-row justify-between gap-3 mb-6 bg-slate-900/60 p-3.5 rounded-2xl border border-slate-800">
@@ -179,9 +199,9 @@ export default function SmartToolsWorkspace({ initialSlug }: { initialSlug?: str
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-10">
           {shown.map((t) => (
-            <div key={t.slug} onClick={() => { setTool(t); resetOut(); setFiles([]); workspaceBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); }} className={`cursor-pointer rounded-2xl p-4 border transition ${tool.slug === t.slug ? "bg-slate-900 border-sky-500 ring-2 ring-sky-500/20" : "bg-slate-900/40 border-slate-800 hover:border-slate-700"}`}>
+            <div key={t.slug} onClick={() => { setTool(t); resetOut(); setFiles([]); workspaceBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); }} className={`cursor-pointer rounded-2xl p-5 border transition shadow-md ${tool.slug === t.slug ? "bg-slate-900 border-sky-500 ring-2 ring-sky-500/20" : "bg-slate-900/40 border-slate-800 hover:border-slate-700"}`}>
               <div className="flex items-center justify-between mb-2">{icon(t.category)}{t.badge && <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-sky-300">{t.badge}</span>}</div>
               <h2 className="font-bold text-white text-sm mb-1">{t.shortTitle}</h2>
               <p className="text-xs text-slate-400 line-clamp-2">{t.description}</p>

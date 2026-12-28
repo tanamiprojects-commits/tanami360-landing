@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     url: "https://www.tanami360.com/tools",
     siteName: "Tanami360 Studio",
     locale: "he_IL",
-    type: "website",
+    type: "website", images: [{ url: "https://tanami360.com", width: 1200, height: 630 }],
   },
 };
 

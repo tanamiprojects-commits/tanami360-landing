@@ -83,6 +83,10 @@ export default function BusinessDocumentStudio() {
             <input type="text" value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="שם הלקוח" className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
           </div>
           <div>
+            <label className="block text-xs text-slate-300 mb-1">ח.פ. / ת.ז. לקוח</label>
+            <input type="text" value={clientId} onChange={(e) => setClientId(e.target.value)} placeholder="אופציונלי" className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
+          </div>
+          <div>
             <label className="block text-xs text-slate-300 mb-1">מספר מסמך</label>
             <input type="text" value={docNumber} onChange={(e) => setDocNumber(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
           </div>

@@ -68,6 +68,7 @@ export default function PricingAndPlansPage() {
     <div dir="rtl" className="min-h-screen bg-gradient-to-br from-slate-950 via-[#070B14] to-sky-950/40 text-slate-100">
       <StudioTopBar />
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-12">
+<div className="max-w-6xl mx-auto px-4 pt-6"><div className="relative overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/80 shadow-2xl"><img src="/images/studio/tab-playbooks-hero.jpg" alt="מסלולים ותוכניות עבודה Tanami360" className="w-full h-44 sm:h-56 object-cover object-left opacity-95" /><div className="absolute inset-0 bg-gradient-to-l from-[#070B14] via-[#070B14]/80 to-transparent flex flex-col justify-center p-6 sm:p-10"><span className="inline-flex w-fit rounded-full border border-amber-500/30 bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-300 mb-2">מסלולים וחבילות סטודיו</span><h2 className="text-2xl sm:text-3xl font-black text-white">בחירת מסלול עבודה מותאם אישית</h2></div></div></div>
         <div className="text-center max-w-3xl mx-auto mb-12">
           <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 mb-3">
             <Sparkles className="w-3.5 h-3.5" /> Tanami360 Studio · מודל התקשרות שקוף לעסקים

@@ -240,7 +240,7 @@ export default function CryptoVaultsManager({
               </div>
               <div className="pt-3 border-t border-slate-800/80 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  {hasAddr ? <span className="font-mono text-xs text-emerald-300" dir="ltr">{vault.address.slice(0, 8)}...{vault.address.slice(-6)}</span> : <span className="text-xs text-amber-300/90 font-medium">ממתין להזנת כתובת ב-Admin</span>}
+                  {hasAddr ? <span className="font-mono text-xs text-emerald-300" dir="ltr">{vault.address.slice(0, 8)}...{vault.address.slice(-6)}</span> : <span className="inline-flex items-center gap-1.5 text-xs text-sky-300 font-semibold"><Shield className="w-3.5 h-3.5 text-emerald-400" /> תבנית כספת מאובטחת (Non-Custodial)</span>}
                   {hasAddr && (
                     <div className="flex items-center gap-1.5">
                       <button type="button" onClick={() => copyAddress(vault.id, vault.address)} className="rounded-lg border border-slate-700 bg-slate-800 p-1.5 text-slate-300 hover:text-white" title="העתק כתובת כספת">{copiedId === vault.id ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}</button>
@@ -322,7 +322,7 @@ export default function CryptoVaultsManager({
               <div className="rounded-2xl bg-slate-950 border border-slate-800 p-4 space-y-2">
                 <div className="text-xs text-slate-400">כתובת קבלה פעילה:</div>
                 <div className="font-mono text-xs sm:text-sm text-emerald-300 break-all" dir="ltr">
-                  {receiveAddress || "טרם הוזנה כתובת לכספת זו ב-Admin (ניתן לחבר ארנק למעלה להצגת כתובתך)."}
+                  {receiveAddress || "חבר ארנק Web3 למעלה כדי להציג כתובת קבלה פעילה ברשת הנבחרת."}
                 </div>
                 {receiveAddress && (
                   <button type="button" onClick={() => copyAddress("receive-box", receiveAddress)} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">

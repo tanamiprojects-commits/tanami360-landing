@@ -4,7 +4,8 @@ import Link from "next/link";
 import {
   Sparkles, ShieldCheck, Zap, Clock, Trophy, Share2, Shuffle,
   CheckCircle2, Image as ImageIcon, FileSignature, MessageSquareText,
-  Video, EyeOff, ArrowLeft, Flame, Volume2, Upload, RotateCcw, Download
+  Video, EyeOff, ArrowLeft, ArrowRight, Flame, Volume2, Upload, RotateCcw,
+  Download, Home, Wrench, LayoutDashboard
 } from "lucide-react";
 import {
   DEFAULT_FLOW_CONFIG, DEFAULT_FLOW_STATS, FlowArcadeConfig,
@@ -32,12 +33,10 @@ export default function LifeAdminArcade() {
   const [spinning, setSpinning] = useState(false);
   const [toastMsg, setToastMsg] = useState<string>("");
 
-  // Mini-game 1: Privacy Blur Canvas state
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [blurLoaded, setBlurLoaded] = useState(false);
   const [blurApplied, setBlurApplied] = useState(false);
 
-  // Mini-game 2: Gallery Swipe state
   const [swipeDeck, setSwipeDeck] = useState<{ name: string; sizeKb: number; url: string; demo?: boolean }[]>([]);
   const [swipeIdx, setSwipeIdx] = useState(0);
   const [savedKb, setSavedKb] = useState(0);
@@ -79,7 +78,8 @@ export default function LifeAdminArcade() {
   };
 
   const recordCompletion = async (mission: FlowMissionConfig, bonus = false) => {
-    playSensoryCue("success"); triggerFlowTactileCue("combo", progress.clearedToday + 1);
+    playSensoryCue("success");
+    triggerFlowTactileCue("combo", progress.clearedToday + 1);
     const today = new Date().toISOString().slice(0, 10);
     const gainedXp = mission.xpReward + (bonus ? config.dailyChallengeBonusXp : 0);
     const nextProg: LocalUserFlow = {
@@ -104,7 +104,8 @@ export default function LifeAdminArcade() {
         body: JSON.stringify({
           action: "complete_mission",
           missionId: mission.id,
-          secondsSaved: mission.avgSeconds, xpEarned: gainedXp,
+          secondsSaved: mission.avgSeconds,
+          xpEarned: gainedXp,
           userProgress: nextProg,
         }),
       });
@@ -112,6 +113,7 @@ export default function LifeAdminArcade() {
       if (data?.stats) setStats(data.stats);
     } catch {}
   };
+
   const spinRoulette = () => {
     const enabled = config.missions.filter((m) => m.enabled);
     if (!enabled.length) return;
@@ -121,7 +123,8 @@ export default function LifeAdminArcade() {
       const pick = enabled[Math.floor(Math.random() * enabled.length)];
       setSpinning(false);
       setActiveMission(pick.id);
-      playSensoryCue("click"); triggerFlowTactileCue("detent");
+      playSensoryCue("click");
+      triggerFlowTactileCue("detent");
     }, 650);
   };
 
@@ -174,13 +177,19 @@ export default function LifeAdminArcade() {
     if (!ctx) return;
     ctx.save();
     ctx.fillStyle = "#020617";
-    ctx.fillRect(Math.round(c.width * 0.18), Math.round(c.height * 0.34), Math.round(c.width * 0.64), Math.round(c.height * 0.28));
+    ctx.fillRect(
+      Math.round(c.width * 0.18),
+      Math.round(c.height * 0.34),
+      Math.round(c.width * 0.64),
+      Math.round(c.height * 0.28)
+    );
     ctx.fillStyle = "#10b981";
     ctx.font = "bold 15px sans-serif";
     ctx.fillText("מוגן ע״י Tanami360 Privacy Blur", Math.round(c.width * 0.25), Math.round(c.height * 0.5));
     ctx.restore();
     setBlurApplied(true);
-    playSensoryCue("success"); triggerFlowTactileCue("combo", progress.clearedToday + 1);
+    playSensoryCue("success");
+    triggerFlowTactileCue("combo", progress.clearedToday + 1);
   };
 
   const downloadBlurred = () => {
@@ -195,9 +204,9 @@ export default function LifeAdminArcade() {
   const startDemoSwipe = () => {
     playSensoryCue("start");
     setSwipeDeck([
-      { name: "Screenshot_חניה_תל_אביב.png", sizeKb: 1840, url: "/brand/hero-studio.webp", demo: true },
-      { name: "IMG_קבלה_סופר_כפול.jpg", sizeKb: 2410, url: "/brand/module-tools.webp", demo: true },
-      { name: "WhatsApp_Image_טיול.webp", sizeKb: 1290, url: "/brand/module-smartform.webp", demo: true },
+      { name: "Screenshot_חניה_תל_אביב.png", sizeKb: 1840, url: "/images/studio/tanami360_home_hero.jpg", demo: true },
+      { name: "IMG_קבלה_סופר_כפול.jpg", sizeKb: 2410, url: "/images/studio/tab-work-tools-hero.jpg", demo: true },
+      { name: "WhatsApp_Image_טיול.webp", sizeKb: 1290, url: "/images/studio/tanami360_platforms.jpg", demo: true },
     ]);
     setSwipeIdx(0);
     setSavedKb(0);
@@ -215,7 +224,8 @@ export default function LifeAdminArcade() {
   const swipeChoice = (keepCompressed: boolean, mission: FlowMissionConfig) => {
     const current = swipeDeck[swipeIdx];
     if (!current) return;
-    playSensoryCue("click"); triggerFlowTactileCue("detent");
+    playSensoryCue("click");
+    triggerFlowTactileCue("detent");
     const freed = keepCompressed ? Math.round(current.sizeKb * 0.68) : current.sizeKb;
     setSavedKb((prev) => prev + freed);
     if (swipeIdx + 1 >= swipeDeck.length) {
@@ -227,17 +237,18 @@ export default function LifeAdminArcade() {
   };
 
   const shareFlexCard = () => {
-    playSensoryCue("click"); triggerFlowTactileCue("detent");
-    const text = `ניקיתי ${progress.clearedToday || 1} מטלות מעצבנות תוך דקה ב-Tanami360 בזמן ההמתנה לתור! נסו גם: https://www.tanami360.com`;
-    window.open(`https://wa.me{encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+    playSensoryCue("click");
+    triggerFlowTactileCue("detent");
+    const text = `ניקיתי ${progress.clearedToday || 1} מטלות מעצבנות תוך דקה ב-Tanami360 בזמן ההמתנה לתור! נסו גם: https://tanami360.com`;
+    window.open(`https://${"wa.me"}/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   };
 
   const getMissionThumb = (id: FlowMissionId) => {
-    if (id === "gallery-tinder") return "/brand/flow-gallery-clean.webp";
-    if (id === "privacy-blur") return "/brand/flow-privacy-shield.webp";
-    if (id === "instant-sign") return "/brand/flow-instant-sign.webp";
-    if (id === "bureaucracy-translator") return "/brand/flow-bureaucracy-ai.webp";
-    return "/brand/flow-whatsapp-clip.webp";
+    if (id === "gallery-tinder") return "/images/studio/tab-work-tools-hero.jpg";
+    if (id === "privacy-blur") return "/images/studio/vault-home-locations-hero.jpg";
+    if (id === "instant-sign") return "/images/studio/tab-personal-zone-hero.jpg";
+    if (id === "bureaucracy-translator") return "/images/studio/tab-messages-hero.jpg";
+    return "/images/studio/tab-playbooks-hero.jpg";
   };
 
   const getMissionIcon = (id: FlowMissionId) => {
@@ -254,6 +265,46 @@ export default function LifeAdminArcade() {
 
   return (
     <div dir="rtl" className="min-h-screen bg-[#070B14] text-slate-100 pb-28">
+      <header className="sticky top-0 z-40 bg-[#070B14]/90 backdrop-blur-xl border-b border-slate-800/80">
+        <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+          <Link href="/" className="flex items-center gap-2.5 group">
+            <img
+              src="/images/studio/tanami360_main_logo.jpg"
+              alt="Tanami360 Studio"
+              className="w-9 h-9 rounded-xl object-cover border border-sky-500/40"
+            />
+            <div>
+              <div className="text-sm font-black text-white leading-none">Tanami360 Studio</div>
+              <div className="text-[11px] text-sky-400 font-semibold mt-0.5">Quick-Flow Arcade</div>
+            </div>
+          </Link>
+
+          <nav className="flex items-center gap-2">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-xs font-bold transition"
+            >
+              <Home className="w-3.5 h-3.5 text-sky-400" />
+              <span>דף הבית</span>
+            </Link>
+            <Link
+              href="/tools"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-xs font-extrabold transition"
+            >
+              <Wrench className="w-3.5 h-3.5" />
+              <span>אולר הכלים</span>
+            </Link>
+            <Link
+              href="/dashboard"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 text-xs font-bold transition"
+            >
+              <LayoutDashboard className="w-3.5 h-3.5 text-amber-400" />
+              <span>אזור אישי</span>
+            </Link>
+          </nav>
+        </div>
+      </header>
+
       {toastMsg && (
         <div className="fixed top-20 inset-x-4 sm:inset-x-auto sm:left-6 z-50 bg-emerald-600/95 text-white px-4 py-3 rounded-2xl shadow-2xl border border-emerald-400/50 text-sm font-bold flex items-center gap-2">
           <CheckCircle2 className="w-5 h-5 shrink-0" />
@@ -261,7 +312,6 @@ export default function LifeAdminArcade() {
         </div>
       )}
 
-      {/* Hero Mobile-First */}
       <section className="max-w-4xl mx-auto px-4 pt-6 pb-4">
         <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/70 border border-slate-800 rounded-3xl p-5 sm:p-7 shadow-2xl">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -273,10 +323,20 @@ export default function LifeAdminArcade() {
             </span>
           </div>
 
-          <div className="relative overflow-hidden rounded-2xl border border-slate-800/90 mb-4 h-36 sm:h-44"><img src="/brand/flow-arcade-hero.webp" alt="Tanami360 Quick-Flow Arcade" className="w-full h-full object-cover object-left opacity-90" /><div className="absolute inset-0 bg-gradient-to-l from-[#070B14] via-[#070B14]/75 to-transparent flex items-center p-4 sm:p-6"><h1 className="text-xl sm:text-3xl font-black text-white leading-tight max-w-md">{config.bannerTitle}</h1></div></div>
+          <div className="relative overflow-hidden rounded-2xl border border-slate-800/90 mb-4 h-40 sm:h-52">
+            <img
+              src="/images/studio/flow-arcade-hero.jpg"
+              alt="Tanami360 Quick-Flow Arcade"
+              className="w-full h-full object-cover object-left opacity-95"
+            />
+            <div className="absolute inset-0 bg-gradient-to-l from-[#070B14] via-[#070B14]/80 to-transparent flex flex-col justify-center p-4 sm:p-7">
+              <span className="text-[11px] font-extrabold text-amber-300 mb-1">מיקרו-פרודוקטיביות ב-60 שניות</span>
+              <h1 className="text-xl sm:text-3xl font-black text-white leading-tight max-w-md">{config.bannerTitle}</h1>
+            </div>
+          </div>
+
           <p className="text-sm sm:text-base text-slate-300 leading-relaxed mb-5">{config.bannerSubtitle}</p>
 
-          {/* מד הראש השקט + XP */}
           <div className="grid grid-cols-3 gap-2.5 bg-slate-950/80 border border-slate-800/90 rounded-2xl p-3 mb-4">
             <div className="text-center">
               <div className="text-xs text-slate-400">מד ראש שקט</div>
@@ -294,7 +354,6 @@ export default function LifeAdminArcade() {
             </div>
           </div>
 
-          {/* כפתור פעולה ראשי לאגודל */}
           <div className="flex flex-col sm:flex-row gap-2.5">
             <button
               type="button"
@@ -316,7 +375,6 @@ export default function LifeAdminArcade() {
         </div>
       </section>
 
-      {/* Social Pulse & Daily Challenge */}
       {config.socialPulseEnabled && (
         <section className="max-w-4xl mx-auto px-4 mb-5">
           <div className="bg-slate-900/70 border border-sky-500/25 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -475,6 +533,18 @@ export default function LifeAdminArcade() {
               <Volume2 className="w-4 h-4 text-slate-600 group-hover:text-amber-400 shrink-0 mt-1" />
             </button>
           ))}
+        </div>
+
+        <div className="mt-8 rounded-2xl border border-slate-800 bg-slate-900/70 p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <span className="text-xs text-slate-300 font-semibold">סיימת לנקות את הראש? חזור בלחיצה לתפריט הראשי של Tanami360 Studio:</span>
+          <div className="flex items-center gap-2">
+            <Link href="/" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">
+              <ArrowRight className="w-3.5 h-3.5 text-sky-400" /> דף הבית
+            </Link>
+            <Link href="/tools" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-black">
+              אולר הכלים הראשי
+            </Link>
+          </div>
         </div>
       </section>
     </div>

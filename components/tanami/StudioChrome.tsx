@@ -59,7 +59,7 @@ export function StudioTopBar() {
             className="inline-flex items-center gap-2.5 group"
           >
             <img
-              src="/brand/tanami360_main_logo.png"
+              src="/images/studio/tanami360_main_logo.jpg"
               alt="Tanami360 Studio Logo"
               className="w-9 h-9 rounded-xl border border-sky-500/40 object-cover shadow-md group-hover:scale-105 transition"
             />
@@ -119,7 +119,7 @@ export function StudioPromoSidebar({ tool }: { tool: TanamiToolItem }) {
   return (
     <aside className="space-y-6">
       <div className="rounded-2xl overflow-hidden bg-gradient-to-b from-slate-900 to-slate-950 border border-sky-500/30 shadow-xl">
-        <img src="/brand/module-tools.webp" alt={tool.shortTitle} className="w-full h-36 object-cover border-b border-slate-800" />
+        <img src="/images/studio/tanami360_platforms.jpg" alt={tool.shortTitle} className="w-full h-36 object-cover border-b border-slate-800" />
         <div className="p-6">
           <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-400 mb-3">
             <Sparkles className="w-4 h-4" />
@@ -164,7 +164,7 @@ export function StudioLegalFooter() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pb-6 border-b border-slate-800/70">
           <div className="space-y-2.5">
             <div className="flex items-center gap-2.5">
-              <img src="/brand/tanami360_main_logo.png" alt="Tanami360 Studio" className="w-8 h-8 rounded-lg border border-sky-500/30 object-cover" />
+              <img src="/images/studio/tanami360_main_logo.jpg" alt="Tanami360 Studio" className="w-8 h-8 rounded-lg border border-sky-500/30 object-cover" />
               <span className="text-base font-extrabold text-white">Tanami360 Studio</span>
             </div>
             <p className="text-slate-400 leading-relaxed">

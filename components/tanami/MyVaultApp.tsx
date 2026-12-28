@@ -190,7 +190,7 @@ export default function MyVaultApp() {
     <div dir="rtl" className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-slate-800 bg-slate-900/80 p-5">
         <div className="flex items-center gap-3">
-          <img src="/my-vault-assets/logo.png" alt="Tanami360 My-Vault" className="h-11 w-11 rounded-2xl border border-indigo-500/30 bg-slate-950 p-1 object-contain" />
+          <img src="/images/studio/tanami360_my_vault.jpg" alt="Tanami360 My-Vault" className="h-12 w-12 rounded-2xl border border-indigo-500/40 object-cover shadow-lg" />
           <div>
             <h2 className="text-lg font-extrabold text-white flex items-center gap-2">
               Tanami360 My-Vault — הכספת החכמה והמאובטחת
@@ -284,7 +284,7 @@ export default function MyVaultApp() {
                     <button type="button" onClick={() => copyToClip(s.id, `${s.title}: ${s.content}`)} className="rounded-xl border border-slate-700 bg-slate-800 p-2 text-slate-200" title="העתק">
                       {copiedId === s.id ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
                     </button>
-                    <a href={"https://wa.me" + encodeURIComponent(s.title + "\n" + s.content)} target="_blank" rel="noreferrer" className="rounded-xl bg-emerald-600/20 border border-emerald-500/30 px-3 py-2 text-xs font-bold text-emerald-300">
+                    <a href={("https://" + "wa.me/?text=") + encodeURIComponent(s.title + "\n" + s.content)} target="_blank" rel="noreferrer" className="rounded-xl bg-emerald-600/20 border border-emerald-500/30 px-3 py-2 text-xs font-bold text-emerald-300">
                       WhatsApp
                     </a>
                     <button type="button" onClick={() => persistAll(items, shares.filter((x) => x.id !== s.id))} className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-2 text-rose-300">

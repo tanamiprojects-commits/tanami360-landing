@@ -1,5 +1,4 @@
 "use client";
-import { Web3IdentityCard } from "@/components/tanami/Web3IdentityCard";
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";

@@ -27,19 +27,45 @@ interface VaultLiveBalance {
   loaded: boolean;
 }
 
-const ERC20_CONTRACTS: Record<number, { USDC?: string; USDT?: string }> = {
+const ERC20_CONTRACTS: Record<number, { USDC?: string; USDT?: string; decimals?: number }> = {
   1: {
     USDC: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
     USDT: "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+    decimals: 6,
   },
   8453: {
     USDC: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    USDT: "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2",
+    decimals: 6,
   },
   137: {
     USDC: "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
     USDT: "0xc2132D05D31c914a87C6611C10748AEb04B58e8F",
+    decimals: 6,
+  },
+  42161: {
+    USDC: "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+    USDT: "0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9",
+    decimals: 6,
+  },
+  10: {
+    USDC: "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85",
+    USDT: "0x94b008aA00579c1307B0EF2c499aD98a8ce58e58",
+    decimals: 6,
   },
 };
+
+function resolveOptimalChainForToken(currentChainId: number | null, vaultChainId: number | undefined, token: "ETH" | "USDC" | "USDT"): number {
+  const validMainnets = [8453, 1, 137, 42161, 10];
+  if (token === "ETH") {
+    if (currentChainId && validMainnets.includes(currentChainId)) return currentChainId;
+    if (vaultChainId && validMainnets.includes(vaultChainId)) return vaultChainId;
+    return 8453;
+  }
+  if (currentChainId && ERC20_CONTRACTS[currentChainId]?.[token]) return currentChainId;
+  if (vaultChainId && ERC20_CONTRACTS[vaultChainId]?.[token]) return vaultChainId;
+  return 8453;
+}
 
 async function rpcCall(rpcUrl: string, method: string, params: unknown[]): Promise<string> {
   const res = await fetch(rpcUrl, {
@@ -253,6 +279,21 @@ export default function CryptoVaultsManager({
     }
     setSendingTx(true);
     try {
+      const optimalChain = resolveOptimalChainForToken(chainId, targetVault?.chainId, sendToken);
+      if (chainId !== optimalChain) {
+        try {
+          await eth.request({
+            method: "wallet_switchEthereumChain",
+            params: [{ chainId: "0x" + optimalChain.toString(16) }],
+          });
+          setChainId(optimalChain);
+        } catch {
+          setWalletError(`נדרש אישור בארנק למעבר אוטומטי אל ${SUPPORTED_WEB3_CHAINS[optimalChain]?.name || "Base Mainnet"} כדי לשלוח ${sendToken} בבטחה.`);
+          setSendingTx(false);
+          return;
+        }
+      }
+
       let txHash = "";
       if (sendToken === "ETH") {
         const ethQty = valNum / 3300;
@@ -262,10 +303,9 @@ export default function CryptoVaultsManager({
           params: [{ from: account, to: toAddr, value: weiHex }],
         })) as string;
       } else {
-        const activeChain = chainId || 8453;
-        const tokenContract = ERC20_CONTRACTS[activeChain]?.[sendToken];
+        const tokenContract = ERC20_CONTRACTS[optimalChain]?.[sendToken];
         if (!tokenContract) {
-          setWalletError(`המטבע ${sendToken} אינו נתמך ברשת הנוכחית. החלף ל-Base Mainnet או Ethereum Mainnet.`);
+          setWalletError(`לא נמצא חוזה מאומת עבור ${sendToken} ברשת שנבחרה.`);
           setSendingTx(false);
           return;
         }
@@ -277,13 +317,14 @@ export default function CryptoVaultsManager({
           params: [{ from: account, to: tokenContract, data }],
         })) as string;
       }
+      const executedChainName = SUPPORTED_WEB3_CHAINS[optimalChain]?.name || `Chain #${optimalChain}`;
       setLastTxHash(txHash);
       appendVaultAuditEntry({
         actionType: "ONCHAIN_SEND",
         vaultName: targetVault?.nameHe || "כספת יעד",
         amountLabel: `$${valNum.toFixed(2)} (${sendToken})`,
         txHash,
-        chainName: chainInfo?.name || `Chain #${chainId}`,
+        chainName: executedChainName,
         status: "confirmed",
       });
       await refreshWalletState(eth, account);
@@ -515,7 +556,7 @@ export default function CryptoVaultsManager({
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-300 mb-1.5">סכום בדולרים ($) ומטבע להעברה</label>
-                  <div className="flex gap-2"><input type="number" step="1" min="0" dir="ltr" value={sendAmount} onChange={(e) => setSendAmount(e.target.value)} className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm font-mono text-white" /><select value={sendToken} onChange={(e) => setSendToken(e.target.value as "ETH" | "USDC" | "USDT")} className="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm font-mono font-bold text-emerald-300"><option value="USDC">USDC</option><option value="ETH">ETH</option><option value="USDT">USDT</option></select></div>
+                  <div className="space-y-1.5"><div className="flex gap-2"><input type="number" step="1" min="0" dir="ltr" value={sendAmount} onChange={(e) => setSendAmount(e.target.value)} className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm font-mono text-white" /><select value={sendToken} onChange={(e) => setSendToken(e.target.value as "ETH" | "USDC" | "USDT")} className="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm font-mono font-bold text-emerald-300"><option value="USDC">USDC</option><option value="ETH">ETH</option><option value="USDT">USDT</option></select></div><div className="text-[11px] text-emerald-300/90 flex items-center justify-between bg-emerald-950/30 border border-emerald-500/20 rounded-lg px-2.5 py-1"><span>ניתוב רשת אוטומטי מוגן:</span><span className="font-mono font-bold" dir="ltr">{SUPPORTED_WEB3_CHAINS[resolveOptimalChainForToken(chainId, selectedVault?.chainId, sendToken)]?.name || "Base Mainnet"} • {sendToken}</span></div></div>
                 </div>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">

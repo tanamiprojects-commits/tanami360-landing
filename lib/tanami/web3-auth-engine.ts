@@ -133,11 +133,17 @@ export function clearWeb3Session(): void {
 }
 
 export function getMobileWalletDeepLinks(currentUrl: string) {
-  const cleanHost = currentUrl.replace(/^https?:\/\//, "");
+  let targetUrl = currentUrl || "https://www.tanami360.com";
+  try {
+    const parsed = new URL(targetUrl);
+    parsed.searchParams.set("autoconnect_wallet", "1");
+    targetUrl = parsed.toString();
+  } catch {}
+  const cleanHost = targetUrl.replace(/^https?:\/\//, "");
   return [
-    { id: "metamask", name: "MetaMask Mobile", url: "https://app.link" + cleanHost },
-    { id: "trust", name: "Trust Wallet", url: "https://trustwallet.com" + encodeURIComponent(currentUrl) },
-    { id: "coinbase", name: "Coinbase Wallet", url: "https://cb-w.com" + encodeURIComponent(currentUrl) },
+    { id: "metamask", name: "MetaMask Mobile", url: "https://app.link/dapp/" + cleanHost },
+    { id: "trust", name: "Trust Wallet", url: "https://trustwallet.com/open_url?coin_id=60&url=" + encodeURIComponent(targetUrl) },
+    { id: "coinbase", name: "Coinbase Wallet", url: "https://cb-w.com/dapp?uri=" + encodeURIComponent(targetUrl) },
   ];
 }
 

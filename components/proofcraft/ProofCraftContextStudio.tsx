@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { SurgicalFilterMode, analyzeAndFilterContext, validateAndInspectMediaFile } from "@/lib/proofcraft/context-smart-analyzer";
 import { runZeroLeakPiiFirewall } from "@/lib/proofcraft/pii-firewall";
 import ContextIntelligencePanel from "@/components/proofcraft/ContextIntelligencePanel";
-import { CATEGORY_META, ContextStudioConfig, DEFAULT_STUDIO_CONFIG, PacketCategory, SupportedLang, buildContextPackets, detectLanguageFromText } from "@/lib/proofcraft/context-packet-engine";
+import { CATEGORY_META, ContextStudioConfig, DEFAULT_STUDIO_CONFIG, PacketCategory, SupportedLang, buildContextPackets } from "@/lib/proofcraft/context-packet-engine";
 import { loadPersistentPosts, savePersistentPosts, UnifiedGrowthPost } from "@/lib/proofcraft/unified-growth-engine";
 import { ArrowDownCircle, Check, ChevronDown, ChevronUp, ClipboardPaste, Copy, Download, FileCode2, FolderUp, HelpCircle, PictureInPicture2, Send, ShieldCheck, Sparkles, Terminal, Trash2 } from "lucide-react";
 
@@ -33,11 +33,7 @@ export default function ProofCraftContextStudio({ defaultStageLabel = "", extern
     fetch("/api/context-studio-config").then((r) => r.json()).then((d) => { if (d?.ok && d?.config) setConfig(d.config); }).catch(() => {});
   }, []);
 
-  const effectiveLang: SupportedLang = useMemo(() => {
-    if (externalLang) return externalLang;
-    if (!config.autoDetectLanguage) return "he";
-    return detectLanguageFromText(rawInput, "he");
-  }, [rawInput, config.autoDetectLanguage, externalLang]);
+  const effectiveLang: SupportedLang = externalLang || "he";
 
   const isHe = effectiveLang === "he";
   const hasInput = rawInput.trim().length > 0;

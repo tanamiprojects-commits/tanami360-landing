@@ -229,7 +229,7 @@ export function buildTranzilaDirectUrl(
   if (config.tranzila?.exemptDealerReceipt) {
     params.set("exempt_dealer", "1");
   }
-  return https://tranzila.com + encodeURIComponent(terminal) + /iframenew.php? + params.toString();
+  return "https://tranzila.com" + encodeURIComponent(terminal) + "/iframenew.php?" + params.toString();
 }
 
 export function resolveProviderCheckoutUrl(

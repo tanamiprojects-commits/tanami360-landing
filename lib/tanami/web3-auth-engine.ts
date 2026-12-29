@@ -52,12 +52,12 @@ export interface Eip1193Provider {
 const STORAGE_KEY = "tanami_web3_session_v1";
 
 const CHAIN_META: Record<number, { name: string; symbol: string; cgId: string; explorer: string; rpc: string }> = {
-  1: { name: "Ethereum Mainnet", symbol: "ETH", cgId: "ethereum", explorer: "https://etherscan.io", rpc: "https://llamarpc.com" },
-  8453: { name: "Base Mainnet", symbol: "ETH", cgId: "ethereum", explorer: "https://basescan.org", rpc: "https://base.org" },
-  137: { name: "Polygon Mainnet", symbol: "POL", cgId: "matic-network", explorer: "https://polygonscan.com", rpc: "https://publicnode.com" },
-  42161: { name: "Arbitrum One", symbol: "ETH", cgId: "ethereum", explorer: "https://arbiscan.io", rpc: "https://arbitrum.io" },
-  10: { name: "Optimism", symbol: "ETH", cgId: "ethereum", explorer: "https://etherscan.io", rpc: "https://optimism.io" },
-  56: { name: "BNB Smart Chain", symbol: "BNB", cgId: "binancecoin", explorer: "https://bscscan.com", rpc: "https://binance.org" },
+  1: { name: "Ethereum Mainnet", symbol: "ETH", cgId: "ethereum", explorer: "https://etherscan.io", rpc: "https://eth.llamarpc.com" },
+  8453: { name: "Base Mainnet", symbol: "ETH", cgId: "ethereum", explorer: "https://basescan.org", rpc: "https://mainnet.base.org" },
+  137: { name: "Polygon Mainnet", symbol: "POL", cgId: "matic-network", explorer: "https://polygonscan.com", rpc: "https://polygon-bor-rpc.publicnode.com" },
+  42161: { name: "Arbitrum One", symbol: "ETH", cgId: "ethereum", explorer: "https://arbiscan.io", rpc: "https://arb1.arbitrum.io/rpc" },
+  10: { name: "Optimism", symbol: "ETH", cgId: "ethereum", explorer: "https://etherscan.io", rpc: "https://mainnet.optimism.io" },
+  56: { name: "BNB Smart Chain", symbol: "BNB", cgId: "binancecoin", explorer: "https://bscscan.com", rpc: "https://bsc-dataseed.binance.org" },
 };
 
 const MULTI_CHAIN_TOKENS: Array<{
@@ -263,10 +263,23 @@ export async function scanLiveMultiChainPortfolio(address: string, activeChainId
 export async function refreshSavedPortfolioOnly(): Promise<Web3LiveProfile | null> {
   const existing = getSavedWeb3Session();
   if (!existing) return null;
-  const portfolio = await scanLiveMultiChainPortfolio(existing.address, existing.chainId);
-  const primary = portfolio.holdings.find((h) => h.chainId === existing.chainId && h.isNative);
+  let liveChainId = existing.chainId;
+  try {
+    const winEth = (window as unknown as { ethereum?: Eip1193Provider }).ethereum;
+    if (winEth) {
+      const hexCid = (await winEth.request({ method: "eth_chainId" })) as string;
+      const parsed = parseInt(hexCid, 16);
+      if (!Number.isNaN(parsed) && parsed > 0) liveChainId = parsed;
+    }
+  } catch {}
+  const cMeta = CHAIN_META[liveChainId];
+  const portfolio = await scanLiveMultiChainPortfolio(existing.address, liveChainId);
+  const primary = portfolio.holdings.find((h) => h.chainId === liveChainId && h.isNative) || portfolio.holdings.find((h) => h.isNative);
   const updated: Web3LiveProfile = {
     ...existing,
+    chainId: liveChainId,
+    chainName: cMeta ? cMeta.name : existing.chainName,
+    nativeSymbol: cMeta ? cMeta.symbol : existing.nativeSymbol,
     balanceFormatted: primary ? primary.balanceFormatted : existing.balanceFormatted,
     totalUsd: portfolio.totalUsd,
     totalIls: portfolio.totalIls,

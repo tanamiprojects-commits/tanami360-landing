@@ -1,5 +1,6 @@
 "use client";
 import { Web3IdentityCard } from "@/components/tanami/Web3IdentityCard";
+import { BrandShareSealCard } from "@/components/tanami/BrandShareSealCard";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -452,6 +453,17 @@ export function UserDashboard() {
           onSyncSavedMessages={(items) => {
             syncToCloud(tasks, scratchpad, { savedMessages: items });
           }}
+        />
+
+                <BrandShareSealCard
+          variant="badge"
+          compact={true}
+          title="תג יוצר מאומת — Tanami360 Studio"
+          subtitle="סביבת עבודה פרטית מוצפנת 100% בדפדפן (Zero-Upload Architecture)"
+          verificationId="T360-MEMBER-VERIFIED"
+          scoreLabel="פעיל ומאובטח"
+          shareUrl="https://tanami360.com"
+          shareMessage="אני עובד בסביבת הכלים החכמים והמאובטחים של Tanami360 Studio — עיבוד מסמכים ו-AI 100% בדפדפן ללא העלאה לשרת!"
         />
 
         <SocialProofHub compact={true} />

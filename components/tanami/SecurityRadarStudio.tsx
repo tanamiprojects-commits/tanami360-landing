@@ -17,6 +17,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { playSensoryCue } from "@/lib/tanami/sensory-engine";
+import { BrandShareSealCard } from "@/components/tanami/BrandShareSealCard";
 import type { SecurityInspectReport } from "@/app/api/security/inspect/route";
 
 export type ScanModeId = "full-shield" | "xss-injection" | "privacy-ssl" | "api-cors";
@@ -393,6 +394,16 @@ export default function SecurityRadarStudio({ initialUrl = "https://www.tanami36
               <strong className="text-slate-200">שקיפות ומתודולוגיית בדיקה:</strong> {report.disclaimerHe}
             </div>
           )}
+          <BrandShareSealCard
+            variant="quality"
+            title={`תעודת אבטחה מאומתת — ציון ${report.grade} (${report.score}/100)`}
+            subtitle={`הכתובת ${report.finalUrl} נסרקה ואומתה ברדאר האבטחה של Tanami360 Studio`}
+            verificationId={`SEC-${report.grade}-${report.score}-${new Date(report.scannedAt).getTime().toString(36).toUpperCase()}`}
+            scoreLabel={`${report.grade} (${report.score}/100)`}
+            shareUrl={`https://tanami360.com{encodeURIComponent(report.finalUrl)}`}
+            shareMessage={`סרקתי את האתר ${report.finalUrl} ברדאר האבטחה של Tanami360 וקיבלתי ציון ${report.grade} (${report.score}/100)!`}
+            onDownloadCertificate={downloadCertificatePng}
+          />
         </div>
       )}
     </div>

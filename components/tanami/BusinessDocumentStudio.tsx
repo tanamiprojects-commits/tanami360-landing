@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { FileText, Plus, Trash2, Printer, CheckCircle2, Building } from "lucide-react";
 import { recordToolUsage } from "@/lib/tanami/usage-and-billing";
+import { BrandShareSealCard } from "@/components/tanami/BrandShareSealCard";
 
 interface LineItem {
   id: string;
@@ -125,6 +126,17 @@ export default function BusinessDocumentStudio() {
           <Printer className="w-4 h-4" /> הפק ושמור כ-PDF / הדפס
         </button>
         {savedNotice && <p className="text-xs text-emerald-400 flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5" /> המסמך תועד בהיסטוריית השימוש האישית.</p>}
+        <BrandShareSealCard
+          variant="document"
+          compact={true}
+          title={`${titleMap[docType]} #${docNumber}`}
+          subtitle={`הופק עבור ${clientName || "לקוח"} • סה״כ ₪${grandTotal.toLocaleString()}`}
+          verificationId={`DOC-${docNumber}`}
+          scoreLabel={includeVat ? "כולל מע״מ" : "עוסק פטור"}
+          shareUrl="https://tanami360.com"
+          shareMessage={`הפקתי ${titleMap[docType]} (#${docNumber}) בסטודיו המסמכים העסקיים של Tanami360 Studio!`}
+          onDownloadCertificate={handleExport}
+        />
       </div>
 
       <div className="lg:col-span-7 rounded-3xl bg-white text-slate-900 p-8 shadow-2xl space-y-6">

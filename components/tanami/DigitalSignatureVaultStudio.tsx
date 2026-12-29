@@ -3,6 +3,7 @@ import React, { useRef, useState, useEffect } from "react";
 import { PDFDocument, rgb } from "pdf-lib";
 import { FileSignature, Upload, Download, Trash2, CheckCircle2, ShieldCheck, Eraser, FolderCheck } from "lucide-react";
 import { recordToolUsage } from "@/lib/tanami/usage-and-billing";
+import { BrandShareSealCard } from "@/components/tanami/BrandShareSealCard";
 
 interface SignedDocRecord {
   id: string;
@@ -267,6 +268,18 @@ export default function DigitalSignatureVaultStudio() {
           </div>
         )}
       </div>
+
+      {vaultDocs.length > 0 && (
+        <BrandShareSealCard
+          variant="document"
+          title={`חותמת אימות קריפטוגרפית — ${vaultDocs[0].fileName}`}
+          subtitle={`נחתם דיגיטלית בדפדפן על ידי ${vaultDocs[0].signerName} בתאריך ${vaultDocs[0].signedAt}`}
+          verificationId={`SIG-${vaultDocs[0].hashShort}`}
+          scoreLabel="SHA-256 מאומת"
+          shareUrl="https://tanami360.com"
+          shareMessage={`חתמתי ואימתתי קריפטוגרפית (SHA-256) את המסמך "${vaultDocs[0].fileName}" בכספת החתימה של Tanami360 Studio!`}
+        />
+      )}
     </div>
   );
 }

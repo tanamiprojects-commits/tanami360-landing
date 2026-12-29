@@ -29,8 +29,6 @@ export function proxy(request: NextRequest) {
     return new NextResponse(null, { status: 204, headers: preflightHeaders });
   }
 
-  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
-
   const cspHeader = [
     "default-src 'self'",
     "base-uri 'self'",
@@ -38,7 +36,7 @@ export function proxy(request: NextRequest) {
     "frame-ancestors 'self'",
     "form-action 'self'",
     "upgrade-insecure-requests",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://googletagmanager.com https://google-analytics.com`,
+    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://googletagmanager.com https://googletagmanager.com https://google-analytics.com https://google-analytics.com",
     "style-src 'self' 'unsafe-inline' https://googleapis.com",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data: https: https://gstatic.com",
@@ -48,7 +46,6 @@ export function proxy(request: NextRequest) {
   ].join("; ");
 
   const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", cspHeader);
 
   const response = NextResponse.next({

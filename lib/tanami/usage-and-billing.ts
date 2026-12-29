@@ -235,7 +235,7 @@ export function buildTranzilaDirectUrl(
     params.set("exempt_dealer", "1");
   }
   const tranzilaHost = "https://tranzila.com";
-  return tranzilaHost + encodeURIComponent(terminal) + "/iframenew.php?" + params.toString();
+  return tranzilaHost + "/" + encodeURIComponent(terminal) + "/iframenew.php?" + params.toString();
 }
 
 export function resolveProviderCheckoutUrl(

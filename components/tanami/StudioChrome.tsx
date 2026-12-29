@@ -84,9 +84,9 @@ export function StudioTopBar() {
           <Link href="/smartform" onClick={() => playSensoryCue("click")} className="px-2.5 py-1.5 rounded-lg text-sky-300 hover:text-sky-200 font-semibold transition">טפסים וחתימה</Link>
           <Link href="/tools/message-studio" onClick={() => playSensoryCue("click")} className="px-2.5 py-1.5 rounded-lg text-amber-300 hover:text-amber-200 font-semibold transition">מחולל מסרים</Link>
           <Link href="/proofcraft" onClick={() => playSensoryCue("click")} className="px-2.5 py-1.5 rounded-lg text-emerald-300 hover:text-emerald-200 font-semibold transition">כספת AI</Link>
-          <Link href="/flow" onClick={() => playSensoryCue("click")} className="px-2.5 py-1.5 rounded-lg bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 border border-amber-500/30 font-extrabold transition">60 שנ׳ פנאי</Link>
+          <Link href="/flow" onClick={() => playSensoryCue("click")} className="whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-l from-amber-500/20 via-orange-500/15 to-indigo-500/20 hover:from-amber-500/30 hover:to-indigo-500/30 text-amber-200 border border-amber-400/50 shadow-[0_0_16px_rgba(245,158,11,0.2)] font-extrabold transition"><span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" /><span>60 שניות פנאי</span></Link>
           <Link href="/pricing" onClick={() => playSensoryCue("click")} className="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white transition">מסלולים</Link>
-          <Link href="/dashboard" onClick={() => playSensoryCue("click")} className="px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition">אזור אישי</Link>
+          <Link href="/dashboard" onClick={() => playSensoryCue("click")} className="whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-l from-sky-500/20 to-emerald-500/20 hover:from-sky-500/30 hover:to-emerald-500/30 text-sky-100 border border-sky-400/50 shadow-[0_0_16px_rgba(56,189,248,0.2)] font-extrabold transition"><span className="w-1.5 h-1.5 rounded-full bg-sky-400" /><span>אזור אישי</span></Link>
           <Web3IdentityCard compact={true} />
           
 

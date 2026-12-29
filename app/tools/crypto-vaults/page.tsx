@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import CryptoVaultsManager from "@/components/tanami/CryptoVaultsManager";
+import { Web3LeisureLab } from "@/components/tanami/Web3LeisureLab";
 import { DEFAULT_CRYPTO_CONFIG, type CryptoPaymentConfig } from "@/lib/tanami/crypto-vaults-engine";
 
 export default function CryptoVaultsPage() {
@@ -44,6 +45,7 @@ export default function CryptoVaultsPage() {
 
         <div className="mb-8 overflow-hidden rounded-3xl border border-indigo-500/30 shadow-2xl"><img src="/images/studio/crypto-vaults-hero.jpg" alt="Tanami360 6 Crypto Vaults Web3" className="w-full h-56 sm:h-72 object-cover object-left" /></div>
         <CryptoVaultsManager vaults={cryptoCfg.vaults} acceptedTokens={cryptoCfg.acceptedTokens} />
+        <Web3LeisureLab mode="vaults" />
       </div>
     </main>
   );

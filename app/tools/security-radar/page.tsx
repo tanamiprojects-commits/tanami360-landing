@@ -17,7 +17,7 @@ export default function SecurityRadarPage() {
             Tanami360 Security Radar — סורק אבטחה חי לכל אתר
           </h1>
           <p className="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
-            הזן כל כתובת URL ברשת או בחר עמוד מתוך המותג כדי לבדוק 7 שכבות הגנה קריטיות בשפה ברורה ופשוטה, ולקבל תעודת אבטחה רשמית להורדה ולשיתוף.
+            הזן כל כתובת URL ברשת או בחר עמוד מתוך המותג כדי לבדוק 8 שכבות הגנה קריטיות בשפה ברורה ופשוטה, ולקבל תעודת אבטחה רשמית להורדה ולשיתוף.
           </p>
         </div>
         <SecurityRadarStudio />

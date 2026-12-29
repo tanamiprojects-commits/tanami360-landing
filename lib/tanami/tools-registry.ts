@@ -41,7 +41,7 @@ export const TANAMI_TOOLS: TanamiToolItem[] = [
     title: "Tanami360 Security Radar — סורק אבטחת אתרים חי (A+)",
     shortTitle: "סורק אבטחת אתרים A+",
     description: "בדיקת אבטחה חיה בזמן אמת לכל כתובת URL ברשת או לכל עמוד במותג, כולל הסבר בעברית פשוטה ותעודת אימות להורדה.",
-    longDescription: "מנוע סריקת אבטחת מידע בזמן אמת מבית Tanami360 Studio: בודק 7 שכבות הגנה קריטיות (CSP, HSTS, Anti-Clickjacking, nosniff, Privacy ו-CORS) ומפיק תעודת אימות מעוצבת לשיתוף.",
+    longDescription: "מנוע סריקת אבטחת מידע בזמן אמת מבית Tanami360 Studio: בודק 8 שכבות הגנה קריטיות (CSP, HSTS, Anti-Clickjacking, nosniff, Privacy, COOP ו-CORS) ומפיק תעודת אימות מעוצבת לשיתוף.",
     category: "ai-platforms",
     categoryLabel: "פלטפורמות AI של הסטודיו",
     badge: "חדש",

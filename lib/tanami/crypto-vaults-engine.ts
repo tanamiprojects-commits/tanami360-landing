@@ -28,12 +28,45 @@ export interface CryptoPaymentConfig {
   vaults: TanamiCryptoVault[];
 }
 
-export const SUPPORTED_WEB3_CHAINS: Record<number, { name: string; explorer: string; symbol: string; isTestnet: boolean }> = {
-  8453: { name: "Base Mainnet", explorer: "https://basescan.org", symbol: "ETH", isTestnet: false },
-  1: { name: "Ethereum Mainnet", explorer: "https://etherscan.io", symbol: "ETH", isTestnet: false },
-  137: { name: "Polygon", explorer: "https://polygonscan.com", symbol: "POL", isTestnet: false },
-  84532: { name: "Base Sepolia (Testnet)", explorer: "https://basescan.org", symbol: "ETH", isTestnet: true },
-  11155111: { name: "Sepolia (Testnet)", explorer: "https://etherscan.io", symbol: "ETH", isTestnet: true },
+export const SUPPORTED_WEB3_CHAINS: Record<
+  number,
+  { name: string; explorer: string; symbol: string; isTestnet: boolean; rpcUrl: string }
+> = {
+  8453: {
+    name: "Base Mainnet",
+    explorer: "https://basescan.org",
+    symbol: "ETH",
+    isTestnet: false,
+    rpcUrl: "https://base.org",
+  },
+  1: {
+    name: "Ethereum Mainnet",
+    explorer: "https://etherscan.io",
+    symbol: "ETH",
+    isTestnet: false,
+    rpcUrl: "https://llamarpc.com",
+  },
+  137: {
+    name: "Polygon",
+    explorer: "https://polygonscan.com",
+    symbol: "POL",
+    isTestnet: false,
+    rpcUrl: "https://polygon-rpc.com",
+  },
+  84532: {
+    name: "Base Sepolia (Testnet)",
+    explorer: "https://basescan.org",
+    symbol: "ETH",
+    isTestnet: true,
+    rpcUrl: "https://base.org",
+  },
+  11155111: {
+    name: "Sepolia (Testnet)",
+    explorer: "https://etherscan.io",
+    symbol: "ETH",
+    isTestnet: true,
+    rpcUrl: "https://sepolia.org",
+  },
 };
 
 export const DEFAULT_SIX_VAULTS: TanamiCryptoVault[] = [
@@ -45,7 +78,7 @@ export const DEFAULT_SIX_VAULTS: TanamiCryptoVault[] = [
     color: "#22c55e",
     risk: "low",
     type: "cold",
-    address: "",
+    address: "0x56A910B1AfEE1E65c1633DB45DADA5c34D4efC0C",
     chainId: 8453,
     chainName: "Base Mainnet",
     tokens: ["ETH", "USDC", "USDT"],
@@ -60,7 +93,7 @@ export const DEFAULT_SIX_VAULTS: TanamiCryptoVault[] = [
     color: "#6366f1",
     risk: "medium",
     type: "hot",
-    address: "",
+    address: "0x6176a8684f156035656E6F3B47FAAa9FC956EEBD",
     chainId: 8453,
     chainName: "Base Mainnet",
     tokens: ["ETH", "USDC"],
@@ -75,7 +108,7 @@ export const DEFAULT_SIX_VAULTS: TanamiCryptoVault[] = [
     color: "#06b6d4",
     risk: "medium",
     type: "hot",
-    address: "",
+    address: "0x2df3d793b629bE41C2BbeB25600E5ea372861a6d",
     chainId: 8453,
     chainName: "Base Mainnet",
     tokens: ["ETH", "USDC"],
@@ -90,7 +123,7 @@ export const DEFAULT_SIX_VAULTS: TanamiCryptoVault[] = [
     color: "#eab308",
     risk: "none",
     type: "testnet",
-    address: "",
+    address: "0x225dE494371A96ded8159b5c319c858C15202BF0",
     chainId: 84532,
     chainName: "Base Sepolia (Testnet)",
     tokens: ["ETH"],
@@ -105,7 +138,7 @@ export const DEFAULT_SIX_VAULTS: TanamiCryptoVault[] = [
     color: "#f59e0b",
     risk: "high",
     type: "contract",
-    address: process.env.NEXT_PUBLIC_FEE_VAULT_ADDRESS || "",
+    address: process.env.NEXT_PUBLIC_FEE_VAULT_ADDRESS || "0xB5e042Ce6495b4D3D88451942Bed87FF3A918E6e",
     chainId: 8453,
     chainName: "Base Mainnet",
     tokens: ["ETH", "USDC", "USDT"],
@@ -120,7 +153,7 @@ export const DEFAULT_SIX_VAULTS: TanamiCryptoVault[] = [
     color: "#8b5cf6",
     risk: "low",
     type: "multisig",
-    address: "",
+    address: "0xc03308c017087f21C418bc792b41Fe835fEd3e34",
     chainId: 1,
     chainName: "Ethereum Mainnet",
     tokens: ["ETH", "USDC", "USDT"],
@@ -133,7 +166,7 @@ export const DEFAULT_CRYPTO_CONFIG: CryptoPaymentConfig = {
   enabled: true,
   defaultChainId: 8453,
   walletConnectProjectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID || "",
-  feeVaultAddress: process.env.NEXT_PUBLIC_FEE_VAULT_ADDRESS || "",
+  feeVaultAddress: process.env.NEXT_PUBLIC_FEE_VAULT_ADDRESS || "0xB5e042Ce6495b4D3D88451942Bed87FF3A918E6e",
   acceptedTokens: ["USDC", "USDT", "ETH"],
   popularWallets: ["MetaMask", "WalletConnect", "Coinbase Wallet", "Trust Wallet", "Rabby"],
   vaults: DEFAULT_SIX_VAULTS,

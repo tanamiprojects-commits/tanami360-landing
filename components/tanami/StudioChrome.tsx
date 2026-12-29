@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { TanamiToolItem } from "@/lib/tanami/tools-registry";
 import SecurityRadarStudio from "@/components/tanami/SecurityRadarStudio";
+import { LivePulseTicker } from "@/components/tanami/LiveBrandPublicWidgets";
 import {
   SensoryProfile,
   getSavedSensoryProfile,
@@ -131,6 +132,7 @@ export function StudioTopBar() {
         </nav>
       </div>
     </header>
+      <LivePulseTicker />
 
       {radarDrawerOpen && (
         <div dir="rtl" className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md overflow-y-auto p-4 sm:p-6">

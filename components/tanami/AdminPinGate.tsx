@@ -26,6 +26,7 @@ export default function AdminPinGate({ children }: { children: React.ReactNode }
           if (json.payload.crmList) localStorage.setItem("tanami_admin_crm", JSON.stringify(json.payload.crmList));
           if (json.payload.quotes) localStorage.setItem("tanami_admin_quotes", JSON.stringify(json.payload.quotes));
           if (json.payload.logs) localStorage.setItem("tanami_admin_mkt_logs", JSON.stringify(json.payload.logs)); if (json.payload.opsChecks) localStorage.setItem("tanami_admin_ops_checks", JSON.stringify(json.payload.opsChecks)); if (json.payload.rightsDocs) localStorage.setItem("tanami_admin_rights_docs", JSON.stringify(json.payload.rightsDocs)); if (json.payload.ledger) localStorage.setItem("tanami_admin_ledger", JSON.stringify(json.payload.ledger)); if (json.payload.qualityAudit) localStorage.setItem("tanami_admin_quality_audit", JSON.stringify(json.payload.qualityAudit));
+          if (json.payload.liveBrandHub) localStorage.setItem("tanami_live_brand_hub", JSON.stringify(json.payload.liveBrandHub));
         }
         if (Array.isArray(json.inboundLeads)) {
           localStorage.setItem("tanami_admin_inbound_leads", JSON.stringify(json.inboundLeads));
@@ -44,6 +45,7 @@ export default function AdminPinGate({ children }: { children: React.ReactNode }
         crmList: JSON.parse(localStorage.getItem("tanami_admin_crm") || "[]"),
         quotes: JSON.parse(localStorage.getItem("tanami_admin_quotes") || "[]"),
         logs: JSON.parse(localStorage.getItem("tanami_admin_mkt_logs") || "[]"), opsChecks: JSON.parse(localStorage.getItem("tanami_admin_ops_checks") || "{}"), rightsDocs: JSON.parse(localStorage.getItem("tanami_admin_rights_docs") || "{}"), ledger: JSON.parse(localStorage.getItem("tanami_admin_ledger") || "[]"), qualityAudit: JSON.parse(localStorage.getItem("tanami_admin_quality_audit") || "{}"),
+        liveBrandHub: JSON.parse(localStorage.getItem("tanami_live_brand_hub") || "null"),
       };
       const res = await fetch("/api/admin/sync", {
         method: "POST",

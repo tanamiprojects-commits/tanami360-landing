@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { BookOpen, ArrowLeft, ShieldCheck, FileText } from "lucide-react";
 import { StudioTopBar, StudioLegalFooter } from "@/components/tanami/StudioChrome";
+import { LiveBrandFeedAndCommunity } from "@/components/tanami/LiveBrandPublicWidgets";
 
 interface SeoGuide {
   id: string;
@@ -97,6 +98,7 @@ export default function GuidesPage() {
           ))}
         </div>
       </main>
+      <LiveBrandFeedAndCommunity placement="guides-hub" />
       <StudioLegalFooter />
     </div>
   );

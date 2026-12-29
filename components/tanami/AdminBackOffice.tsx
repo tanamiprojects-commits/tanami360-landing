@@ -6,6 +6,7 @@ import AdminUserGovernanceHub from "@/components/tanami/AdminUserGovernanceHub";
 import SmartBackupStudio from "@/components/tanami/SmartBackupStudio";
 import SmartMessageStudio from "@/components/tanami/SmartMessageStudio";
 import QualityRadarStudio from "@/components/tanami/QualityRadarStudio";
+import LiveBrandHubAdmin from "@/components/tanami/LiveBrandHubAdmin";
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { Users, FileText, Wrench, Download, Plus, Trash2, Printer, Shield, ArrowRight } from "lucide-react";
@@ -37,7 +38,8 @@ export interface QuoteRecord {
 }
 
 export default function AdminBackOffice() {
-  const [tab, setTab] = useState<"os" | "quality" | "users" | "crm" | "quotes" | "ledger" | "rights" | "marketing" | "tools" | "ops" | "trust" | "flow" | "backup">("os");
+  const [tab, setTab] = useState<"os" | "livehub" | "quality" | "users" | "crm" | "quotes" | "ledger" | "rights" | "marketing" | "tools" | "ops" | "trust" | "flow" | "backup">("os");
+  const [operatorMode, setOperatorMode] = useState(false);
   const [crmList, setCrmList] = useState<CrmRecord[]>([]);
   const [quotes, setQuotes] = useState<QuoteRecord[]>([]);
   const [telemetry, setTelemetry] = useState<Record<string, number | string>>({});
@@ -145,9 +147,22 @@ export default function AdminBackOffice() {
               <p className="text-xs text-slate-400">ניהול קשרים אישי ועסקי, הצעות מחיר, אנליטיקת כלים וגיבויים</p>
             </div>
           </div>
-          <Link href="/tools" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm text-sky-300 font-semibold">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const next = !operatorMode;
+                setOperatorMode(next);
+                if (next) setTab("livehub");
+              }}
+              className={`px-3.5 py-2 rounded-xl text-xs font-extrabold border transition ${operatorMode ? "bg-emerald-600 border-emerald-400 text-white" : "bg-slate-900 border-slate-700 text-emerald-300 hover:border-emerald-500/50"}`}
+            >
+              {operatorMode ? "מצב עורך תוכן פעיל (חזור למנהל מלא)" : "מצב עורך תוכן (לבן / צוות)"}
+            </button>
+            <Link href="/tools" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm text-sky-300 font-semibold">
             <ArrowRight className="w-4 h-4" /> חזרה לאולר הכלים
-          </Link>
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -157,7 +172,7 @@ export default function AdminBackOffice() {
             <button
               type="button"
               onClick={() => setTab("os")}
-              className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition ${tab === "os" || tab === "ops" || tab === "quality" ? "bg-gradient-to-l from-sky-500 to-indigo-600 text-white shadow-lg" : "bg-slate-950 text-sky-300 border border-slate-800 hover:border-sky-500/40"}`}
+              className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition ${tab === "os" || tab === "livehub" || tab === "ops" || tab === "quality" ? "bg-gradient-to-l from-sky-500 to-indigo-600 text-white shadow-lg" : "bg-slate-950 text-sky-300 border border-slate-800 hover:border-sky-500/40"}`}
             >
               1. מרכז פיקוד ו-Workspace OS
             </button>
@@ -185,9 +200,10 @@ export default function AdminBackOffice() {
           </div>
 
           <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-800/80">
-            {(tab === "os" || tab === "ops" || tab === "quality") && (
+            {(tab === "os" || tab === "livehub" || tab === "ops" || tab === "quality") && (
               <>
                 <button onClick={() => setTab("os")} className={`px-3.5 py-1.5 rounded-lg text-xs font-bold ${tab === "os" ? "bg-sky-600 text-white" : "bg-slate-950 text-slate-300 border border-slate-800"}`}>שולחן עבודה ראשי (OS)</button>
+                <button onClick={() => setTab("livehub")} className={`px-3.5 py-1.5 rounded-lg text-xs font-bold ${tab === "livehub" ? "bg-emerald-600 text-white" : "bg-slate-950 text-emerald-300 border border-emerald-500/40"}`}>תוכן חי, חדשות ו-API חיצוניים</button>
                 <button onClick={() => setTab("ops")} className={`px-3.5 py-1.5 rounded-lg text-xs font-bold ${tab === "ops" ? "bg-indigo-600 text-white" : "bg-slate-950 text-slate-300 border border-slate-800"}`}>תחזוקה ובקרת מותג</button>
                 <button onClick={() => setTab("quality")} className={`px-3.5 py-1.5 rounded-lg text-xs font-bold ${tab === "quality" ? "bg-emerald-600 text-white" : "bg-slate-950 text-emerald-300 border border-slate-800"}`}>רדאר איכות ו-E2E (כל הדפים)</button>
               </>
@@ -215,7 +231,8 @@ export default function AdminBackOffice() {
           </div>
         </div>
 
-        {tab === "os" && <CommandCenterOS />}
+        {tab === "os" && !operatorMode && <CommandCenterOS />}
+        {(tab === "livehub" || operatorMode) && <LiveBrandHubAdmin operatorMode={operatorMode} />}
         {tab === "quality" && <QualityRadarStudio mode="admin" />}
         {tab === "users" && <AdminUserGovernanceHub />}
         {tab === "crm" && (

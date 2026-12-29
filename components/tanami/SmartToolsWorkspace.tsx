@@ -301,6 +301,7 @@ export default function SmartToolsWorkspace({ initialSlug }: { initialSlug?: str
         </div>
       </main>
       <BrandAuthoritySection />
+      <LiveBrandFeedAndCommunity placement="home-feed" />
       <SocialProofHub />
       <StudioLegalFooter />
       <MobileBottomDock activeCat={cat} onSelectCat={setCat} />

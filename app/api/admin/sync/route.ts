@@ -45,6 +45,7 @@ export async function POST(req: Request) {
     reviews: approvedReviews,
     monetization: payload.monetizationConfig || null,
     guides: Array.isArray(payload.seoGuides) ? payload.seoGuides : [],
+    liveBrandHub: payload.liveBrandHub || null,
   };
 
   await auth.supabase

@@ -32,11 +32,12 @@ export async function GET() {
         reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
         monetization: parsed.monetization || null,
         guides: Array.isArray(parsed.guides) ? parsed.guides : [],
+        liveBrandHub: parsed.liveBrandHub || null,
       },
       { headers }
     );
   } catch {
-    return NextResponse.json({ reviews: [], monetization: null, guides: [] }, { headers });
+    return NextResponse.json({ reviews: [], monetization: null, guides: [], liveBrandHub: null }, { headers });
   }
 }
 

@@ -262,7 +262,7 @@ export function resolveProviderCheckoutUrl(
       return buildTranzilaDirectUrl(config, config.oneTimeAllAccessIls, config.planName + " (גישה קבועה)", false);
     }
   }
-  return (config.checkoutUrl || "").trim();
+  return (config.checkoutUrl || config.monthlyCheckoutUrl || config.oneTimeCheckoutUrl || "").trim();
 }
 
 const HISTORY_STORAGE_KEY = "tanami_user_usage_history_v1";

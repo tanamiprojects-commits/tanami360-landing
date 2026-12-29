@@ -35,7 +35,7 @@ export function Web3IdentityCard({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    setSession(getSavedWeb3Session());
+    const saved = getSavedWeb3Session(); setSession(saved); if (saved) { refreshSavedPortfolioOnly().then((u) => { if (u) setSession(u); }); }
     setProviders(initWalletDiscovery());
     const t = setTimeout(() => setProviders(initWalletDiscovery()), 450);
     const onChange = (e: Event) => {

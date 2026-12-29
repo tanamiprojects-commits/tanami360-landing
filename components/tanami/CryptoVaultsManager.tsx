@@ -61,6 +61,7 @@ export default function CryptoVaultsManager({
   const [account, setAccount] = useState<string | null>(null);
   const [walletLabel, setWalletLabel] = useState<string>("Web3 Wallet");
   const [chainId, setChainId] = useState<number | null>(null);
+  const [web3Prof, setWeb3Prof] = useState<Web3LiveProfile | null>(null);
   const [balances, setBalances] = useState<{ ETH: string; USDC: string; USDT: string }>({
     ETH: "0.0000",
     USDC: "0.00",
@@ -264,7 +265,8 @@ export default function CryptoVaultsManager({
     }
   };
   const disconnectWallet = () => {
-    setAccount(null);
+    setWeb3Prof(null);
+        setAccount(null);
     setChainId(null);
     setBalances({ ETH: "0.0000", USDC: "0.00", USDT: "0.00" });
     setWalletError(null);
@@ -286,12 +288,14 @@ export default function CryptoVaultsManager({
   useEffect(() => {
     const applyProfile = (prof: Web3LiveProfile | null) => {
       if (prof?.address) {
+        setWeb3Prof(prof);
         setAccount(prof.address);
         setWalletLabel(prof.walletName || "Web3 Wallet");
         setChainId(prof.chainId || 1);
         const eth = getEth();
         if (eth) refreshWalletState(eth, prof.address);
       } else {
+        setWeb3Prof(null);
         setAccount(null);
       }
     };
@@ -397,13 +401,26 @@ export default function CryptoVaultsManager({
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {vault.tokens.map((t) => (<span key={t} className="rounded-md bg-indigo-500/10 px-2 py-0.5 text-[11px] font-mono text-indigo-300 border border-indigo-500/20">{t}</span>))}
                 </div>
-                {liveBal && (
-                  <div className="mt-3 rounded-xl bg-slate-950/90 border border-slate-800 px-3 py-2 flex items-center justify-between text-[11px] font-mono" dir="ltr">
-                    <span className="text-emerald-300 font-bold">{liveBal.eth} {chain?.symbol || "ETH"}</span>
-                    {vault.tokens.includes("USDC") && <span className="text-sky-300">{liveBal.usdc} USDC</span>}
-                    {vault.tokens.includes("USDT") && <span className="text-teal-300">{liveBal.usdt} USDT</span>}
-                  </div>
-                )}
+                {(() => {
+                  const chainHoldings = (web3Prof?.holdings || []).filter((h) => h.chainId === vault.chainId || vault.tokens.includes(h.symbol));
+                  const vaultUsd = chainHoldings.reduce((s, h) => s + h.valueUsd, 0);
+                  if (!liveBal && chainHoldings.length === 0) return null;
+                  return (
+                    <div className="mt-3 rounded-xl bg-slate-950/90 border border-emerald-500/25 px-3 py-2 space-y-1 text-[11px] font-mono" dir="ltr">
+                      <div className="flex items-center justify-between">
+                        <span className="text-amber-300 font-extrabold">${vaultUsd.toFixed(2)}</span>
+                        <span className="text-emerald-300 font-bold">{liveBal ? `${liveBal.eth} ${chain?.symbol || "ETH"}` : ""}</span>
+                      </div>
+                      {chainHoldings.length > 0 && (
+                        <div className="flex flex-wrap gap-2 text-[10px] text-sky-300 pt-0.5 border-t border-slate-800/80">
+                          {chainHoldings.slice(0, 3).map((ch, idx) => (
+                            <span key={idx}>{ch.balanceFormatted} {ch.symbol}</span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
               <div className="pt-3 border-t border-slate-800/80 space-y-3">
                 <div className="flex items-center justify-between gap-2">

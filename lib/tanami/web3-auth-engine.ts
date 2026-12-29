@@ -51,12 +51,13 @@ export interface Eip1193Provider {
 
 const STORAGE_KEY = "tanami_web3_session_v1";
 
-const CHAIN_META: Record<number, { name: string; symbol: string; explorer: string; rpc: string }> = {
-  1: { name: "Ethereum Mainnet", symbol: "ETH", explorer: "https://etherscan.io", rpc: "https://cloudflare-eth.com" },
-  8453: { name: "Base Mainnet", symbol: "ETH", explorer: "https://basescan.org", rpc: "https://base.org" },
-  137: { name: "Polygon Mainnet", symbol: "POL", explorer: "https://polygonscan.com", rpc: "https://polygon-rpc.com" },
-  84532: { name: "Base Sepolia (Testnet)", symbol: "ETH", explorer: "https://basescan.org", rpc: "https://base.org" },
-  11155111: { name: "Sepolia Testnet", symbol: "ETH", explorer: "https://etherscan.io", rpc: "https://sepolia.org" },
+const CHAIN_META: Record<number, { name: string; symbol: string; cgId: string; explorer: string; rpc: string }> = {
+  1: { name: "Ethereum Mainnet", symbol: "ETH", cgId: "ethereum", explorer: "https://etherscan.io", rpc: "https://llamarpc.com" },
+  8453: { name: "Base Mainnet", symbol: "ETH", cgId: "ethereum", explorer: "https://basescan.org", rpc: "https://base.org" },
+  137: { name: "Polygon Mainnet", symbol: "POL", cgId: "matic-network", explorer: "https://polygonscan.com", rpc: "https://publicnode.com" },
+  42161: { name: "Arbitrum One", symbol: "ETH", cgId: "ethereum", explorer: "https://arbiscan.io", rpc: "https://arbitrum.io" },
+  10: { name: "Optimism", symbol: "ETH", cgId: "ethereum", explorer: "https://etherscan.io", rpc: "https://optimism.io" },
+  56: { name: "BNB Smart Chain", symbol: "BNB", cgId: "binancecoin", explorer: "https://bscscan.com", rpc: "https://binance.org" },
 };
 
 const MULTI_CHAIN_TOKENS: Array<{
@@ -147,7 +148,7 @@ async function fetchLivePricesAndIls(): Promise<{ pricesUsd: Record<string, numb
     "usd-coin": 1,
     tether: 1,
     dai: 1,
-    "wrapped-bitcoin": 94000,
+    "wrapped-bitcoin": 94000, binancecoin: 620,
   };
   let usdToIls = 3.65;
   try {
@@ -191,7 +192,7 @@ export async function scanLiveMultiChainPortfolio(address: string, activeChainId
   const paddedOwner = address.toLowerCase().replace(/^0x/, "").padStart(64, "0");
   const balanceOfData = "0x70a08231" + paddedOwner;
 
-  const chainsToScan = Array.from(new Set([activeChainId, 1, 8453, 137])).filter((id) => Boolean(CHAIN_META[id]));
+  const chainsToScan = Array.from(new Set([activeChainId, 1, 8453, 137, 42161, 10, 56])).filter((id) => Boolean(CHAIN_META[id]));
 
   await Promise.all(
     chainsToScan.map(async (cid) => {
@@ -200,7 +201,7 @@ export async function scanLiveMultiChainPortfolio(address: string, activeChainId
       try {
         const nativeHex = await rpcJsonCall(cMeta.rpc, "eth_getBalance", [address, "latest"]);
         const bal = Number(BigInt(nativeHex || "0x0")) / 1e18;
-        const cgId = cMeta.symbol === "POL" ? "matic-network" : "ethereum";
+        const cgId = cMeta.cgId || "ethereum";
         const price = pricesUsd[cgId] || 0;
         const valUsd = bal * price;
         if (bal > 0 || cid === activeChainId) {

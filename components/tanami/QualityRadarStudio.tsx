@@ -74,14 +74,14 @@ export default function QualityRadarStudio({
       });
       const json = await res.json();
       if (!res.ok || !json.report) {
-        playSensoryCue("warning");
+        playSensoryCue("error");
         setError(json.error || "לא ניתן היה להשלים את הסריקה.");
       } else {
         setReport(json.report);
-        playSensoryCue(json.report.score >= 85 ? "success" : "warning");
+        playSensoryCue(json.report.score >= 85 ? "success" : "error");
       }
     } catch {
-      playSensoryCue("warning");
+      playSensoryCue("error");
       setError("שגיאת תקשורת בעת הפעלת הסורק.");
     } finally {
       setLoading(false);

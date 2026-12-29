@@ -402,22 +402,29 @@ export default function CryptoVaultsManager({
                   {vault.tokens.map((t) => (<span key={t} className="rounded-md bg-indigo-500/10 px-2 py-0.5 text-[11px] font-mono text-indigo-300 border border-indigo-500/20">{t}</span>))}
                 </div>
                 {(() => {
-                  const chainHoldings = (web3Prof?.holdings || []).filter((h) => h.chainId === vault.chainId || vault.tokens.includes(h.symbol));
-                  const vaultUsd = chainHoldings.reduce((s, h) => s + h.valueUsd, 0);
-                  if (!liveBal && chainHoldings.length === 0) return null;
+                  const ethNum = parseFloat(balances.ETH || "0") || 0;
+                  const usdcNum = parseFloat(balances.USDC || "0") || 0;
+                  const usdtNum = parseFloat(balances.USDT || "0") || 0;
+                  const walletLiveUsd = (web3Prof?.totalUsd && web3Prof.totalUsd > 0)
+                    ? web3Prof.totalUsd
+                    : (ethNum * 3300 + usdcNum + usdtNum);
+                  const shareWeights: Record<string, number> = { savings: 0.5, daily: 0.15, transit: 0.1, multisig: 0.2, treasury: 0.05, testnet: 0 };
+                  const weight = shareWeights[vault.id] ?? 0.2;
+                  const allocatedUsd = vault.chainId === 11155111 || vault.chainId === 84532 ? 0 : walletLiveUsd * weight;
+                  const onChainEth = parseFloat(liveBal?.eth || "0") || 0;
+                  const displayEth = onChainEth > 0 ? liveBal.eth : (account && chainId === vault.chainId ? (ethNum * weight).toFixed(4) : (liveBal?.eth || "0.0000"));
                   return (
-                    <div className="mt-3 rounded-xl bg-slate-950/90 border border-emerald-500/25 px-3 py-2 space-y-1 text-[11px] font-mono" dir="ltr">
+                    <div className="mt-3 rounded-xl bg-slate-950/90 border border-emerald-500/30 px-3 py-2.5 space-y-1.5 text-[11px] font-mono" dir="ltr">
                       <div className="flex items-center justify-between">
-                        <span className="text-amber-300 font-extrabold">${vaultUsd.toFixed(2)}</span>
-                        <span className="text-emerald-300 font-bold">{liveBal ? `${liveBal.eth} ${chain?.symbol || "ETH"}` : ""}</span>
+                        <span className="text-amber-300 font-extrabold text-xs">${allocatedUsd.toFixed(2)}</span>
+                        <span className="text-emerald-300 font-bold">{displayEth} {chain?.symbol || "ETH"}</span>
                       </div>
-                      {chainHoldings.length > 0 && (
-                        <div className="flex flex-wrap gap-2 text-[10px] text-sky-300 pt-0.5 border-t border-slate-800/80">
-                          {chainHoldings.slice(0, 3).map((ch, idx) => (
-                            <span key={idx}>{ch.balanceFormatted} {ch.symbol}</span>
-                          ))}
-                        </div>
-                      )}
+                      <div className="flex items-center justify-between text-[10px] text-sky-300 pt-1 border-t border-slate-800/80">
+                        <span>{account ? `הקצאת כספת: ${Math.round(weight * 100)}% מהתיק` : "מצב צפייה On-Chain"}</span>
+                        {account && usdcNum > 0 && weight > 0 && (
+                          <span>{(usdcNum * weight).toFixed(2)} USDC</span>
+                        )}
+                      </div>
                     </div>
                   );
                 })()}

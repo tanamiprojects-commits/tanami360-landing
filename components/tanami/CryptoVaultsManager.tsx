@@ -8,6 +8,8 @@ import { DEFAULT_SIX_VAULTS, SUPPORTED_WEB3_CHAINS, type TanamiCryptoVault } fro
 import { TANAMI_BRAND } from "@/lib/tanami/brand-config";
 import { Web3IdentityCard } from "@/components/tanami/Web3IdentityCard";
 import { getSavedWeb3Session, type Web3LiveProfile } from "@/lib/tanami/web3-auth-engine";
+import { VaultWealthStudio } from "@/components/tanami/VaultWealthStudio";
+import { appendVaultAuditEntry } from "@/lib/tanami/vault-strategy-engine";
 
 interface EthereumProvider {
   isMetaMask?: boolean;
@@ -76,7 +78,8 @@ export default function CryptoVaultsManager({
 
   const [actionTab, setActionTab] = useState<VaultActionTab>("send");
   const [selectedVaultId, setSelectedVaultId] = useState<string>(vaults[0]?.id || "savings");
-  const [sendAmount, setSendAmount] = useState<string>("0.01");
+  const [sendAmount, setSendAmount] = useState<string>("10");
+  const [sendToken, setSendToken] = useState<"ETH" | "USDC" | "USDT">("USDC");
   const [customRecipient, setCustomRecipient] = useState<string>("");
   const [sendingTx, setSendingTx] = useState(false);
   const [lastTxHash, setLastTxHash] = useState<string | null>(null);
@@ -250,12 +253,39 @@ export default function CryptoVaultsManager({
     }
     setSendingTx(true);
     try {
-      const weiHex = "0x" + BigInt(Math.floor(valNum * 1e18)).toString(16);
-      const txHash = (await eth.request({
-        method: "eth_sendTransaction",
-        params: [{ from: account, to: toAddr, value: weiHex }],
-      })) as string;
+      let txHash = "";
+      if (sendToken === "ETH") {
+        const ethQty = valNum / 3300;
+        const weiHex = "0x" + BigInt(Math.floor(ethQty * 1e18)).toString(16);
+        txHash = (await eth.request({
+          method: "eth_sendTransaction",
+          params: [{ from: account, to: toAddr, value: weiHex }],
+        })) as string;
+      } else {
+        const activeChain = chainId || 8453;
+        const tokenContract = ERC20_CONTRACTS[activeChain]?.[sendToken];
+        if (!tokenContract) {
+          setWalletError(`המטבע ${sendToken} אינו נתמך ברשת הנוכחית. החלף ל-Base Mainnet או Ethereum Mainnet.`);
+          setSendingTx(false);
+          return;
+        }
+        const cleanTo = toAddr.toLowerCase().replace(/^0x/, "").padStart(64, "0");
+        const unitsHex = BigInt(Math.floor(valNum * 1e6)).toString(16).padStart(64, "0");
+        const data = `0xa9059cbb${cleanTo}${unitsHex}`;
+        txHash = (await eth.request({
+          method: "eth_sendTransaction",
+          params: [{ from: account, to: tokenContract, data }],
+        })) as string;
+      }
       setLastTxHash(txHash);
+      appendVaultAuditEntry({
+        actionType: "ONCHAIN_SEND",
+        vaultName: targetVault?.nameHe || "כספת יעד",
+        amountLabel: `$${valNum.toFixed(2)} (${sendToken})`,
+        txHash,
+        chainName: chainInfo?.name || `Chain #${chainId}`,
+        status: "confirmed",
+      });
       await refreshWalletState(eth, account);
       await fetchAllVaultBalancesOnChain();
     } catch {
@@ -484,8 +514,8 @@ export default function CryptoVaultsManager({
                   <input type="text" dir="ltr" value={customRecipient || selectedVault?.address || ""} onChange={(e) => setCustomRecipient(e.target.value)} className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm font-mono text-emerald-300" />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1.5">סכום להעברה (ETH / מטבע בסיס)</label>
-                  <input type="number" step="0.001" min="0" dir="ltr" value={sendAmount} onChange={(e) => setSendAmount(e.target.value)} className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm font-mono text-white" />
+                  <label className="block text-xs font-bold text-slate-300 mb-1.5">סכום בדולרים ($) ומטבע להעברה</label>
+                  <div className="flex gap-2"><input type="number" step="1" min="0" dir="ltr" value={sendAmount} onChange={(e) => setSendAmount(e.target.value)} className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm font-mono text-white" /><select value={sendToken} onChange={(e) => setSendToken(e.target.value as "ETH" | "USDC" | "USDT")} className="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm font-mono font-bold text-emerald-300"><option value="USDC">USDC</option><option value="ETH">ETH</option><option value="USDT">USDT</option></select></div>
                 </div>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
@@ -567,6 +597,19 @@ export default function CryptoVaultsManager({
         </div>
       )}
 
+      {!compact && (
+        <VaultWealthStudio
+          activeChainName={chainInfo?.name || "Base Mainnet"}
+          onApplyTemplateToTransfer={({ vaultId, amountUsd, preferredToken }) => {
+            setSelectedVaultId(vaultId);
+            setCustomRecipient("");
+            setSendAmount(String(amountUsd));
+            setSendToken(preferredToken);
+            setActionTab("send");
+            actionBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+          }}
+        />
+      )}
       {!compact && (
         <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-4 text-xs text-slate-300">
           <div className="flex items-center gap-2 font-bold text-white mb-2">

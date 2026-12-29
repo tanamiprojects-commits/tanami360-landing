@@ -1,4 +1,5 @@
 "use client";
+import { LiveBrandFeedAndCommunity } from "@/components/tanami/LiveBrandPublicWidgets";
 import SocialProofHub from "@/components/tanami/SocialProofHub";
 import SmartBackupStudio from "@/components/tanami/SmartBackupStudio";
 import SmartMessageStudio from "@/components/tanami/SmartMessageStudio";

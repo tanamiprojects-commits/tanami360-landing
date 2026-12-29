@@ -22,6 +22,7 @@ export interface SecurityInspectReport {
   isBrandDomain: boolean;
   zeroUploadVerified: boolean;
   summaryHe: string;
+  disclaimerHe: string;
   checks: HeaderCheckResult[];
 }
 
@@ -46,10 +47,10 @@ function isBlockedHost(hostname: string): boolean {
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
     let rawUrl = String(body?.url || "").trim();
     if (!rawUrl) {
-      return NextResponse.json({ error: "נא להזין כתובת אתר תקינה לסריקה." }, { status: 400 });
+      return NextResponse.json({ error: "נא להזין כתובת אתר תקינה לסריקה (לדוגמה: https://tanami360.com)." }, { status: 400 });
     }
     if (!/^https?:\/\//i.test(rawUrl)) {
       rawUrl = `https://${rawUrl}`;
@@ -59,26 +60,40 @@ export async function POST(req: NextRequest) {
     try {
       parsed = new URL(rawUrl);
     } catch {
-      return NextResponse.json({ error: "כתובת האתר שהוזנה אינה תקינה. נסה למשל: https://www.tanami360.com" }, { status: 400 });
+      return NextResponse.json({ error: "פורמט כתובת האתר אינו תקין. ודא שהכתובת כתובה נכון, לדוגמה: https://example.com" }, { status: 400 });
     }
 
-    if (!["http:", "https:"].includes(parsed.protocol) || isBlockedHost(parsed.hostname)) {
-      return NextResponse.json({ error: "סריקת כתובות פנימיות או לא מאובטחות חסומה מטעמי אבטחה." }, { status: 400 });
+    if (!parsed.hostname.includes(".") || !["http:", "https:"].includes(parsed.protocol) || isBlockedHost(parsed.hostname)) {
+      return NextResponse.json({ error: "הכתובת שהוזנה אינה דומיין ציבורי תקין או שהיא חסומה מטעמי אבטחה." }, { status: 400 });
     }
 
     const startTime = Date.now();
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 9000);
 
-    const res = await fetch(parsed.toString(), {
-      method: "GET",
-      redirect: "follow",
-      signal: controller.signal,
-      headers: {
-        "User-Agent": "Tanami360-SecurityRadar/2.0 (+https://tanami360.com)",
-        Accept: "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8",
-      },
-    });
+    let res: Response;
+    try {
+      res = await fetch(parsed.toString(), {
+        method: "GET",
+        redirect: "follow",
+        cache: "no-store",
+        signal: controller.signal,
+        headers: {
+          "User-Agent": "Mozilla/5.0 (compatible; Tanami360SecurityInspector/2.1; +https://tanami360.com)",
+          Accept: "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8",
+        },
+      });
+    } catch (fetchErr: unknown) {
+      clearTimeout(timeoutId);
+      const errObj = fetchErr as { name?: string; cause?: { code?: string } };
+      if (errObj?.name === "AbortError") {
+        return NextResponse.json({ error: "זמן ההמתנה הסתיים (Timeout): האתר הנסרק לא הגיב תוך 9 שניות." }, { status: 504 });
+      }
+      if (errObj?.cause?.code === "ENOTFOUND") {
+        return NextResponse.json({ error: `הדומיין "${parsed.hostname}" לא נמצא ברשת (שגיאת DNS). בדוק שאין שגיאת כתיב בכתובת.` }, { status: 404 });
+      }
+      return NextResponse.json({ error: "לא ניתן ליצור חיבור מאובטח לאתר הנסרק. ייתכן שהשרת חוסם סריקות חיצוניות או אינו זמין." }, { status: 502 });
+    }
     clearTimeout(timeoutId);
 
     const responseTimeMs = Date.now() - startTime;
@@ -92,75 +107,77 @@ export async function POST(req: NextRequest) {
     const permPol = h.get("permissions-policy") || "";
     const cors = h.get("access-control-allow-origin") || "";
 
-    const hasStrongCsp =
-      csp.length > 0 &&
-      (csp.includes("nonce-") || csp.includes("strict-dynamic") || !csp.includes("'unsafe-eval'"));
+    const hstsMaxAgeMatch = hsts.match(/max-age=(\d+)/i);
+    const hstsMaxAge = hstsMaxAgeMatch ? Number(hstsMaxAgeMatch[1]) : 0;
+    const isHttps = (res.url || parsed.toString()).startsWith("https://");
+
+    const hasValidCsp = csp.length > 0 && (csp.includes("default-src") || csp.includes("script-src") || csp.includes("frame-ancestors"));
 
     const checks: HeaderCheckResult[] = [
       {
         key: "Content-Security-Policy",
-        labelHe: "חומת אש נגד הזרקת קוד (CSP)",
-        plainExplanationHe: "מונעת מהאקרים להריץ סקריפטים זדוניים או לגנוב מידע מהדפדפן של הגולש.",
-        passed: hasStrongCsp,
-        value: csp ? (csp.length > 90 ? csp.slice(0, 90) + "..." : csp) : "חסר",
+        labelHe: "מדיניות אבטחת תוכן (CSP)",
+        plainExplanationHe: "מגדירה לדפדפן מאילו מקורות מותר לטעון סקריפטים ומשאבים, ובכך מצמצמת סיכון להזרקת קוד זדוני (XSS).",
+        passed: hasValidCsp,
+        value: csp ? (csp.length > 95 ? csp.slice(0, 95) + "..." : csp) : "חסר (Not Set)",
         weight: 25,
       },
       {
         key: "Strict-Transport-Security",
         labelHe: "הצפנת תקשורת כפויה (HSTS)",
-        plainExplanationHe: "מבטיחה שכל החיבור לאתר מוצפן ב-HTTPS ומונעת האזנה או חטיפת חיבור ברשת ציבורית.",
-        passed: hsts.includes("max-age="),
-        value: hsts || "חסר",
+        plainExplanationHe: "מחייבת את הדפדפן לתקשר מול האתר אך ורק בחיבור מוצפן (HTTPS) ומונעת שנמוך לחיבור לא מאובטח.",
+        passed: isHttps && hstsMaxAge >= 15552000,
+        value: hsts || (isHttps ? "חסר (HTTPS פעיל ללא כותרת HSTS)" : "חסר (חיבור HTTP לא מוצפן)"),
         weight: 20,
       },
       {
         key: "X-Frame-Options",
-        labelHe: "הגנה מפני התחזות ו-Clickjacking",
-        plainExplanationHe: "מונעת מאתרים חיצוניים להטמיע את הדף במסגרת נסתרת כדי לרמות משתמשים.",
-        passed: xfo.length > 0 || csp.includes("frame-ancestors"),
-        value: xfo || (csp.includes("frame-ancestors") ? "מוגן דרך CSP frame-ancestors" : "חסר"),
+        labelHe: "הגנה מפני הטמעה זדונית (Clickjacking)",
+        plainExplanationHe: "מונעת מאתרים חיצוניים להציג את העמוד בתוך מסגרת נסתרת (iframe) כדי להטעות גולשים.",
+        passed: /^(DENY|SAMEORIGIN)$/i.test(xfo.trim()) || csp.includes("frame-ancestors"),
+        value: xfo || (csp.includes("frame-ancestors") ? "מוגדר דרך CSP frame-ancestors" : "חסר (Not Set)"),
         weight: 15,
       },
       {
         key: "X-Content-Type-Options",
         labelHe: "מניעת זיוף סוגי קבצים (nosniff)",
-        plainExplanationHe: "מוודאת שהדפדפן לא יפעיל קובץ תמונה או טקסט כקוד תוכנה מסוכן.",
-        passed: xcto.toLowerCase().includes("nosniff"),
-        value: xcto || "חסר",
+        plainExplanationHe: "מונעת מהדפדפן לנחש סוג קובץ ולהריץ קובץ רגיל (כמו תמונה או טקסט) כקוד JavaScript.",
+        passed: xcto.toLowerCase().trim() === "nosniff",
+        value: xcto || "חסר (Not Set)",
         weight: 15,
       },
       {
         key: "Referrer-Policy",
-        labelHe: "שמירה על פרטיות מקור הגלישה",
-        plainExplanationHe: "מונעת דליפה של כתובות פנימיות ופרטי ניווט לאתרים חיצוניים.",
-        passed: refPol.length > 0,
-        value: refPol || "חסר",
+        labelHe: "בקרת שיתוף כתובת מקור (Referrer-Policy)",
+        plainExplanationHe: "מגבילה אילו פרטי כתובת נשלחים לאתרים חיצוניים כאשר גולש לוחץ על קישור יוצא.",
+        passed: refPol.length > 0 && !refPol.toLowerCase().includes("unsafe-url"),
+        value: refPol || "חסר (Not Set)",
         weight: 10,
       },
       {
         key: "Permissions-Policy",
-        labelHe: "חסימת גישה למצלמה, מיקרופון ומיקום",
-        plainExplanationHe: "נועלת גישה לא מורשית לחומרה הרגישה של המכשיר שלך.",
+        labelHe: "הגבלת הרשאות חומרה (Permissions-Policy)",
+        plainExplanationHe: "חוסמת גישה לא נדרשת של הדף או של רכיבי צד-שלישי למצלמה, מיקרופון ומיקום גיאוגרפי.",
         passed: permPol.length > 0,
-        value: permPol || "חסר",
+        value: permPol || "חסר (Not Set)",
         weight: 10,
       },
       {
-        key: "CORS-Policy",
-        labelHe: "בקרת גישת API חיצונית (CORS)",
-        plainExplanationHe: "מגדירה אילו מקורות רשאים לתקשר עם שרתי האתר.",
-        passed: cors !== "*",
-        value: cors ? cors : "מוגבל (Same-Origin)",
+        key: "Access-Control-Allow-Origin",
+        labelHe: "בקרת גישה בין-דומיינית (CORS)",
+        plainExplanationHe: "מוודאת שהשרת אינו פותח גישת קריאה חופשית לכל אתר באינטרנט (Wildcard *).",
+        passed: cors.trim() !== "*",
+        value: cors ? cors : "סגור כברירת מחדל (Same-Origin)",
         weight: 5,
       },
     ];
 
     const score = checks.reduce((acc, item) => acc + (item.passed ? item.weight : 0), 0);
     let grade: SecurityInspectReport["grade"] = "F";
-    if (score >= 95) grade = "A+";
-    else if (score >= 85) grade = "A";
-    else if (score >= 70) grade = "B";
-    else if (score >= 55) grade = "C";
+    if (score === 100 && csp.includes("nonce-")) grade = "A+";
+    else if (score >= 90) grade = "A";
+    else if (score >= 75) grade = "B";
+    else if (score >= 60) grade = "C";
     else if (score >= 40) grade = "D";
 
     const isBrandDomain =
@@ -169,10 +186,15 @@ export async function POST(req: NextRequest) {
 
     const summaryHe =
       grade === "A+"
-        ? "רמת אבטחה עילית (A+): האתר עומד בסטנדרטים המחמירים ביותר להגנה על פרטיות המשתמש."
-        : grade === "A" || grade === "B"
-          ? "רמת אבטחה טובה: רוב שכבות ההגנה פעילות, אך קיימים מספר סעיפים שניתן להקשיח."
-          : "רמת אבטחה חלקית: חסרות כותרות הגנה מרכזיות מפני הזרקות קוד והתחזות.";
+        ? "רמת הקשחת כותרות עילית (A+): כל 7 כותרות האבטחה התקניות פעילות ומאומתות."
+        : grade === "A"
+          ? "רמת הקשחת כותרות גבוהה (A): רוב מוחלט של שכבות ההגנה מוגדרות כראוי."
+          : grade === "B" || grade === "C"
+            ? "רמת הקשחת כותרות חלקית: חלק מכותרות ההגנה התקניות חסרות בשרת."
+            : "רמת הקשחת כותרות נמוכה: חסרות כותרות הגנת דפדפן מרכזיות.";
+
+    const disclaimerHe =
+      "הבדיקה מנתחת בזמן אמת את כותרות האבטחה (HTTP Security Headers) שהשרת מחזיר לדפדפן, בדומה לכלי בדיקה תקניים כגון SecurityHeaders ו-MDN Observatory. הבדיקה אינה מהווה מבדק חדירות (Penetration Test) לקוד הפנימי של השרת.";
 
     const report: SecurityInspectReport = {
       targetUrl: parsed.toString(),
@@ -185,14 +207,12 @@ export async function POST(req: NextRequest) {
       isBrandDomain,
       zeroUploadVerified: isBrandDomain,
       summaryHe,
+      disclaimerHe,
       checks,
     };
 
     return NextResponse.json({ report });
-  } catch (err) {
-    const msg = err instanceof Error && err.name === "AbortError"
-      ? "האתר הנסרק לא הגיב בזמן (Timeout של 9 שניות)."
-      : "לא ניתן להתחבר לכתובת שהוזנה. ודא שהאתר פעיל ונגיש.";
-    return NextResponse.json({ error: msg }, { status: 502 });
+  } catch {
+    return NextResponse.json({ error: "אירעה שגיאה בלתי צפויה בעיבוד הבקשה. נסה שוב בעוד מספר שניות." }, { status: 500 });
   }
 }

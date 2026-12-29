@@ -326,7 +326,7 @@ export default function SecurityRadarStudio({ initialUrl = "https://www.tanami36
                 </div>
                 <p className="text-xs sm:text-sm text-slate-300">{report.summaryHe}</p>
                 <div className="text-[11px] text-slate-400">
-                  זמן בדיקה: {new Date(report.scannedAt).toLocaleString("he-IL")} • זמן תגובת שרת: {report.responseTimeMs}ms
+                  זמן בדיקה: {new Date(report.scannedAt).toLocaleString("he-IL")} • סטטוס HTTP: {report.statusCode} • זמן תגובה: {report.responseTimeMs}ms
                 </div>
               </div>
             </div>
@@ -388,6 +388,11 @@ export default function SecurityRadarStudio({ initialUrl = "https://www.tanami36
               </div>
             ))}
           </div>
+          {report.disclaimerHe && (
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-3.5 text-xs text-slate-400 leading-relaxed">
+              <strong className="text-slate-200">שקיפות ומתודולוגיית בדיקה:</strong> {report.disclaimerHe}
+            </div>
+          )}
         </div>
       )}
     </div>

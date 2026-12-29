@@ -6,6 +6,8 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  { key: "Access-Control-Allow-Origin", value: "https://tanami360.com" },
+  { key: "Vary", "value": "Origin" },
 ];
 
 const nextConfig: NextConfig = {
@@ -22,8 +24,9 @@ const nextConfig: NextConfig = {
         source: "/api/(.*)",
         headers: [
           { key: "Access-Control-Allow-Origin", value: "https://tanami360.com" },
-          { key: "Access-Control-Allow-Methods", value: "GET, POST, PUT, DELETE, OPTIONS" },
+          { key: "Access-Control-Allow-Methods", value: "GET, POST, OPTIONS" },
           { key: "Access-Control-Allow-Headers", value: "Content-Type, Authorization" },
+          { key: "Vary", value: "Origin" },
         ],
       },
     ];

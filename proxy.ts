@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+const ROOT_DOMAIN = "tanami360.com";
 const ALLOWED_ORIGINS = new Set([
-  "https://tanami360.com",
-  "https://tanami360.com",
-  "https://tanami360.com",
+  `https://${ROOT_DOMAIN}`,
+  `https://www.${ROOT_DOMAIN}`,
+  `https://app.${ROOT_DOMAIN}`,
 ]);
 
 function applyCorsHeaders(headers: Headers, origin: string | null) {

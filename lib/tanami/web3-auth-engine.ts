@@ -153,7 +153,7 @@ async function fetchLivePricesAndIls(): Promise<{ pricesUsd: Record<string, numb
   let usdToIls = 3.65;
   try {
     const res = await fetch(
-      "https://coingecko.com",
+      "https://api.coingecko.com/api/v3/simple/price?ids=ethereum,matic-network,binancecoin,usd-coin,tether,dai,wrapped-bitcoin&vs_currencies=usd,ils",
       { cache: "no-store" }
     );
     if (res.ok) {

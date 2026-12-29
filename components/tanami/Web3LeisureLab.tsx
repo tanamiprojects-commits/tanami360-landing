@@ -42,8 +42,7 @@ export function Web3LeisureLab({ mode = "flow" }: { mode?: "flow" | "vaults" }) 
   const loadAllLiveIntelligence = async () => {
     setLoading(true);
     try {
-      const cgEndpoint = "https://coingecko.com" +
-        "?ids=bitcoin,ethereum,solana,binancecoin,matic-network,usd-coin&vs_currencies=usd,ils&include_24hr_change=true";
+      const cgEndpoint = "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,binancecoin,matic-network,usd-coin&vs_currencies=usd,ils&include_24hr_change=true";
       const res = await fetch(cgEndpoint, { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
@@ -74,9 +73,9 @@ export function Web3LeisureLab({ mode = "flow" }: { mode?: "flow" | "vaults" }) 
         return Number(BigInt(j?.result || "0x0")) / 1e9;
       };
       const [eG, bG, pG] = await Promise.all([
-        getGwei("https://llamarpc.com"),
-        getGwei("https://base.org"),
-        getGwei("https://publicnode.com"),
+        getGwei("https://eth.llamarpc.com"),
+        getGwei("https://mainnet.base.org"),
+        getGwei("https://polygon-bor-rpc.publicnode.com"),
       ]);
       setGasGwei({
         eth: eG > 0 ? Number(eG.toFixed(1)) : 14,

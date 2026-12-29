@@ -6,6 +6,8 @@ import {
 } from "lucide-react";
 import { DEFAULT_SIX_VAULTS, SUPPORTED_WEB3_CHAINS, type TanamiCryptoVault } from "@/lib/tanami/crypto-vaults-engine";
 import { TANAMI_BRAND } from "@/lib/tanami/brand-config";
+import { Web3IdentityCard } from "@/components/tanami/Web3IdentityCard";
+import { getSavedWeb3Session, type Web3LiveProfile } from "@/lib/tanami/web3-auth-engine";
 
 interface EthereumProvider {
   isMetaMask?: boolean;
@@ -281,6 +283,27 @@ export default function CryptoVaultsManager({
     actionBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
+  useEffect(() => {
+    const applyProfile = (prof: Web3LiveProfile | null) => {
+      if (prof?.address) {
+        setAccount(prof.address);
+        setWalletLabel(prof.walletName || "Web3 Wallet");
+        setChainId(prof.chainId || 1);
+        const eth = getEth();
+        if (eth) refreshWalletState(eth, prof.address);
+      } else {
+        setAccount(null);
+      }
+    };
+    applyProfile(getSavedWeb3Session());
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent<Web3LiveProfile | null>).detail;
+      applyProfile(detail ?? getSavedWeb3Session());
+    };
+    window.addEventListener("tanami:web3-session-changed", handler);
+    return () => window.removeEventListener("tanami:web3-session-changed", handler);
+  }, [refreshWalletState]);
+
   const activeVaults = vaults.filter((v) => v.enabled);
   const chainInfo = chainId ? SUPPORTED_WEB3_CHAINS[chainId] : null;
   const selectedVault = activeVaults.find((v) => v.id === selectedVaultId) || activeVaults[0];
@@ -321,22 +344,7 @@ export default function CryptoVaultsManager({
             <span>{loadingVaultsOnChain ? "מסנכרן רשת..." : "סנכרן 6 כספות"}</span>
           </button>
 
-          {!account ? (
-            <div className="flex flex-wrap items-center gap-2">
-              {["MetaMask", "Coinbase Wallet", "Trust Wallet", "WalletConnect"].map((wName) => (
-                <button
-                  key={wName}
-                  type="button"
-                  onClick={() => connectWallet(wName)}
-                  disabled={connecting}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 hover:bg-indigo-600 border border-slate-700 hover:border-indigo-400 px-3.5 py-2 text-xs font-extrabold text-white transition"
-                >
-                  <Sparkles className="h-3.5 w-3.5 text-indigo-300" />
-                  {connecting ? "מתחבר..." : wName}
-                </button>
-              ))}
-            </div>
-          ) : (
+          {!account ? (<Web3IdentityCard compact={true} />) : (
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1.5 text-xs font-bold text-indigo-300">{walletLabel}</span>
               <span className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-mono text-emerald-300" dir="ltr">
@@ -350,6 +358,8 @@ export default function CryptoVaultsManager({
           )}
         </div>
       </div>
+
+      <Web3IdentityCard />
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-900/70 border border-slate-800 p-3.5">
         <span className="text-xs font-bold text-slate-300 flex items-center gap-1.5"><Layers className="w-4 h-4 text-sky-400" /> החלפת רשת פעילה בארנק:</span>

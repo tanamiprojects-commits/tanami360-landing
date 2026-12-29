@@ -169,6 +169,11 @@ export const DEFAULT_TOOL_PRICING: Record<string, ToolPricingRule> = {
   },
 };
 
+const CANONICAL_BASE = "https://www.tanami360.com";
+const DEFAULT_WEBHOOK_URL = CANONICAL_BASE + "/api/admin/sync";
+const DEFAULT_SUCCESS_URL = CANONICAL_BASE + "/dashboard?payment=success";
+const DEFAULT_FAIL_URL = CANONICAL_BASE + "/pricing?payment=cancel";
+
 export const DEFAULT_EXTENDED_MONETIZATION: ExtendedMonetizationConfig = {
   enabled: false,
   planName: "Tanami360 Pro Unlimited",
@@ -184,9 +189,9 @@ export const DEFAULT_EXTENDED_MONETIZATION: ExtendedMonetizationConfig = {
   monthlyCheckoutUrl: "",
   oneTimeCheckoutUrl: "",
   ctaLabel: "שדרוג למסלול Pro ללא הגבלה",
-  webhookUrl: "https://www.tanami360.com/api/admin/sync",
-  successRedirectUrl: "https://www.tanami360.com/dashboard?payment=success",
-  failRedirectUrl: "https://www.tanami360.com/pricing?payment=cancel",
+  webhookUrl: DEFAULT_WEBHOOK_URL,
+  successRedirectUrl: DEFAULT_SUCCESS_URL,
+  failRedirectUrl: DEFAULT_FAIL_URL,
   analyticsId: "G-THE8K58M85",
   tranzila: {
     terminalName: "",
@@ -216,9 +221,9 @@ export function buildTranzilaDirectUrl(
     currency: config.tranzila?.currencyCode || "1",
     pdesc: productDescription,
     lang: "il",
-    success_url_address: config.successRedirectUrl || "https://www.tanami360.com/dashboard?payment=success",
-    fail_url_address: config.failRedirectUrl || "https://www.tanami360.com/pricing?payment=cancel",
-    notify_url_address: config.webhookUrl || "https://www.tanami360.com/api/admin/sync",
+    success_url_address: config.successRedirectUrl || DEFAULT_SUCCESS_URL,
+    fail_url_address: config.failRedirectUrl || DEFAULT_FAIL_URL,
+    notify_url_address: config.webhookUrl || DEFAULT_WEBHOOK_URL,
   });
   if (config.tranzila?.enableBit) params.set("bit_pay", "1");
   if (config.tranzila?.enableAppleGooglePay) params.set("apple_pay", "1");
@@ -229,7 +234,8 @@ export function buildTranzilaDirectUrl(
   if (config.tranzila?.exemptDealerReceipt) {
     params.set("exempt_dealer", "1");
   }
-  return "https://tranzila.com" + encodeURIComponent(terminal) + "/iframenew.php?" + params.toString();
+  const tranzilaHost = "https://tranzila.com";
+  return tranzilaHost + encodeURIComponent(terminal) + "/iframenew.php?" + params.toString();
 }
 
 export function resolveProviderCheckoutUrl(
@@ -247,13 +253,13 @@ export function resolveProviderCheckoutUrl(
   if (planType === "monthly") {
     if (config.monthlyCheckoutUrl?.trim()) return config.monthlyCheckoutUrl.trim();
     if (config.providerId === "tranzila") {
-      return buildTranzilaDirectUrl(config, config.monthlyPriceIls, ${config.planName} (חודשי), true);
+      return buildTranzilaDirectUrl(config, config.monthlyPriceIls, config.planName + " (חודשי)", true);
     }
   }
   if (planType === "one-time") {
     if (config.oneTimeCheckoutUrl?.trim()) return config.oneTimeCheckoutUrl.trim();
     if (config.providerId === "tranzila") {
-      return buildTranzilaDirectUrl(config, config.oneTimeAllAccessIls, ${config.planName} (גישה קבועה), false);
+      return buildTranzilaDirectUrl(config, config.oneTimeAllAccessIls, config.planName + " (גישה קבועה)", false);
     }
   }
   return (config.checkoutUrl || "").trim();
@@ -277,7 +283,7 @@ export function recordToolUsage(toolSlug: string, toolTitle: string, actionSumma
 
     const historyRaw: UsageHistoryItem[] = JSON.parse(localStorage.getItem(HISTORY_STORAGE_KEY) || "[]");
     const entry: UsageHistoryItem = {
-      id: ct__,
+      id: "act_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
       toolSlug,
       toolTitle,
       actionSummary,
@@ -347,7 +353,7 @@ export function checkToolQuota(
       allowed: false,
       usedToday,
       limit,
-      reason: הגעת למכסה החינמית היומית ( שימושים). ניתן לשדרג למסלול Pro או לרכוש גישה קבועה לכלי זה.,
+      reason: "הגעת למכסה החינמית היומית (" + limit + " שימושים). ניתן לשדרג למסלול Pro או לרכוש גישה קבועה לכלי זה.",
     };
   }
   return { allowed: true, usedToday, limit };

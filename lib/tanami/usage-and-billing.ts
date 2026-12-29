@@ -176,17 +176,17 @@ export const DEFAULT_EXTENDED_MONETIZATION: ExtendedMonetizationConfig = {
   oneTimeAllAccessIls: 249,
   freeDailyGlobalLimit: 5,
   providerId: "tranzila",
-  providerName: "Tranzila (טרנזילה)",
+  providerName: "Tranzila (טרנזילה — עוסק פטור)",
   terminalId: "",
   apiPublicKey: "",
-  sandboxMode: true,
+  sandboxMode: false,
   checkoutUrl: "",
   monthlyCheckoutUrl: "",
   oneTimeCheckoutUrl: "",
   ctaLabel: "שדרוג למסלול Pro ללא הגבלה",
-  webhookUrl: "https://tanami360.com",
-  successRedirectUrl: "https://tanami360.com",
-  failRedirectUrl: "https://tanami360.com",
+  webhookUrl: "https://www.tanami360.com/api/admin/sync",
+  successRedirectUrl: "https://www.tanami360.com/dashboard?payment=success",
+  failRedirectUrl: "https://www.tanami360.com/pricing?payment=cancel",
   analyticsId: "G-THE8K58M85",
   tranzila: {
     terminalName: "",
@@ -202,6 +202,63 @@ export const DEFAULT_EXTENDED_MONETIZATION: ExtendedMonetizationConfig = {
   myVault: DEFAULT_MY_VAULT_ADMIN,
   toolPricing: DEFAULT_TOOL_PRICING,
 };
+
+export function buildTranzilaDirectUrl(
+  config: ExtendedMonetizationConfig,
+  amountIls: number,
+  productDescription: string,
+  isRecurring = false
+): string {
+  const terminal = (config.tranzila?.terminalName || config.terminalId || "").trim();
+  if (!terminal) return "";
+  const params = new URLSearchParams({
+    sum: String(amountIls),
+    currency: config.tranzila?.currencyCode || "1",
+    pdesc: productDescription,
+    lang: "il",
+    success_url_address: config.successRedirectUrl || "https://www.tanami360.com/dashboard?payment=success",
+    fail_url_address: config.failRedirectUrl || "https://www.tanami360.com/pricing?payment=cancel",
+    notify_url_address: config.webhookUrl || "https://www.tanami360.com/api/admin/sync",
+  });
+  if (config.tranzila?.enableBit) params.set("bit_pay", "1");
+  if (config.tranzila?.enableAppleGooglePay) params.set("apple_pay", "1");
+  if (isRecurring && config.tranzila?.enableStandingOrder) {
+    params.set("recur_transaction", "4_approved");
+    params.set("recur_sum", String(amountIls));
+  }
+  if (config.tranzila?.exemptDealerReceipt) {
+    params.set("exempt_dealer", "1");
+  }
+  return https://tranzila.com + encodeURIComponent(terminal) + /iframenew.php? + params.toString();
+}
+
+export function resolveProviderCheckoutUrl(
+  config: ExtendedMonetizationConfig,
+  planType: "monthly" | "one-time" | "tool",
+  toolSlug?: string
+): string {
+  if (planType === "tool" && toolSlug) {
+    const rule = config.toolPricing?.[toolSlug];
+    if (rule?.checkoutUrl?.trim()) return rule.checkoutUrl.trim();
+    if (config.providerId === "tranzila" && rule) {
+      return buildTranzilaDirectUrl(config, rule.oneTimePriceIls, rule.label, false);
+    }
+  }
+  if (planType === "monthly") {
+    if (config.monthlyCheckoutUrl?.trim()) return config.monthlyCheckoutUrl.trim();
+    if (config.providerId === "tranzila") {
+      return buildTranzilaDirectUrl(config, config.monthlyPriceIls, ${config.planName} (חודשי), true);
+    }
+  }
+  if (planType === "one-time") {
+    if (config.oneTimeCheckoutUrl?.trim()) return config.oneTimeCheckoutUrl.trim();
+    if (config.providerId === "tranzila") {
+      return buildTranzilaDirectUrl(config, config.oneTimeAllAccessIls, ${config.planName} (גישה קבועה), false);
+    }
+  }
+  return (config.checkoutUrl || "").trim();
+}
+
 const HISTORY_STORAGE_KEY = "tanami_user_usage_history_v1";
 const DAILY_USAGE_KEY = "tanami_daily_usage_counts_v1";
 const UNLOCKED_TOOLS_KEY = "tanami_unlocked_tools_v1";
@@ -220,7 +277,7 @@ export function recordToolUsage(toolSlug: string, toolTitle: string, actionSumma
 
     const historyRaw: UsageHistoryItem[] = JSON.parse(localStorage.getItem(HISTORY_STORAGE_KEY) || "[]");
     const entry: UsageHistoryItem = {
-      id: `act_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      id: ct__,
       toolSlug,
       toolTitle,
       actionSummary,
@@ -290,7 +347,7 @@ export function checkToolQuota(
       allowed: false,
       usedToday,
       limit,
-      reason: `הגעת למכסה החינמית היומית (${limit} שימושים). ניתן לשדרג למסלול Pro או לרכוש גישה קבועה לכלי זה.`,
+      reason: הגעת למכסה החינמית היומית ( שימושים). ניתן לשדרג למסלול Pro או לרכוש גישה קבועה לכלי זה.,
     };
   }
   return { allowed: true, usedToday, limit };

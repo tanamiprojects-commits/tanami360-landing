@@ -211,7 +211,7 @@ export default function SmartToolsWorkspace({ initialSlug }: { initialSlug?: str
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <section ref={workspaceBoxRef} className="scroll-mt-20 lg:col-span-8 rounded-3xl bg-slate-900/70 border border-slate-800 p-6 sm:p-8 shadow-2xl">
+          <section ref={workspaceBoxRef} className={`scroll-mt-20 ${["business-docs", "digital-signature", "smart-backup", "message-studio", "hebrew-ai-studio"].includes(tool.slug) ? "lg:col-span-12" : "lg:col-span-8"} rounded-3xl bg-slate-900/70 border border-slate-800 p-5 sm:p-8 shadow-2xl`}>
             <div className="flex items-start justify-between gap-4 mb-6">
               <div><span className="text-xs font-semibold text-sky-400">{tool.categoryLabel}</span><h2 className="text-xl sm:text-2xl font-bold text-white mt-1">{tool.title}</h2></div>
               {files.length > 0 && <button onClick={() => { setFiles([]); resetOut(); }} className="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300"><RefreshCw className="w-3.5 h-3.5" /> איפוס</button>}
@@ -298,7 +298,7 @@ export default function SmartToolsWorkspace({ initialSlug }: { initialSlug?: str
               </>
             )}
           </section>
-          <div className="lg:col-span-4"><StudioPromoSidebar tool={tool} /></div>
+          <div className={["business-docs", "digital-signature", "smart-backup", "message-studio", "hebrew-ai-studio"].includes(tool.slug) ? "lg:col-span-12" : "lg:col-span-4"}><StudioPromoSidebar tool={tool} /></div>
         </div>
       </main>
       <BrandAuthoritySection />

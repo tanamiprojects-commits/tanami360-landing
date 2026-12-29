@@ -51,8 +51,8 @@ export default function BusinessDocumentStudio() {
   };
 
   return (
-    <div dir="rtl" className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <div className="lg:col-span-5 rounded-3xl bg-slate-900/80 border border-slate-800 p-6 space-y-4 print:hidden">
+    <div dir="rtl" className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      <div className="xl:col-span-6 rounded-3xl bg-slate-900/80 border border-slate-800 p-5 sm:p-6 space-y-4 print:hidden">
         <h2 className="text-lg font-extrabold text-white flex items-center gap-2">
           <FileText className="w-5 h-5 text-amber-400" /> מחולל מסמכים עסקיים RTL
         </h2>
@@ -70,7 +70,7 @@ export default function BusinessDocumentStudio() {
           ))}
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs text-slate-300 mb-1">שם העסק המנפיק</label>
             <input type="text" value={businessName} onChange={(e) => setBusinessName(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
@@ -139,7 +139,7 @@ export default function BusinessDocumentStudio() {
         />
       </div>
 
-      <div className="lg:col-span-7 rounded-3xl bg-white text-slate-900 p-8 shadow-2xl space-y-6">
+      <div className="xl:col-span-6 rounded-3xl bg-white text-slate-900 p-6 sm:p-8 shadow-2xl space-y-5">
         <div className="flex items-start justify-between border-b-2 border-slate-900 pb-4">
           <div>
             <div className="text-xs font-bold text-slate-500 flex items-center gap-1"><Building className="w-3.5 h-3.5" /> {businessName} • {businessId}</div>

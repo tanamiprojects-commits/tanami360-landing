@@ -264,7 +264,7 @@ export async function refreshSavedPortfolioOnly(): Promise<Web3LiveProfile | nul
   const existing = getSavedWeb3Session();
   if (!existing) return null;
   let liveChainId = existing.chainId;
-  const winEth = typeof window !== "undefined" ? (window as unknown as { ethereum?: Eip1193Provider }).ethereum : undefined;
+  const discovered = typeof window !== "undefined" ? initWalletDiscovery() : []; const matched = discovered.find((d) => d.name === existing.walletName) || discovered.find((d) => d.provider.isMetaMask) || discovered[0]; const winEth = matched?.provider || (typeof window !== "undefined" ? (window as unknown as { ethereum?: Eip1193Provider }).ethereum : undefined);
   try {
     if (winEth) {
       const hexCid = (await winEth.request({ method: "eth_chainId" })) as string;

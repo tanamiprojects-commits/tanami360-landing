@@ -161,7 +161,7 @@ export default function ProofCraftContextStudio({ defaultStageLabel = "", extern
               <span style={{ fontSize: 12, color: "#94a3b8" }}>{isHe ? "בחר מה תרצה שהצ׳אט החכם יבצע, והדבק או העלה את החומר שלך למטה" : "Choose the AI objective and paste or upload your input below"}</span>
             </div>
           </div>
-          {hasInput && (<button type="button" onClick={() => { setRawInput(""); setScanFileName(""); setActivePart(0); setHandoffActive(false); setShowAdvancedTools(false); setPublishedFeed(false); }} style={{ height: 32, padding: "0 12px", borderRadius: 9, background: "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.4)", color: "#fca5a5", fontSize: 12, fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }}><Trash2 size={13} /> {isHe ? "נקה והתחל מחדש" : "Clear & Start Over"}</button>)}
+          <button type="button" onClick={() => { setRawInput(""); setScanFileName(""); setActivePart(0); setHandoffActive(false); setShowAdvancedTools(false); setPublishedFeed(false); }} style={{ height: 36, padding: "0 14px", borderRadius: 10, background: hasInput ? "rgba(239,68,68,0.22)" : "rgba(239,68,68,0.10)", border: "1px solid rgba(239,68,68,0.55)", color: "#fca5a5", fontSize: 12.5, fontWeight: 800, display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer", opacity: hasInput ? 1 : 0.7 }}><Trash2 size={14} /> {isHe ? "נקה פלט (איפוס)" : "Clear Output"}</button>
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>

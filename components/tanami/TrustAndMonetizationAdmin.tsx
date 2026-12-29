@@ -365,7 +365,7 @@ export default function TrustAndMonetizationAdmin() {
             <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
               <div>
                 <div className="text-sm font-bold text-white">הפעלת תשלומי קריפטו ו-6 כספות באתר</div>
-                <div className="text-xs text-slate-400">MetaMask, WalletConnect, Coinbase Wallet, Trust Wallet (Base / Ethereum / Polygon)</div>
+                <div className="text-xs text-slate-400">ניתוב רשתות אוטומטי מוגן (Base • Ethereum • Polygon • Arbitrum • Optimism) + מעבדת עושר, מחווני סיכון ומדריך משפטי מסונכרנים לענן</div>
               </div>
               <input
                 type="checkbox"

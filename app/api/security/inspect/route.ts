@@ -196,6 +196,31 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "זמן ההמתנה הסתיים (Timeout): האתר הנסרק לא הגיב תוך 9.5 שניות." }, { status: 504 });
       }
       if (errObj?.cause?.code === "ENOTFOUND") {
+        if (threatSignals.some((t) => t.severity === "critical" || t.severity === "warning")) {
+          return NextResponse.json({
+            report: {
+              targetUrl: parsed.toString(),
+              finalUrl: parsed.toString(),
+              scannedAt: new Date().toISOString(),
+              responseTimeMs: Date.now() - startTime,
+              statusCode: 0,
+              grade: "F",
+              score: 0,
+              threatLevel: "danger",
+              threatVerdictTitleHe: "התרעת סכנה — קישור חשוד/מתחזה שדומיינו אינו קיים או נחסם!",
+              threatVerdictDescHe: "הכתובת מכילה מאפייני התחזות/פישינג והדומיין עצמו אינו רשום או הורד מהרשת. אל תלחץ ואל תשתף.",
+              wafDetected: null,
+              serverTech: "Unresolved / Blocked Domain",
+              liveFeedChecked: true,
+              isBrandDomain: false,
+              zeroUploadVerified: false,
+              summaryHe: "דומיין חשוד שאינו קיים ברשת (NXDOMAIN) עם סימני הונאה בכתובת.",
+              disclaimerHe: "Tanami360 Security Radar זיהה דפוסי הונאה בכתובת גם לפני טעינת השרת.",
+              threatSignals,
+              checks: [],
+            },
+          });
+        }
         return NextResponse.json({ error: `הדומיין "${parsed.hostname}" לא נמצא ברשת (שגיאת DNS). בדוק שאין שגיאת כתיב.` }, { status: 404 });
       }
       return NextResponse.json({ error: "לא ניתן ליצור חיבור מאובטח לאתר הנסרק. ייתכן שהשרת חוסם סריקות חיצוניות." }, { status: 502 });

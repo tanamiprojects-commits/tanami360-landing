@@ -15,9 +15,11 @@ function applyCorsHeaders(headers: Headers, origin: string | null) {
 
   if (origin && ALLOWED_ORIGINS.has(origin)) {
     headers.set("Access-Control-Allow-Origin", origin);
-    headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-    headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  } else {
+    headers.set("Access-Control-Allow-Origin", `https://www.${ROOT_DOMAIN}`);
   }
+  headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
 }
 
 export function proxy(request: NextRequest) {
@@ -29,6 +31,8 @@ export function proxy(request: NextRequest) {
     return new NextResponse(null, { status: 204, headers: preflightHeaders });
   }
 
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+
   const cspHeader = [
     "default-src 'self'",
     "base-uri 'self'",
@@ -36,16 +40,17 @@ export function proxy(request: NextRequest) {
     "frame-ancestors 'self'",
     "form-action 'self'",
     "upgrade-insecure-requests",
-    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://googletagmanager.com https://googletagmanager.com https://google-analytics.com https://google-analytics.com",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'wasm-unsafe-eval' https://googletagmanager.com https://googletagmanager.com https://google-analytics.com https://google-analytics.com`,
     "style-src 'self' 'unsafe-inline' https://googleapis.com",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data: https: https://gstatic.com",
-    "connect-src 'self' https://*.supabase.co https://google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.basescan.org https://*.etherscan.io https://*.polygonscan.com https://base.org https://llamarpc.com https://cloudflare-eth.com https://walletconnect.com https://*.walletconnect.com wss://*.walletconnect.com https://*.walletconnect.org wss://*.walletconnect.org https://walletconnect.org",
+    "connect-src 'self' https://*.supabase.co https://google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.basescan.org https://*.etherscan.io https://*.polygonscan.com https://base.org https://llamarpc.com https://cloudflare-eth.com https://walletconnect.com https://*.walletconnect.com wss://*.walletconnect.com https://*.walletconnect.org wss://*.walletconnect.org https://walletconnect.org https://openphish.com",
     "worker-src 'self' blob:",
-    "media-src 'self' blob:",
+    "media-src 'self' data: blob:",
   ].join("; ");
 
   const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", cspHeader);
 
   const response = NextResponse.next({

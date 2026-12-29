@@ -264,8 +264,8 @@ export async function refreshSavedPortfolioOnly(): Promise<Web3LiveProfile | nul
   const existing = getSavedWeb3Session();
   if (!existing) return null;
   let liveChainId = existing.chainId;
+  const winEth = typeof window !== "undefined" ? (window as unknown as { ethereum?: Eip1193Provider }).ethereum : undefined;
   try {
-    const winEth = (window as unknown as { ethereum?: Eip1193Provider }).ethereum;
     if (winEth) {
       const hexCid = (await winEth.request({ method: "eth_chainId" })) as string;
       const parsed = parseInt(hexCid, 16);
@@ -274,17 +274,71 @@ export async function refreshSavedPortfolioOnly(): Promise<Web3LiveProfile | nul
   } catch {}
   const cMeta = CHAIN_META[liveChainId];
   const portfolio = await scanLiveMultiChainPortfolio(existing.address, liveChainId);
-  const primary = portfolio.holdings.find((h) => h.chainId === liveChainId && h.isNative) || portfolio.holdings.find((h) => h.isNative);
+  let holdings = [...portfolio.holdings];
+  let totalUsd = portfolio.totalUsd;
+  const rate = portfolio.usdToIlsRate || 3.65;
+
+  if (totalUsd <= 0 && winEth) {
+    try {
+      const hexBal = (await winEth.request({ method: "eth_getBalance", params: [existing.address, "latest"] })) as string;
+      const ethBal = Number(BigInt(hexBal || "0x0")) / 1e18;
+      const ethUsd = ethBal * 3300;
+      const directList: Web3TokenHolding[] = [];
+      if (ethBal > 0) {
+        directList.push({
+          symbol: cMeta?.symbol || "ETH",
+          name: "Ethereum",
+          balance: ethBal,
+          balanceFormatted: ethBal.toFixed(4),
+          priceUsd: 3300,
+          valueUsd: ethUsd,
+          valueIls: ethUsd * rate,
+          sharePercent: 100,
+          chainId: liveChainId,
+          chainName: cMeta?.name || existing.chainName,
+          isNative: true,
+        });
+      }
+      const usdcMap: Record<number, string> = { 8453: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", 1: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", 137: "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359" };
+      const usdcAddr = usdcMap[liveChainId];
+      if (usdcAddr) {
+        const padded = existing.address.toLowerCase().replace(/^0x/, "").padStart(64, "0");
+        const hexUsdc = (await winEth.request({ method: "eth_call", params: [{ to: usdcAddr, data: "0x70a08231" + padded }, "latest"] })) as string;
+        const usdcBal = Number(BigInt(hexUsdc || "0x0")) / 1e6;
+        if (usdcBal > 0.0001) {
+          directList.push({
+            symbol: "USDC",
+            name: "USD Coin",
+            balance: usdcBal,
+            balanceFormatted: usdcBal.toFixed(2),
+            priceUsd: 1,
+            valueUsd: usdcBal,
+            valueIls: usdcBal * rate,
+            sharePercent: 0,
+            chainId: liveChainId,
+            chainName: cMeta?.name || existing.chainName,
+          });
+        }
+      }
+      const sumDirect = directList.reduce((s, x) => s + x.valueUsd, 0);
+      if (sumDirect > 0) {
+        holdings = directList.map((x) => ({ ...x, sharePercent: Math.round((x.valueUsd / sumDirect) * 100) }));
+        totalUsd = sumDirect;
+      }
+    } catch {}
+  }
+
+  const primary = holdings.find((h) => h.chainId === liveChainId && h.isNative) || holdings.find((h) => h.isNative);
   const updated: Web3LiveProfile = {
     ...existing,
     chainId: liveChainId,
     chainName: cMeta ? cMeta.name : existing.chainName,
     nativeSymbol: cMeta ? cMeta.symbol : existing.nativeSymbol,
     balanceFormatted: primary ? primary.balanceFormatted : existing.balanceFormatted,
-    totalUsd: portfolio.totalUsd,
-    totalIls: portfolio.totalIls,
-    usdToIlsRate: portfolio.usdToIlsRate,
-    holdings: portfolio.holdings,
+    totalUsd,
+    totalIls: totalUsd * rate,
+    usdToIlsRate: rate,
+    holdings,
   };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
   window.dispatchEvent(new CustomEvent("tanami:web3-session-changed", { detail: updated }));

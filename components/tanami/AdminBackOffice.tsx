@@ -5,6 +5,7 @@ import CommandCenterOS from "@/components/tanami/CommandCenterOS";
 import AdminUserGovernanceHub from "@/components/tanami/AdminUserGovernanceHub";
 import SmartBackupStudio from "@/components/tanami/SmartBackupStudio";
 import SmartMessageStudio from "@/components/tanami/SmartMessageStudio";
+import QualityRadarStudio from "@/components/tanami/QualityRadarStudio";
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { Users, FileText, Wrench, Download, Plus, Trash2, Printer, Shield, CheckCircle, ArrowRight } from "lucide-react";
@@ -36,7 +37,7 @@ export interface QuoteRecord {
 }
 
 export default function AdminBackOffice() {
-  const [tab, setTab] = useState<"os" | "users" | "crm" | "quotes" | "ledger" | "rights" | "marketing" | "tools" | "ops" | "trust" | "flow" | "backup">("os");
+  const [tab, setTab] = useState<"os" | "quality" | "users" | "crm" | "quotes" | "ledger" | "rights" | "marketing" | "tools" | "ops" | "trust" | "flow" | "backup">("os");
   const [crmList, setCrmList] = useState<CrmRecord[]>([]);
   const [quotes, setQuotes] = useState<QuoteRecord[]>([]);
   const [telemetry, setTelemetry] = useState<Record<string, number | string>>({}); const [ledger, setLedger] = useState<LedgerEntry[]>([]); const [bizType, setBizType] = useState<"עוסק מורשה" | "עוסק פטור" | "חברה בע״מ">("עוסק מורשה");
@@ -153,7 +154,7 @@ export default function AdminBackOffice() {
             <button
               type="button"
               onClick={() => setTab("os")}
-              className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition ${tab === "os" || tab === "ops" ? "bg-gradient-to-l from-sky-500 to-indigo-600 text-white shadow-lg" : "bg-slate-950 text-sky-300 border border-slate-800 hover:border-sky-500/40"}`}
+              className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition ${tab === "os" || tab === "ops" || tab === "quality" ? "bg-gradient-to-l from-sky-500 to-indigo-600 text-white shadow-lg" : "bg-slate-950 text-sky-300 border border-slate-800 hover:border-sky-500/40"}`}
             >
               1. מרכז פיקוד ו-Workspace OS
             </button>
@@ -182,10 +183,11 @@ export default function AdminBackOffice() {
 
           {/* שכבה 2: תתי-לשוניות ממוקדות לפי העולם שנבחר */}
           <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-800/80">
-            {(tab === "os" || tab === "ops") && (
+            {(tab === "os" || tab === "ops" || tab === "quality") && (
               <>
                 <button onClick={() => setTab("os")} className={`px-3.5 py-1.5 rounded-lg text-xs font-bold ${tab === "os" ? "bg-sky-600 text-white" : "bg-slate-950 text-slate-300 border border-slate-800"}`}>שולחן עבודה ראשי (OS)</button>
                 <button onClick={() => setTab("ops")} className={`px-3.5 py-1.5 rounded-lg text-xs font-bold ${tab === "ops" ? "bg-indigo-600 text-white" : "bg-slate-950 text-slate-300 border border-slate-800"}`}>תחזוקה ובקרת מותג</button>
+                <button onClick={() => setTab("quality")} className={px-3.5 py-1.5 rounded-lg text-xs font-bold ${tab === "quality" ? "bg-emerald-600 text-white" : "bg-slate-950 text-emerald-300 border border-slate-800"}}>רדאר איכות ו-E2E (כל הדפים)</button>
               </>
             )}
             {tab === "users" && (
@@ -210,7 +212,7 @@ export default function AdminBackOffice() {
           </div>
         </div>
 
-        {tab === "os" && <CommandCenterOS />}{tab === "users" && <AdminUserGovernanceHub />}{tab === "crm" && (
+        {tab === "os" && <CommandCenterOS />}{tab === "quality" && <QualityRadarStudio mode="admin" />}{tab === "users" && <AdminUserGovernanceHub />}{tab === "crm" && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <form onSubmit={addCrm} className="lg:col-span-4 bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4">
               <h2 className="text-lg font-bold text-white">הוספת אינטראקציה חדשה</h2>

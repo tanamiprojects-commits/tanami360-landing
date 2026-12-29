@@ -228,6 +228,7 @@ export function StudioLegalFooter() {
               <li><Link href="/smartform" className="hover:text-sky-400 transition">SmartForm AI — מילוי טפסים וחתימה בעברית</Link></li>
               <li><Link href="/proofcraft" className="hover:text-sky-400 transition">ProofCraft OS — הנדסת הקשר וכספת מוצפנת</Link></li>
               <li><Link href="/flow" className="hover:text-amber-400 transition">Life-Admin Arcade — ניקוי מטלות ב-60 שניות</Link></li>
+              <li><Link href="/tools/quality-radar" className="hover:text-emerald-400 transition">Quality & E2E Radar — רדאר איכות ותעודות אימות</Link></li>
               <li><Link href="/admin" className="hover:text-sky-400 transition">Tanami360 BackOffice OS — משרד אחורי לעסקים</Link></li>
             </ul>
           </div>

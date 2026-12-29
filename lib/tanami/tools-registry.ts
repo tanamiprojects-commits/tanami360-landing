@@ -37,6 +37,27 @@ export const TOOL_CATEGORIES: { id: ToolCategory | "all"; label: string }[] = [
 
 export const TANAMI_TOOLS: TanamiToolItem[] = [
   {
+    slug: "quality-radar",
+    title: "Tanami360 Quality & E2E Radar — סורק איכות, SEO והנגשת אתרים",
+    shortTitle: "רדאר איכות והנגשת אתרים",
+    description: "סריקה חיה בזמן אמת לכל כתובת URL: בדיקת מהירות, תאימות דפדפן, תגיות SEO, הנגשת RTL והפקת תעודת אימות חתומה להורדה ולשיתוף.",
+    longDescription: "מנוע בקרת איכות והנגשה מבית Tanami360 Studio: סורק כל אתר או דף נחיתה בזמן אמת, מאמת זמינות שרת, תקינות JavaScript, תגיות אינדוקס והנגשה בעברית, ומפיק תעודת איכות חתומה עם חותמת רשמית לשיתוף.",
+    category: "ai-platforms",
+    categoryLabel: "פלטפורמות AI של הסטודיו",
+    badge: "חדש",
+    isExternalPlatform: true,
+    externalUrl: "/tools/quality-radar",
+    keywords: ["בדיקת איכות אתר", "סורק SEO חי", "בדיקת נגישות RTL", "תעודת איכות אתר", "Tanami360 Quality Radar"],
+    accentColor: "from-sky-500 to-emerald-600",
+    promoContextTitle: "רוצה לבדוק גם את שכבות האבטחה (CSP & HSTS) של האתר?",
+    promoContextDesc: "הפעל את Tanami360 Security Radar לבדיקת 8 שכבות הגנה קריטיות ותעודת אבטחה A+.",
+    promoCtaText: "מעבר לסורק האבטחה A+",
+    promoCtaUrl: "/tools/security-radar",
+    faqs: [
+      { q: "האם אפשר לסרוק כל אתר חיצוני ולהוריד תעודה?", a: "כן. הזן כל כתובת URL ציבורית, קבל ציון איכות מפורט והורד תעודת אימות מעוצבת לשיתוף ב-WhatsApp וברשתות." }
+    ]
+  },
+  {
     slug: "security-radar",
     title: "Tanami360 Security Radar — סורק אבטחת אתרים חי (A+)",
     shortTitle: "סורק אבטחת אתרים A+",

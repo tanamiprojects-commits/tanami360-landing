@@ -1,4 +1,4 @@
-import BrandAuthoritySection from "@/components/tanami/BrandAuthoritySection";
+import { BrandAuthoritySection } from "@/components/tanami/BrandAuthoritySection";
 
 export const metadata = {
   title: "יצירת קשר ותיאום ייעוץ | Tanami360 Studio",

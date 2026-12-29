@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import { Share2, Download, Check, Send, Mail, MessageCircle, Linkedin, ShieldCheck } from "lucide-react";
+import { Share2, Download, Check, Send, Mail, MessageCircle, Globe, ShieldCheck } from "lucide-react";
 import { playSensoryCue } from "@/lib/tanami/sensory-engine";
 
 export type SealVariant = "quality" | "document" | "badge";
@@ -149,7 +149,7 @@ export function BrandShareSealCard({
             onClick={() => playSensoryCue("click")}
             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 font-semibold transition"
           >
-            <Linkedin className="w-3.5 h-3.5" /> LinkedIn
+            <Globe className="w-3.5 h-3.5" /> LinkedIn
           </a>
           <a
             href={`mailto:?subject=${encodedSubject}&body=${encodedText}`}

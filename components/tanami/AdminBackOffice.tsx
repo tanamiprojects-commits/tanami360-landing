@@ -187,7 +187,7 @@ export default function AdminBackOffice() {
               <>
                 <button onClick={() => setTab("os")} className={`px-3.5 py-1.5 rounded-lg text-xs font-bold ${tab === "os" ? "bg-sky-600 text-white" : "bg-slate-950 text-slate-300 border border-slate-800"}`}>שולחן עבודה ראשי (OS)</button>
                 <button onClick={() => setTab("ops")} className={`px-3.5 py-1.5 rounded-lg text-xs font-bold ${tab === "ops" ? "bg-indigo-600 text-white" : "bg-slate-950 text-slate-300 border border-slate-800"}`}>תחזוקה ובקרת מותג</button>
-                <button onClick={() => setTab("quality")} className={px-3.5 py-1.5 rounded-lg text-xs font-bold ${tab === "quality" ? "bg-emerald-600 text-white" : "bg-slate-950 text-emerald-300 border border-slate-800"}}>רדאר איכות ו-E2E (כל הדפים)</button>
+                <button onClick={() => setTab("quality")} className={`px-3.5 py-1.5 rounded-lg text-xs font-bold ${tab === "quality" ? "bg-emerald-600 text-white" : "bg-slate-950 text-emerald-300 border border-slate-800"}`}>רדאר איכות ו-E2E (כל הדפים)</button>
               </>
             )}
             {tab === "users" && (

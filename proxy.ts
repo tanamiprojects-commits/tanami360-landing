@@ -31,6 +31,8 @@ export function proxy(request: NextRequest) {
   });
 
   response.headers.set("Content-Security-Policy", cspHeader);
+  response.headers.delete("access-control-allow-origin");
+  response.headers.delete("Access-Control-Allow-Origin");
 
   const origin = request.headers.get("origin");
   const allowedOrigins = [

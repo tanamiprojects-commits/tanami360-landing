@@ -5,6 +5,7 @@ import { DEFAULT_MY_VAULT_ADMIN } from "@/lib/tanami/my-vault-engine";
 import React, { useEffect, useState } from "react";
 import { ShieldCheck, Check, X, Trash2, CreditCard, Link2, Save, Star, PlusCircle, Sliders, Building2, Wallet, Copy, ClipboardPaste, BookOpen, Sparkles } from "lucide-react";
 import AnalyticsControlCard from "./AnalyticsControlCard";
+import AdminSecurityRadarPanel from "./AdminSecurityRadarPanel";
 import BrandAssetsStudioCard from "./BrandAssetsStudioCard";
 import { DEFAULT_BRAND_ASSETS, mergeBrandAssets, type BrandAssetsRegistry } from "@/lib/tanami/brand-assets-engine";
 import CryptoVaultsManager from "./CryptoVaultsManager";
@@ -578,6 +579,8 @@ export default function TrustAndMonetizationAdmin() {
         )}
 
         {activeTab === "assets" && (<BrandAssetsStudioCard registry={brandAssets} onChange={setBrandAssets} />)}
+        <AdminSecurityRadarPanel onSyncAudit={(summary) => { const nextPayload = { ...cachedPayload, securityAudit: summary }; setCachedPayload(nextPayload); fetch("/api/admin/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ payload: nextPayload }) }).catch(() => {}); }} />
+
         {activeTab === "guide" && (
           <div className="mt-5 space-y-5 text-xs text-slate-300">
             <div className="rounded-2xl border border-emerald-500/30 bg-emerald-950/20 p-4 space-y-2">

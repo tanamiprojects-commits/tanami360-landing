@@ -15,6 +15,7 @@ import {
   BookOpen,
 } from "lucide-react";
 import { TanamiToolItem } from "@/lib/tanami/tools-registry";
+import SecurityRadarStudio from "@/components/tanami/SecurityRadarStudio";
 import {
   SensoryProfile,
   getSavedSensoryProfile,
@@ -24,9 +25,12 @@ import {
 
 export function StudioTopBar() {
   const [sensoryProfile, setSensoryProfile] = useState<SensoryProfile>("studio-pro");
+  const [radarDrawerOpen, setRadarDrawerOpen] = useState(false);
+  const [currentHref, setCurrentHref] = useState("https://www.tanami360.com");
 
   useEffect(() => {
     setSensoryProfile(getSavedSensoryProfile());
+    if (typeof window !== "undefined") setCurrentHref(window.location.href);
     const handler = (e: Event) => {
       const next = (e as CustomEvent<SensoryProfile>).detail;
       if (next) setSensoryProfile(next);
@@ -50,6 +54,7 @@ export function StudioTopBar() {
   };
 
   return (
+    <>
     <header className="border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md sticky top-0 z-30">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
@@ -98,6 +103,20 @@ export function StudioTopBar() {
 
           <button
             type="button"
+            onClick={() => {
+              playSensoryCue("click");
+              if (typeof window !== "undefined") setCurrentHref(window.location.href);
+              setRadarDrawerOpen(true);
+            }}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 text-xs font-extrabold transition"
+            title="סורק אבטחה חי (A+) לעמוד הנוכחי ולכל אתר ברשת"
+          >
+            <ShieldCheck className="w-3.5 h-3.5" />
+            <span>A+ אבטחה חיה</span>
+          </button>
+
+          <button
+            type="button"
             onClick={toggleQuickMute}
             className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition ${
               sensoryProfile === "silent"
@@ -112,6 +131,32 @@ export function StudioTopBar() {
         </nav>
       </div>
     </header>
+
+      {radarDrawerOpen && (
+        <div dir="rtl" className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md overflow-y-auto p-4 sm:p-6">
+          <div className="max-w-5xl mx-auto bg-slate-950 border border-sky-500/40 rounded-3xl p-5 sm:p-7 shadow-2xl space-y-5">
+            <div className="flex items-center justify-between gap-3 border-b border-slate-800 pb-4">
+              <div className="flex items-center gap-2.5">
+                <ShieldCheck className="w-6 h-6 text-emerald-400" />
+                <div>
+                  <h2 className="text-lg font-black text-white">Tanami360 Security Radar — אימות אבטחה חי</h2>
+                  <p className="text-xs text-slate-400">סריקה בזמן אמת של הדף הנוכחי או כל כתובת URL שתזין</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Link href="/tools/security-radar" onClick={() => setRadarDrawerOpen(false)} className="px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-500/30 text-xs font-bold hover:bg-sky-500/25 transition">
+                  מסך מלא
+                </Link>
+                <button type="button" onClick={() => { playSensoryCue("click"); setRadarDrawerOpen(false); }} className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
+                  סגור ✕
+                </button>
+              </div>
+            </div>
+            <SecurityRadarStudio initialUrl={currentHref} compact />
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 

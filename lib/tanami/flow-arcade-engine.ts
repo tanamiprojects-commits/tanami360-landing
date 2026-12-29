@@ -1,4 +1,4 @@
-export type FlowMissionId = "gallery-tinder" | "bureaucracy-translator" | "instant-sign" | "whatsapp-clip" | "privacy-blur";
+export type FlowMissionId = "gallery-tinder" | "bureaucracy-translator" | "instant-sign" | "whatsapp-clip" | "privacy-blur" | "security-scan";
 
 export interface FlowMissionConfig {
   id: FlowMissionId;
@@ -42,6 +42,18 @@ export const DEFAULT_FLOW_CONFIG: FlowArcadeConfig = {
   socialPulseEnabled: true,
   updatedAt: new Date().toISOString(),
   missions: [
+    {
+      id: "security-scan",
+      enabled: true,
+      badge: "30 שניות",
+      title: "רדאר אבטחה חי (ציון A+)",
+      subtitle: "סרוק כל אתר ברשת או עמוד במותג והפק תעודת אבטחה מעוצבת בלחיצה",
+      avgSeconds: 30,
+      xpReward: 40,
+      targetToolPath: "/tools/security-radar",
+      quickActionLabel: "הפעל סורק אבטחה חי",
+      accentColor: "emerald",
+    },
     {
       id: "gallery-tinder",
       enabled: true,

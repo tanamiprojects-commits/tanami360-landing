@@ -37,6 +37,28 @@ export const TOOL_CATEGORIES: { id: ToolCategory | "all"; label: string }[] = [
 
 export const TANAMI_TOOLS: TanamiToolItem[] = [
   {
+    slug: "security-radar",
+    title: "Tanami360 Security Radar — סורק אבטחת אתרים חי (A+)",
+    shortTitle: "סורק אבטחת אתרים A+",
+    description: "בדיקת אבטחה חיה בזמן אמת לכל כתובת URL ברשת או לכל עמוד במותג, כולל הסבר בעברית פשוטה ותעודת אימות להורדה.",
+    longDescription: "מנוע סריקת אבטחת מידע בזמן אמת מבית Tanami360 Studio: בודק 7 שכבות הגנה קריטיות (CSP, HSTS, Anti-Clickjacking, nosniff, Privacy ו-CORS) ומפיק תעודת אימות מעוצבת לשיתוף.",
+    category: "ai-platforms",
+    categoryLabel: "פלטפורמות AI של הסטודיו",
+    badge: "חדש",
+    isExternalPlatform: true,
+    externalUrl: "/tools/security-radar",
+    keywords: ["סורק אבטחת אתרים", "בדיקת CSP", "בדיקת SSL", "אבטחת מידע A+", "Tanami360 Security Radar"],
+    accentColor: "from-emerald-500 to-sky-600",
+    promoContextTitle: "רוצה לבדוק גם טפסים וקבצים באפס העלאה לשרת?",
+    promoContextDesc: "כל כלי עיבוד ה-PDF והתמונות של Tanami360 פועלים 100% בדפדפן שלך תחת תקן אבטחה A+.",
+    promoCtaText: "מעבר לאולר הכלים המאובטח",
+    promoCtaUrl: "/tools",
+    faqs: [
+      { q: "האם אפשר לסרוק כל אתר חיצוני ברשת?", a: "כן. הזן כל כתובת URL ציבורית ותקבל דוח אבטחה חי וברור תוך שניות." },
+      { q: "מה המשמעות של ציון A+?", a: "ציון A+ מעיד שהאתר אוכף חומת אש דפדפן (CSP), הצפנה כפויה (HSTS) והגנה מלאה על פרטיות המשתמש." }
+    ]
+  },
+  {
     slug: "crypto-vaults",
     title: "ניהול ארנקי Web3 ו-6 כספות הקריפטו (Non-Custodial)",
     shortTitle: "6 כספות הקריפטו Web3",

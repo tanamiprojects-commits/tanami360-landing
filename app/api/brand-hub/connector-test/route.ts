@@ -25,13 +25,48 @@ function isSafePublicUrl(rawUrl: string): boolean {
   }
 }
 
+function decodeHtmlEntities(str: string): string {
+  return str
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&#8211;|&#8212;/g, "–")
+    .replace(/&#8220;|&#8221;/g, '"')
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(Number(dec)))
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function extractXmlTag(block: string, tag: string): string {
   const cdataRegex = new RegExp(`<${tag}[^>]*><!\\[CDATA\\[([\\s\\S]*?)\\]\\]><\\/${tag}>`, "i");
   const cdataMatch = block.match(cdataRegex);
-  if (cdataMatch?.[1]) return cdataMatch[1].trim();
+  if (cdataMatch?.[1]) return decodeHtmlEntities(cdataMatch[1]);
   const plainRegex = new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, "i");
   const plainMatch = block.match(plainRegex);
-  return plainMatch?.[1] ? plainMatch[1].replace(/<[^>]+>/g, "").trim() : "";
+  if (plainMatch?.[1]) {
+    return decodeHtmlEntities(plainMatch[1].replace(/<[^>]+>/g, ""));
+  }
+  if (tag === "link") {
+    const atomHrefMatch = block.match(/<link[^>]+href=["']([^"']+)["'][^>]*\/?>/i);
+    if (atomHrefMatch?.[1]) return atomHrefMatch[1].trim();
+  }
+  return "";
+}
+
+function discoverRssUrlFromHtml(html: string, baseUrl: string): string | null {
+  const linkMatch =
+    html.match(/<link[^>]+type=["']application\/(?:rss|atom)\+xml["'][^>]+href=["']([^"']+)["']/i) ||
+    html.match(/<link[^>]+href=["']([^"']+)["'][^>]+type=["']application\/(?:rss|atom)\+xml["']/i);
+  if (linkMatch?.[1]) {
+    try {
+      return new URL(linkMatch[1], baseUrl).toString();
+    } catch {
+      return null;
+    }
+  }
+  return null;
 }
 
 export async function POST(req: Request) {
@@ -55,8 +90,8 @@ export async function POST(req: Request) {
     }
 
     const headers: Record<string, string> = {
-      "User-Agent": "Tanami360-Studio-Connector/1.0",
-      "Accept": "application/json, application/xml, text/xml, */*",
+      "User-Agent": "Tanami360-Studio-Connector/1.1 (+https://tanami360.com)",
+      "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, application/json, text/html, */*",
     };
     if (apiKey && authHeaderName) {
       headers[authHeaderName] = authHeaderName.toLowerCase() === "authorization" && !apiKey.startsWith("Bearer ")
@@ -72,7 +107,7 @@ export async function POST(req: Request) {
     }
 
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 9000);
+    const timeout = setTimeout(() => controller.abort(), 9500);
 
     const fetchOptions: RequestInit = {
       method: httpMethod,
@@ -92,10 +127,10 @@ export async function POST(req: Request) {
     }
 
     const res = await fetch(fetchUrl, fetchOptions);
-    clearTimeout(timeout);
-    const rawText = await res.text();
+    let rawText = await res.text();
 
     if (!res.ok) {
+      clearTimeout(timeout);
       return NextResponse.json({
         ok: false,
         status: res.status,
@@ -103,12 +138,23 @@ export async function POST(req: Request) {
       });
     }
 
+    if (category === "rss" && !rawText.includes("<rss") && !rawText.includes("<feed")) {
+      const discovered = discoverRssUrlFromHtml(rawText, fetchUrl);
+      if (discovered && isSafePublicUrl(discovered)) {
+        const res2 = await fetch(discovered, { method: "GET", headers, signal: controller.signal });
+        if (res2.ok) {
+          rawText = await res2.text();
+        }
+      }
+    }
+    clearTimeout(timeout);
+
     const importedPreviews: Array<{ title: string; summary: string; link: string }> = [];
     if (category === "rss" || rawText.includes("<rss") || rawText.includes("<feed")) {
       const itemMatches = rawText.match(/<item[\s\S]*?<\/item>/gi) || rawText.match(/<entry[\s\S]*?<\/entry>/gi) || [];
-      for (const block of itemMatches.slice(0, 5)) {
+      for (const block of itemMatches.slice(0, 6)) {
         const title = extractXmlTag(block, "title");
-        const summary = extractXmlTag(block, "description") || extractXmlTag(block, "summary");
+        const summary = extractXmlTag(block, "description") || extractXmlTag(block, "summary") || extractXmlTag(block, "content");
         const link = extractXmlTag(block, "link");
         if (title) {
           importedPreviews.push({
@@ -124,7 +170,7 @@ export async function POST(req: Request) {
       ok: true,
       status: res.status,
       message: importedPreviews.length > 0
-        ? `חיבור הצליח (HTTP ${res.status})! נשלפו ${importedPreviews.length} פריטי תוכן מוכנים לייבוא.`
+        ? `חיבור הצליח (HTTP ${res.status})! נשלפו ${importedPreviews.length} כתבות מוכנות לייבוא.`
         : `חיבור הצליח בהצלחה (HTTP ${res.status})! השירות זמין ופעיל.`,
       importedPreviews,
     });

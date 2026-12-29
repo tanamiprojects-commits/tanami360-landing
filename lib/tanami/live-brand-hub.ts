@@ -62,6 +62,20 @@ export interface LiveBrandHubState {
 
 export const DEFAULT_API_CONNECTORS: ApiConnectorConfig[] = [
   {
+    id: "conn_rss_web3_global",
+    name: "פיד חדשות Web3, קריפטו ו-DeFi (RSS חינם)",
+    providerKey: "rss-web3-feed",
+    category: "rss",
+    description: "מושך עדכוני שוק, רשתות Layer-2 ואבטחת ארנקים (Cointelegraph / Decrypt RSS) ישירות למדריכים ולמעבדת 60 שניות Web3.",
+    isFreeTierIsrael: true,
+    enabled: true,
+    endpointUrl: "https://cointelegraph.com",
+    httpMethod: "GET",
+    apiKey: "",
+    authHeaderName: "",
+    lastTestMessage: "מוכן לשליפת כתבות Web3 — לחץ על בדיקת חיבור וייבוא",
+  },
+  {
     id: "conn_rss_tech_il",
     name: "פיד חדשות טכנולוגיה וסייבר (RSS חינם ללא מפתח)",
     providerKey: "rss-feed",

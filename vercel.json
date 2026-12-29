@@ -3,7 +3,6 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "Access-Control-Allow-Origin", "value": "https://tanami360.com" },
         { "key": "Vary", "value": "Origin" }
       ]
     }

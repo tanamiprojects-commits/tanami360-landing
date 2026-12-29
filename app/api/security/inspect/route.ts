@@ -79,7 +79,7 @@ export async function POST(req: NextRequest) {
         cache: "no-store",
         signal: controller.signal,
         headers: {
-          "User-Agent": "Mozilla/5.0 (compatible; Tanami360SecurityInspector/2.1; +https://tanami360.com)",
+          "User-Agent": "Mozilla/5.0 (compatible; Tanami360SecurityInspector/2.2; +https://tanami360.com)",
           Accept: "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8",
         },
       });
@@ -105,13 +105,16 @@ export async function POST(req: NextRequest) {
     const xcto = h.get("x-content-type-options") || "";
     const refPol = h.get("referrer-policy") || "";
     const permPol = h.get("permissions-policy") || "";
+    const coop = h.get("cross-origin-opener-policy") || "";
     const cors = h.get("access-control-allow-origin") || "";
 
     const hstsMaxAgeMatch = hsts.match(/max-age=(\d+)/i);
     const hstsMaxAge = hstsMaxAgeMatch ? Number(hstsMaxAgeMatch[1]) : 0;
     const isHttps = (res.url || parsed.toString()).startsWith("https://");
 
-    const hasValidCsp = csp.length > 0 && (csp.includes("default-src") || csp.includes("script-src") || csp.includes("frame-ancestors"));
+    const scriptSrcMatch = csp.match(/script-src[^;]*/i)?.[0] || "";
+    const hasUnsafeScript = scriptSrcMatch.includes("'unsafe-inline'") && !scriptSrcMatch.includes("'nonce-") && !scriptSrcMatch.includes("'strict-dynamic'");
+    const hasValidCsp = csp.length > 0 && (csp.includes("default-src") || csp.includes("script-src") || csp.includes("frame-ancestors")) && !hasUnsafeScript;
 
     const checks: HeaderCheckResult[] = [
       {
@@ -144,7 +147,7 @@ export async function POST(req: NextRequest) {
         plainExplanationHe: "מונעת מהדפדפן לנחש סוג קובץ ולהריץ קובץ רגיל (כמו תמונה או טקסט) כקוד JavaScript.",
         passed: xcto.toLowerCase().trim() === "nosniff",
         value: xcto || "חסר (Not Set)",
-        weight: 15,
+        weight: 10,
       },
       {
         key: "Referrer-Policy",
@@ -161,6 +164,14 @@ export async function POST(req: NextRequest) {
         passed: permPol.length > 0,
         value: permPol || "חסר (Not Set)",
         weight: 10,
+      },
+      {
+        key: "Cross-Origin-Opener-Policy",
+        labelHe: "בידוד הקשר חלון הדפדפן (COOP)",
+        plainExplanationHe: "מבודדת את חלון האתר מחלונות זדוניים שנפתחים ברקע (הגנה מפני מתקפות Spectre ו-Cross-Origin).",
+        passed: /^(same-origin|same-origin-allow-popups)$/i.test(coop.trim()),
+        value: coop || "חסר (Not Set)",
+        weight: 5,
       },
       {
         key: "Access-Control-Allow-Origin",
@@ -186,7 +197,7 @@ export async function POST(req: NextRequest) {
 
     const summaryHe =
       grade === "A+"
-        ? "רמת הקשחת כותרות עילית (A+): כל 7 כותרות האבטחה התקניות פעילות ומאומתות."
+        ? "רמת הקשחת כותרות עילית (A+): כל 8 כותרות האבטחה התקניות פעילות ומאומתות."
         : grade === "A"
           ? "רמת הקשחת כותרות גבוהה (A): רוב מוחלט של שכבות ההגנה מוגדרות כראוי."
           : grade === "B" || grade === "C"
@@ -194,7 +205,7 @@ export async function POST(req: NextRequest) {
             : "רמת הקשחת כותרות נמוכה: חסרות כותרות הגנת דפדפן מרכזיות.";
 
     const disclaimerHe =
-      "הבדיקה מנתחת בזמן אמת את כותרות האבטחה (HTTP Security Headers) שהשרת מחזיר לדפדפן, בדומה לכלי בדיקה תקניים כגון SecurityHeaders ו-MDN Observatory. הבדיקה אינה מהווה מבדק חדירות (Penetration Test) לקוד הפנימי של השרת.";
+      "הבדיקה מנתחת בזמן אמת 8 כותרות אבטחה תקניות (HTTP Security Headers) שהשרת מחזיר לדפדפן, בהתאמה למתודולוגיות של SecurityHeaders ו-MDN Observatory. הבדיקה אינה מהווה מבדק חדירות (Penetration Test) לקוד הפנימי של השרת.";
 
     const report: SecurityInspectReport = {
       targetUrl: parsed.toString(),

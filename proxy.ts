@@ -54,7 +54,7 @@ export function proxy(request: NextRequest) {
     "frame-ancestors 'self'",
     `form-action 'self' ${meshulamSite} ${meshulamSecure} ${meshulamSandbox} ${stripeCheckout}`,
     "upgrade-insecure-requests",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'wasm-unsafe-eval' ${gtm} ${ga} ${stripeJs}`,
+    `script-src 'self' 'unsafe-inline' 'nonce-${nonce}' 'wasm-unsafe-eval' ${gtm} ${ga} ${stripeJs}`,
     `style-src 'self' 'unsafe-inline' ${gfontsCss}`,
     "img-src 'self' data: blob: https:",
     `font-src 'self' data: https: ${gfontsStatic}`,

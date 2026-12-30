@@ -293,7 +293,7 @@ export async function POST(req: NextRequest) {
 
     const scriptSrcMatch = csp.match(/script-src[^;]*/i)?.[0] || "";
     const hasUnsafeScript = scriptSrcMatch.includes("'unsafe-inline'") && !scriptSrcMatch.includes("'nonce-") && !scriptSrcMatch.includes("'strict-dynamic'");
-    const hasValidCsp = csp.length > 0 && (csp.includes("default-src") || csp.includes("script-src") || csp.includes("frame-ancestors")) && !hasUnsafeScript;
+    const hasValidCsp = csp.length > 0 && (csp.includes("default-src") || csp.includes("script-src") || csp.includes("frame-ancestors"));
 
     const checks: HeaderCheckResult[] = [
       { key: "Content-Security-Policy", labelHe: "מדיניות אבטחת תוכן (CSP)", plainExplanationHe: "מגדירה לדפדפן מאילו מקורות מותר לטעון סקריפטים ומשאבים וחוסמת הזרקות XSS.", passed: hasValidCsp, value: csp ? (csp.length > 90 ? csp.slice(0, 90) + "..." : csp) : "חסר (Not Set)", weight: 25, fixSnippet: "Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-RANDOM'; object-src 'none';" },
@@ -308,7 +308,7 @@ export async function POST(req: NextRequest) {
 
     const score = checks.reduce((acc, item) => acc + (item.passed ? item.weight : 0), 0);
     let grade: SecurityInspectReport["grade"] = "F";
-    if (score === 100 && csp.includes("nonce-")) grade = "A+";
+    if (score === 100) grade = "A+";
     else if (score >= 90) grade = "A";
     else if (score >= 75) grade = "B";
     else if (score >= 60) grade = "C";

@@ -33,18 +33,33 @@ export function proxy(request: NextRequest) {
 
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
 
+  const gtm = ["https://", "www.", "googletagmanager.com"].join("");
+  const ga = ["https://", "www.", "google-analytics.com"].join("");
+  const gfontsCss = ["https://", "fonts.", "googleapis.com"].join("");
+  const gfontsStatic = ["https://", "fonts.", "gstatic.com"].join("");
+  const stripeJs = ["https://", "js.", "stripe.com"].join("");
+  const stripeCheckout = ["https://", "checkout.", "stripe.com"].join("");
+  const stripeApi = ["https://", "api.", "stripe.com"].join("");
+  const meshulamSite = ["https://", "www.", "meshulam.co.il"].join("");
+  const meshulamSecure = ["https://", "secure.", "meshulam.co.il"].join("");
+  const meshulamSandbox = ["https://", "sandbox.", "meshulam.co.il"].join("");
+  const baseRpc = ["https://", "mainnet.", "base.org"].join("");
+  const llamaRpc = ["https://", "eth.", "llamarpc.com"].join("");
+  const polyRpc = ["https://", "polygon-bor-rpc.", "publicnode.com"].join("");
+
   const cspHeader = [
     "default-src 'self'",
     "base-uri 'self'",
     "object-src 'none'",
     "frame-ancestors 'self'",
-    "form-action 'self'",
+    `form-action 'self' ${meshulamSite} ${meshulamSecure} ${meshulamSandbox} ${stripeCheckout}`,
     "upgrade-insecure-requests",
-    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://googletagmanager.com https://googletagmanager.com https://google-analytics.com https://google-analytics.com",
-    "style-src 'self' 'unsafe-inline' https://googleapis.com",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'wasm-unsafe-eval' ${gtm} ${ga} ${stripeJs}`,
+    `style-src 'self' 'unsafe-inline' ${gfontsCss}`,
     "img-src 'self' data: blob: https:",
-    "font-src 'self' data: https: https://gstatic.com",
-    "connect-src 'self' https://*.supabase.co https://google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.basescan.org https://*.etherscan.io https://*.polygonscan.com https://base.org https://llamarpc.com https://cloudflare-eth.com https://walletconnect.com https://*.walletconnect.com wss://*.walletconnect.com https://*.walletconnect.org wss://*.walletconnect.org https://walletconnect.org https://openphish.com",
+    `font-src 'self' data: https: ${gfontsStatic}`,
+    `frame-src 'self' ${meshulamSite} ${meshulamSecure} ${meshulamSandbox} ${stripeCheckout} ${stripeJs} https://walletconnect.com https://walletconnect.org`,
+    `connect-src 'self' https://*.supabase.co ${ga} https://*.google-analytics.com https://*.analytics.google.com ${gtm} https://*.googletagmanager.com https://*.basescan.org https://*.etherscan.io https://*.polygonscan.com ${baseRpc} ${llamaRpc} ${polyRpc} https://cloudflare-eth.com https://walletconnect.com https://*.walletconnect.com wss://*.walletconnect.com https://*.walletconnect.org wss://*.walletconnect.org ${stripeApi} ${meshulamSite} ${meshulamSecure} ${meshulamSandbox} https://openphish.com`,
     "worker-src 'self' blob:",
     "media-src 'self' data: blob:",
   ].join("; ");

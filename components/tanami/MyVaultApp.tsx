@@ -72,6 +72,7 @@ export default function MyVaultApp() {
   const [familyRoleInput, setFamilyRoleInput] = useState("בן/בת זוג");
   const [isPro, setIsPro] = useState(false);
   const [planNotice, setPlanNotice] = useState<string | null>(null);
+  const [hideStorageBanner, setHideStorageBanner] = useState(false);
   const [adminCfg, setAdminCfg] = useState<MyVaultAdminSettings>(DEFAULT_MY_VAULT_ADMIN);
   const [search, setSearch] = useState("");
   const [catFilter, setCatFilter] = useState("all");
@@ -436,6 +437,27 @@ export default function MyVaultApp() {
   const heroInfo = TAB_HERO_IMAGES[tab];
   return (
     <div dir="rtl" className="space-y-6">
+      {!isPro && !hideStorageBanner && items.length > 0 && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-amber-500/30 bg-amber-950/20 px-4 py-2.5 text-xs text-amber-100">
+          <div className="flex items-center gap-2 leading-relaxed">
+            <Shield className="h-4 w-4 text-amber-400 shrink-0" />
+            <span>
+              <strong>הנתונים נשמרים מקומית בדפדפן זה</strong> (גם לאחר כיבוי המחשב), אך ניקוי נתוני גלישה עלול למחוק אותם. מומלץ להוריד גיבוי או לעבור לסנכרון ענן ב-Pro.
+            </span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+            <button type="button" onClick={handleExportVault} className="rounded-lg border border-amber-400/40 bg-amber-500/15 px-2.5 py-1 font-bold text-amber-200 hover:bg-amber-500/25 transition">
+              ייצוא גיבוי
+            </button>
+            <Link href="/pricing" className="rounded-lg bg-amber-500 px-2.5 py-1 font-black text-slate-950 hover:bg-amber-400 transition">
+              סנכרון ענן Pro
+            </Link>
+            <button type="button" onClick={() => setHideStorageBanner(true)} className="rounded-lg p-1 text-amber-300/70 hover:text-white" aria-label="סגור הודעה">
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
       <div className="relative overflow-hidden rounded-3xl border border-indigo-500/30 bg-slate-900 shadow-2xl">
         <img src={heroInfo.src} alt={heroInfo.title} className="h-44 sm:h-52 w-full object-cover opacity-35" />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent" />

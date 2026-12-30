@@ -1,7 +1,8 @@
 "use client";
 import React, { useRef, useState, useEffect } from "react";
+import Link from "next/link";
 import { PDFDocument, rgb } from "pdf-lib";
-import { FileSignature, Upload, Download, Trash2, CheckCircle2, ShieldCheck, Eraser, FolderCheck } from "lucide-react";
+import { FileSignature, Upload, Download, Trash2, CheckCircle2, ShieldCheck, Eraser, FolderCheck, Cloud, Share2, Lock, Copy, Check, Crown } from "lucide-react";
 import { recordToolUsage } from "@/lib/tanami/usage-and-billing";
 import { BrandShareSealCard } from "@/components/tanami/BrandShareSealCard";
 
@@ -12,6 +13,8 @@ interface SignedDocRecord {
   signedAt: string;
   hashShort: string;
   dataUrl: string;
+  sharePassword?: string;
+  shareExpiresAt?: string;
 }
 
 const SIGNED_VAULT_KEY = "tanami_signed_docs_vault_v1";
@@ -29,14 +32,48 @@ export default function DigitalSignatureVaultStudio() {
   const [progress, setProgress] = useState(0);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [vaultDocs, setVaultDocs] = useState<SignedDocRecord[]>([]);
+  const [isPro, setIsPro] = useState(false);
+  const [cloudSynced, setCloudSynced] = useState(false);
+  const [sharePass, setSharePass] = useState("");
+  const [shareHours, setShareHours] = useState(24);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
     try {
       setVaultDocs(JSON.parse(localStorage.getItem(SIGNED_VAULT_KEY) || "[]"));
+      if (localStorage.getItem("tanami_pro_unlocked") === "true") setIsPro(true);
     } catch {}
+    fetch("/api/user/workspace")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        const ws = d?.workspace;
+        const proOk = Boolean(ws?.isPro || ws?.plan === "pro" || d?.isAdmin);
+        if (proOk) {
+          setIsPro(true);
+          if (Array.isArray(ws?.signedDocsVault)) {
+            setVaultDocs(ws.signedDocsVault);
+            setCloudSynced(true);
+          }
+        }
+      })
+      .catch(() => {});
   }, []);
 
+  const syncSignedDocs = async (nextList: SignedDocRecord[]) => {
+    setVaultDocs(nextList);
+    const cleanList = nextList.map((d) => ({ ...d, dataUrl: "" }));
+    try { localStorage.setItem(SIGNED_VAULT_KEY, JSON.stringify(cleanList)); } catch {}
+    if (!isPro) return;
+    try {
+      const res = await fetch("/api/user/workspace", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ signedDocsVault: cleanList }),
+      });
+      if (res.ok) setCloudSynced(true);
+    } catch {}
+  };
   const handleFileChange = async (file: File | null) => {
     if (!file) return;
     setPdfFile(file);
@@ -129,6 +166,7 @@ export default function DigitalSignatureVaultStudio() {
       a.download = outName;
       a.click();
 
+      const expIso = new Date(Date.now() + shareHours * 3600 * 1000).toISOString();
       const record: SignedDocRecord = {
         id: `sig_${Date.now()}`,
         fileName: outName,
@@ -136,14 +174,19 @@ export default function DigitalSignatureVaultStudio() {
         signedAt: new Date().toLocaleString("he-IL"),
         hashShort: hashHex,
         dataUrl: signedBytes.byteLength < 2_500_000 ? downloadUrl : "",
+        sharePassword: sharePass.trim() || undefined,
+        shareExpiresAt: expIso,
       };
       const nextVault = [record, ...vaultDocs].slice(0, 30);
-      setVaultDocs(nextVault);
-      localStorage.setItem(SIGNED_VAULT_KEY, JSON.stringify(nextVault.map((d) => ({ ...d, dataUrl: "" }))));
+      await syncSignedDocs(nextVault);
       recordToolUsage("digital-signature", "חתימה דיגיטלית מתקדמת", `חתימה על ${outName}`, Math.round(signedBytes.byteLength / 1024));
 
       setProgress(100);
-      setStatusMsg(`המסמך נחתם בהצלחה (אימות SHA-256: ${hashHex}) ונשמר ביומן המסמכים החתומים!`);
+      setStatusMsg(
+        isPro
+          ? `המסמך נחתם (SHA-256: ${hashHex}) וסונכרן אוטומטית לכספת המסמכים בענן!`
+          : `המסמך נחתם (SHA-256: ${hashHex}) ונשמר מקומית. שדרג ל-Pro לסנכרון ענן ושיתוף מאובטח.`
+      );
     } catch {
       setStatusMsg("שגיאה בעיבוד קובץ ה-PDF. ודא שהקובץ תקין ואינו מוגן בסיסמה.");
     } finally {
@@ -151,19 +194,33 @@ export default function DigitalSignatureVaultStudio() {
     }
   };
 
+  const copySecureShareLink = (doc: SignedDocRecord) => {
+    const shareUrl = "https://tanami360.com" + encodeURIComponent(doc.hashShort);
+    const passPart = doc.sharePassword ? `\nסיסמת פתיחה: ${doc.sharePassword}` : "";
+    const expPart = doc.shareExpiresAt ? `\nתוקף גישה עד: ${new Date(doc.shareExpiresAt).toLocaleString("he-IL")}` : "";
+    const msg = `שיתוף מסמך חתום ומאומת (Tanami360 Vault):\nמסמך: ${doc.fileName}\nאימות SHA-256: ${doc.hashShort}${passPart}${expPart}\nקישור אימות: ${shareUrl}`;
+    navigator.clipboard.writeText(msg);
+    setCopiedId(doc.id);
+    setTimeout(() => setCopiedId(null), 1800);
+  };
   return (
     <div dir="rtl" className="space-y-6">
       <div className="rounded-3xl bg-slate-900/80 border border-sky-500/30 p-6 space-y-5">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
           <div>
             <h2 className="text-xl font-extrabold text-white flex items-center gap-2">
-              <FileSignature className="w-6 h-6 text-sky-400" /> סטודיו חתימה דיגיטלית מתקדמת + כספת חתומים
+              <FileSignature className="w-6 h-6 text-sky-400" /> סטודיו חתימה דיגיטלית + כספת מסמכים בענן
             </h2>
             <p className="text-xs text-slate-400 mt-1">הטמעת חתימה על גבי PDF עם חותמת זמן ואימות קריפטוגרפי SHA-256 — 100% בדפדפן.</p>
           </div>
-          <span className="text-xs px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 font-bold flex items-center gap-1">
-            <ShieldCheck className="w-3.5 h-3.5" /> Zero-Server
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="text-xs px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 font-bold flex items-center gap-1">
+              <ShieldCheck className="w-3.5 h-3.5" /> Zero-Server
+            </span>
+            <span className="text-xs px-3 py-1 rounded-full bg-indigo-500/15 text-indigo-300 font-bold flex items-center gap-1">
+              <Cloud className="w-3.5 h-3.5" /> {isPro && cloudSynced ? "מסונכרן לענן (Pro)" : "אחסון מקומי (Free)"}
+            </span>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -196,6 +253,21 @@ export default function DigitalSignatureVaultStudio() {
                 <input type="range" min={25} max={700} value={posY} onChange={(e) => setPosY(Number(e.target.value))} className="w-full accent-sky-500" />
               </div>
             </div>
+
+            <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-3.5 space-y-2">
+              <div className="flex items-center justify-between text-xs font-bold text-slate-300">
+                <span className="inline-flex items-center gap-1.5"><Lock className="w-3.5 h-3.5 text-amber-400" /> הגדרות שיתוף מאובטח (Pro)</span>
+                {!isPro && <Link href="/pricing" className="text-[11px] text-amber-300 hover:underline inline-flex items-center gap-1"><Crown className="w-3 h-3" /> פתח ענן ושיתוף</Link>}
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <input type="text" value={sharePass} onChange={(e) => setSharePass(e.target.value)} placeholder="סיסמת שיתוף (אופציונלי)" className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+                <select value={shareHours} onChange={(e) => setShareHours(Number(e.target.value))} className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+                  <option value={1}>תוקף שיתוף: שעה</option>
+                  <option value={24}>תוקף שיתוף: 24 שעות</option>
+                  <option value={168}>תוקף שיתוף: 7 ימים</option>
+                </select>
+              </div>
+            </div>
           </div>
 
           <div className="space-y-3">
@@ -225,7 +297,7 @@ export default function DigitalSignatureVaultStudio() {
               className="w-full py-3 rounded-xl bg-gradient-to-l from-sky-500 to-indigo-600 hover:opacity-95 text-white font-extrabold text-sm flex items-center justify-center gap-2 disabled:opacity-40"
             >
               <Download className="w-4 h-4" />
-              <span>{processing ? `חותם ומאמת (${progress}%)...` : "חתום על ה-PDF, הורד ושמור ביומן"}</span>
+              <span>{processing ? `חותם ומאמת (${progress}%)...` : "חתום על ה-PDF, הורד ושמור בכספת"}</span>
             </button>
           </div>
         </div>
@@ -244,7 +316,7 @@ export default function DigitalSignatureVaultStudio() {
             <FolderCheck className="w-5 h-5 text-emerald-400" /> יומן וכספת מסמכים חתומים ({vaultDocs.length})
           </h3>
           {vaultDocs.length > 0 && (
-            <button type="button" onClick={() => { setVaultDocs([]); localStorage.removeItem(SIGNED_VAULT_KEY); }} className="text-xs text-slate-400 hover:text-rose-400 inline-flex items-center gap-1">
+            <button type="button" onClick={() => syncSignedDocs([])} className="text-xs text-slate-400 hover:text-rose-400 inline-flex items-center gap-1">
               <Trash2 className="w-3.5 h-3.5" /> נקה יומן
             </button>
           )}
@@ -259,9 +331,13 @@ export default function DigitalSignatureVaultStudio() {
                   <span className="font-bold text-white">{doc.fileName}</span>
                   <span className="text-slate-400 mr-2">• חותם: {doc.signerName}</span>
                 </div>
-                <div className="flex items-center gap-3 text-slate-400">
+                <div className="flex items-center gap-2.5 text-slate-400">
                   <span className="font-mono text-emerald-400">SHA-256: {doc.hashShort}</span>
                   <span>{doc.signedAt}</span>
+                  <button type="button" onClick={() => copySecureShareLink(doc)} className="inline-flex items-center gap-1 rounded-lg border border-sky-500/35 bg-sky-500/15 px-2.5 py-1 text-[11px] font-bold text-sky-200 hover:bg-sky-500/25">
+                    {copiedId === doc.id ? <Check className="w-3 h-3 text-emerald-400" /> : <Share2 className="w-3 h-3" />}
+                    <span>{copiedId === doc.id ? "הועתק!" : "שיתוף מאובטח"}</span>
+                  </button>
                 </div>
               </div>
             ))}

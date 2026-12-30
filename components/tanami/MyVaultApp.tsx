@@ -1,8 +1,10 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import {
   Lock, Plus, Search, Trash2, Shield, Cloud, Check, Copy, Eye, EyeOff,
-  KeyRound, Camera, Video, Sparkles, Clock, Wrench, ArrowLeft, CheckCircle2, Image as ImageIcon, X,
+  KeyRound, Camera, Video, Sparkles, Clock, Wrench, ArrowLeft, CheckCircle2,
+  Image as ImageIcon, X, Crown, Download, Users, Tag,
 } from "lucide-react";
 import {
   DEFAULT_MY_VAULT_ADMIN, MY_VAULT_AREAS, MY_VAULT_CATEGORIES, PRO_SHARE_TEMPLATES,
@@ -11,26 +13,26 @@ import {
 } from "@/lib/tanami/my-vault-engine";
 import { playSensoryCue } from "@/lib/tanami/sensory-engine";
 
-type VaultTab = "home" | "hidden" | "vault" | "shares";
+type VaultTab = "home" | "hidden" | "vault" | "shares" | "family";
 
 const QUICK_ITEM_PRESETS: Record<
   "home" | "hidden" | "vault",
-  Array<{ label: string; name: string; category: string; area: "home" | "office" | "warehouse"; location: string; notes: string }>
+  Array<{ label: string; name: string; category: string; area: "home" | "office" | "warehouse"; location: string; tags: string[]; notes: string }>
 > = {
   home: [
-    { label: "תיק מסמכים ודרכונים", name: "תיק דרכונים ותעודות", category: "documents", area: "home", location: "חדר שינה — ארון עליון מדף שמאל", notes: "כולל דרכונים בתוקף ותעודות לידה" },
-    { label: "מפתח רזרבי לבית / רכב", name: "צרור מפתחות רזרבי", category: "keys", area: "home", location: "מבואת כניסה — מגירה עליונה", notes: "מפתח דירה + שלט חניון" },
-    { label: "אחריות וציוד אלקטרוני", name: "תיקיית חשבוניות ואחריות", category: "electronics", area: "office", location: "משרד — קלסר כחול מדף 2", notes: "אחריות מחשב נייד ומסכים" },
+    { label: "תיק מסמכים ודרכונים", name: "תיק דרכונים ותעודות", category: "documents", area: "home", location: "חדר שינה — ארון עליון מדף שמאל", tags: ["דרכון", "משפחה", "טיסות"], notes: "כולל דרכונים בתוקף ותעודות לידה" },
+    { label: "מפתח רזרבי לבית / רכב", name: "צרור מפתחות רזרבי", category: "keys", area: "home", location: "מבואת כניסה — מגירה עליונה", tags: ["מפתח", "חירום", "חניון"], notes: "מפתח דירה + שלט חניון" },
+    { label: "אחריות וציוד אלקטרוני", name: "תיקיית חשבוניות ואחריות", category: "electronics", area: "office", location: "משרד — קלסר כחול מדף 2", tags: ["אחריות", "מחשב", "חשבונית"], notes: "אחריות מחשב נייד ומסכים" },
   ],
   hidden: [
-    { label: "נקודת מסתור למפתח חירום", name: "קופסת מפתח חירום מוסתרת", category: "keys", area: "home", location: "מרפסת שירות — מאחורי ארון אחסון", notes: "מיועד למקרה חירום בלבד" },
-    { label: "מעטפת מזומן לשעת חירום", name: "רזרבת מזומן חירום", category: "cash", area: "home", location: "ספרייה — בתוך קופסת ספר חלולה", notes: "סכום גיבוי זמין" },
-    { label: "תכשיטים ופריטי ערך", name: "נרתיק תכשיטים ושעונים", category: "jewelry", area: "home", location: "ארון בגדים — תא כפול נסתר", notes: "פריטים מבוטחים" },
+    { label: "נקודת מסתור למפתח חירום", name: "קופסת מפתח חירום מוסתרת", category: "keys", area: "home", location: "מרפסת שירות — מאחורי ארון אחסון", tags: ["מסתור", "חירום"], notes: "מיועד למקרה חירום בלבד" },
+    { label: "מעטפת מזומן לשעת חירום", name: "רזרבת מזומן חירום", category: "cash", area: "home", location: "ספרייה — בתוך קופסת ספר חלולה", tags: ["מזומן", "רזרבה"], notes: "סכום גיבוי זמין" },
+    { label: "תכשיטים ופריטי ערך", name: "נרתיק תכשיטים ושעונים", category: "jewelry", area: "home", location: "ארון בגדים — תא כפול נסתר", tags: ["תכשיטים", "ביטוח"], notes: "פריטים מבוטחים" },
   ],
   vault: [
-    { label: "קוד כספת פיזית", name: "קוד כספת ביתית / משרדית", category: "keys", area: "office", location: "כספת קיר", notes: "קוד פתיחה ראשי + מפתח גיבוי" },
-    { label: "גיבוי ארנק קריפטו (Seed)", name: "ביטוי שחזור ארנק קר", category: "crypto", area: "home", location: "לוחית מתכת בכספת", notes: "12/24 מילות שחזור מוצפנות" },
-    { label: "סיסמת ראוטר ומצלמות", name: "גישת ניהול רשת ואבטחה", category: "electronics", area: "office", location: "ארון תקשורת", notes: "Admin credentials" },
+    { label: "קוד כספת פיזית", name: "קוד כספת ביתית / משרדית", category: "keys", area: "office", location: "כספת קיר", tags: ["כספת", "קוד"], notes: "קוד פתיחה ראשי + מפתח גיבוי" },
+    { label: "גיבוי ארנק קריפטו (Seed)", name: "ביטוי שחזור ארנק קר", category: "crypto", area: "home", location: "לוחית מתכת בכספת", tags: ["קריפטו", "Seed"], notes: "12/24 מילות שחזור מוצפנות" },
+    { label: "סיסמת ראוטר ומצלמות", name: "גישת ניהול רשת ואבטחה", category: "electronics", area: "office", location: "ארון תקשורת", tags: ["WiFi", "מצלמות"], notes: "Admin credentials" },
   ],
 };
 
@@ -38,7 +40,7 @@ const TAB_HERO_IMAGES: Record<VaultTab, { src: string; title: string; subtitle: 
   home: {
     src: "/images/studio/vault-home-locations-hero.jpg",
     title: "בית, משרד ומיקומים מדויקים",
-    subtitle: "תעד היכן שמרת כל מסמך, מפתח, ציוד או פריט חשוב — עם תמונה מצולמת וחיפוש מיידי.",
+    subtitle: "תעד היכן שמרת כל מסמך, מפתח, ציוד או פריט חשוב — עם צילום מהיר, תגיות וחיפוש מיידי.",
   },
   hidden: {
     src: "/images/studio/tanami360_my_vault.jpg",
@@ -55,11 +57,21 @@ const TAB_HERO_IMAGES: Record<VaultTab, { src: string; title: string; subtitle: 
     title: "מרכז שיתוף חכם לבעלי מקצוע, שליחים ואורחים",
     subtitle: "שליחת קוד לבניין, מיקום מפתח או הנחיות גישה לטכנאי עם תוקף זמן אוטומטי והעתקה בלחיצה.",
   },
+  family: {
+    src: "/images/studio/vault-home-locations-hero.jpg",
+    title: "שיתוף משפחתי וסנכרון בין מכשירים (My-Vault Pro)",
+    subtitle: "שתף מיקומי מפתחות, מסמכי חירום ותעודות עם בני משפחה מורשים מכל טלפון ומחשב.",
+  },
 };
 export default function MyVaultApp() {
   const [tab, setTab] = useState<VaultTab>("home");
   const [items, setItems] = useState<MyVaultItem[]>([]);
   const [shares, setShares] = useState<MyVaultShareRecord[]>([]);
+  const [familyMembers, setFamilyMembers] = useState<Array<{ id: string; name: string; role: string; addedAt: string }>>([]);
+  const [familyNameInput, setFamilyNameInput] = useState("");
+  const [familyRoleInput, setFamilyRoleInput] = useState("בן/בת זוג");
+  const [isPro, setIsPro] = useState(false);
+  const [planNotice, setPlanNotice] = useState<string | null>(null);
   const [adminCfg, setAdminCfg] = useState<MyVaultAdminSettings>(DEFAULT_MY_VAULT_ADMIN);
   const [search, setSearch] = useState("");
   const [catFilter, setCatFilter] = useState("all");
@@ -77,6 +89,7 @@ export default function MyVaultApp() {
   const [category, setCategory] = useState("documents");
   const [area, setArea] = useState<"home" | "office" | "warehouse" | "other">("home");
   const [location, setLocation] = useState("");
+  const [tagsInput, setTagsInput] = useState("");
   const [notes, setNotes] = useState("");
   const [secretValue, setSecretValue] = useState("");
   const [mediaAttachment, setMediaAttachment] = useState<MyVaultMediaAttachment | null>(null);
@@ -97,10 +110,14 @@ export default function MyVaultApp() {
     try {
       const savedItems = localStorage.getItem("tanami_my_vault_items");
       const savedShares = localStorage.getItem("tanami_my_vault_shares");
+      const savedFamily = localStorage.getItem("tanami_my_vault_family");
       const savedPin = localStorage.getItem("tanami_my_vault_pin");
+      const savedPro = localStorage.getItem("tanami_pro_unlocked");
       if (savedItems) setItems(JSON.parse(savedItems));
       if (savedShares) setShares(JSON.parse(savedShares));
+      if (savedFamily) setFamilyMembers(JSON.parse(savedFamily));
       if (savedPin) setPin(savedPin);
+      if (savedPro === "true") setIsPro(true);
     } catch {}
 
     fetch("/api/public/state")
@@ -115,23 +132,39 @@ export default function MyVaultApp() {
     fetch("/api/user/workspace")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (d?.workspace?.myVaultData) {
-          if (Array.isArray(d.workspace.myVaultData.items)) setItems(d.workspace.myVaultData.items);
-          if (Array.isArray(d.workspace.myVaultData.shares)) setShares(d.workspace.myVaultData.shares);
-          setSyncStatus("cloud");
+        const ws = d?.workspace;
+        const proDetected = Boolean(ws?.isPro || ws?.plan === "pro" || d?.isAdmin);
+        if (proDetected) {
+          setIsPro(true);
+          try { localStorage.setItem("tanami_pro_unlocked", "true"); } catch {}
+        }
+        if (ws?.myVaultData) {
+          if (Array.isArray(ws.myVaultData.items)) setItems(ws.myVaultData.items);
+          if (Array.isArray(ws.myVaultData.shares)) setShares(ws.myVaultData.shares);
+          if (Array.isArray(ws.myVaultData.familyMembers)) setFamilyMembers(ws.myVaultData.familyMembers);
+          if (proDetected) setSyncStatus("cloud");
         }
       })
       .catch(() => {});
   }, []);
 
-  const persistAll = async (nextItems: MyVaultItem[], nextShares: MyVaultShareRecord[]) => {
+  const persistAll = async (
+    nextItems: MyVaultItem[],
+    nextShares: MyVaultShareRecord[],
+    nextFamily = familyMembers
+  ) => {
     setItems(nextItems);
     setShares(nextShares);
+    setFamilyMembers(nextFamily);
     try {
       localStorage.setItem("tanami_my_vault_items", JSON.stringify(nextItems));
       localStorage.setItem("tanami_my_vault_shares", JSON.stringify(nextShares));
+      localStorage.setItem("tanami_my_vault_family", JSON.stringify(nextFamily));
     } catch {}
-    if (!adminCfg.allowCloudSync) return;
+    if (!isPro || !adminCfg.allowCloudSync) {
+      setSyncStatus("local");
+      return;
+    }
     setSyncStatus("syncing");
     try {
       const res = await fetch("/api/user/workspace", {
@@ -141,11 +174,13 @@ export default function MyVaultApp() {
           myVaultData: {
             items: nextItems,
             shares: nextShares,
+            familyMembers: nextFamily,
             stats: {
               totalItems: nextItems.length,
               hiddenItems: nextItems.filter((i) => i.section === "hidden").length,
               encryptedSecrets: nextItems.filter((i) => i.section === "vault").length,
               activeShares: nextShares.length,
+              familyCount: nextFamily.length,
             },
             updatedAt: new Date().toISOString(),
           },
@@ -190,6 +225,7 @@ export default function MyVaultApp() {
     category: string;
     area: "home" | "office" | "warehouse";
     location: string;
+    tags: string[];
     notes: string;
   }) => {
     playSensoryCue("click");
@@ -197,6 +233,7 @@ export default function MyVaultApp() {
     setCategory(preset.category);
     setArea(preset.area);
     setLocation(preset.location);
+    setTagsInput(preset.tags.join(", "));
     setNotes(preset.notes);
     if ((tab === "hidden" || tab === "vault") && !unlocked) {
       setPendingActionLabel(preset.label);
@@ -225,12 +262,23 @@ export default function MyVaultApp() {
 
   const handleAddItem = async (e: React.FormEvent) => {
     e.preventDefault();
+    setPlanNotice(null);
     if (!name.trim()) return;
+    if (!isPro && items.length >= adminCfg.freeItemsLimit) {
+      setPlanNotice(`הגעת למגבלת ${adminCfg.freeItemsLimit} הפריטים של המסלול החינמי. שדרג ל-My-Vault Pro לפריטים ללא הגבלה, סנכרון ענן ושיתוף משפחתי.`);
+      playSensoryCue("error");
+      return;
+    }
     const section: "home" | "hidden" | "vault" = tab === "hidden" ? "hidden" : tab === "vault" ? "vault" : "home";
     let finalSecret = secretValue.trim();
     if (finalSecret && pin && adminCfg.enforceAes256) {
       finalSecret = await encryptVaultPayload(finalSecret, pin);
     }
+    const parsedTags = tagsInput
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean);
+
     const newItem: MyVaultItem = {
       id: "mv_" + Date.now(),
       name: name.trim(),
@@ -238,7 +286,7 @@ export default function MyVaultApp() {
       area,
       location: location.trim(),
       notes: notes.trim(),
-      tags: [],
+      tags: parsedTags,
       section,
       secretValue: finalSecret || undefined,
       media: mediaAttachment || undefined,
@@ -248,12 +296,49 @@ export default function MyVaultApp() {
     playSensoryCue("success");
     setName("");
     setLocation("");
+    setTagsInput("");
     setNotes("");
     setSecretValue("");
     setMediaAttachment(null);
     setMediaError(null);
   };
 
+  const handleExportVault = () => {
+    playSensoryCue("click");
+    if (isPro) {
+      const fullPayload = {
+        exportedAt: new Date().toISOString(),
+        plan: "My-Vault Pro (Full Encrypted Backup)",
+        items,
+        shares,
+        familyMembers,
+      };
+      const blob = new Blob([JSON.stringify(fullPayload, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `tanami360-my-vault-pro-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      return;
+    }
+    const summaryLines = items.slice(0, 10).map(
+      (it, idx) => `${idx + 1}. ${it.name} | מיקום: ${it.location || "לא צוין"} | קטגוריה: ${it.category}`
+    );
+    const txt = [
+      "Tanami360 My-Vault — ייצוא תקציר (מסלול חינמי — ללא מדיה וגיבוי ענן מלא)",
+      `תאריך: ${new Date().toLocaleDateString("he-IL")}`,
+      "--------------------------------------------------",
+      ...(summaryLines.length ? summaryLines : ["אין פריטים בכספת."]),
+    ].join("\n");
+    const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `tanami360-my-vault-free-summary.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
   const applyShareTemplate = (tplId: MyVaultShareRecord["shareType"]) => {
     playSensoryCue("click");
     const found = PRO_SHARE_TEMPLATES.find((t) => t.id === tplId);
@@ -300,6 +385,18 @@ export default function MyVaultApp() {
     setSharePurpose("");
   };
 
+  const handleAddFamilyMember = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isPro || !familyNameInput.trim()) return;
+    const next = [
+      { id: "fam_" + Date.now(), name: familyNameInput.trim(), role: familyRoleInput, addedAt: new Date().toLocaleDateString("he-IL") },
+      ...familyMembers,
+    ];
+    await persistAll(items, shares, next);
+    playSensoryCue("success");
+    setFamilyNameInput("");
+  };
+
   const toggleReveal = async (item: MyVaultItem) => {
     if (revealedIds[item.id]) {
       const next = { ...revealedIds };
@@ -328,7 +425,8 @@ export default function MyVaultApp() {
       return (
         it.name.toLowerCase().includes(q) ||
         it.location.toLowerCase().includes(q) ||
-        it.notes.toLowerCase().includes(q)
+        it.notes.toLowerCase().includes(q) ||
+        (Array.isArray(it.tags) && it.tags.some((tg) => tg.toLowerCase().includes(q)))
       );
     }
     return true;
@@ -343,17 +441,44 @@ export default function MyVaultApp() {
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent" />
         <div className="relative -mt-36 sm:-mt-40 p-5 sm:p-7 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="space-y-1.5 max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/20 px-3 py-1 text-xs font-extrabold text-indigo-200 border border-indigo-400/30">
-              <Shield className="h-3.5 w-3.5" /> Tanami360 My-Vault · AES-256-GCM
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/20 px-3 py-1 text-xs font-extrabold text-indigo-200 border border-indigo-400/30">
+                <Shield className="h-3.5 w-3.5" /> Tanami360 My-Vault · AES-256-GCM
+              </span>
+              {isPro ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-3 py-1 text-xs font-black text-amber-300 border border-amber-400/40">
+                  <Crown className="h-3.5 w-3.5" /> My-Vault Pro פעיל
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 rounded-full bg-slate-800/90 px-3 py-1 text-xs font-bold text-slate-300 border border-slate-700">
+                  מסלול חינמי ({items.length}/{adminCfg.freeItemsLimit} פריטים מקומית)
+                </span>
+              )}
+            </div>
             <h2 className="text-xl sm:text-2xl font-black text-white">{heroInfo.title}</h2>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{heroInfo.subtitle}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-xs shrink-0">
             <span className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2 text-slate-200 font-semibold">
-              <Cloud className="h-3.5 w-3.5 text-emerald-400" />
-              {syncStatus === "cloud" ? "מסונכרן לענן ולאדמין" : syncStatus === "syncing" ? "מסנכרן..." : "שמור מקומית בדפדפן"}
+              <Cloud className={`h-3.5 w-3.5 ${isPro && syncStatus === "cloud" ? "text-emerald-400" : "text-amber-400"}`} />
+              {!isPro ? "אחסון מקומי (1 מכשיר)" : syncStatus === "cloud" ? "מסונכרן לענן ולאדמין" : syncStatus === "syncing" ? "מסנכרן..." : "מוכן לסנכרון ענן"}
             </span>
+            <button
+              type="button"
+              onClick={handleExportVault}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-sky-500/40 bg-sky-500/15 px-3.5 py-2 text-sky-200 font-bold hover:bg-sky-500/25 transition"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>{isPro ? "גיבוי מלא (JSON)" : "ייצוא תקציר (חינם)"}</span>
+            </button>
+            {!isPro && (
+              <Link
+                href="/pricing"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-amber-500 to-orange-500 px-3.5 py-2 text-slate-950 font-black hover:opacity-95 transition"
+              >
+                <Crown className="h-3.5 w-3.5" /> שדרוג ל-Pro
+              </Link>
+            )}
             {unlocked && (
               <button
                 type="button"
@@ -367,6 +492,14 @@ export default function MyVaultApp() {
         </div>
       </div>
 
+      {planNotice && (
+        <div className="rounded-2xl border border-amber-500/40 bg-amber-500/15 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="text-xs sm:text-sm font-bold text-amber-200">{planNotice}</div>
+          <Link href="/pricing" className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-black text-slate-950 shrink-0 text-center">
+            מעבר למסלולי Pro ←
+          </Link>
+        </div>
+      )}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           {[
@@ -374,6 +507,7 @@ export default function MyVaultApp() {
             { id: "hidden", label: "מיקום נסתר (PIN)", count: items.filter((i) => i.section === "hidden").length },
             { id: "vault", label: "כספת סודות וסיסמאות", count: items.filter((i) => i.section === "vault").length },
             { id: "shares", label: "שיתוף לבעלי מקצוע", count: shares.length },
+            { id: "family", label: "שיתוף משפחתי (Pro)", count: familyMembers.length },
           ].map((t) => (
             <button
               key={t.id}
@@ -394,13 +528,83 @@ export default function MyVaultApp() {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="חיפוש חכם בכל הכספת (פריט, מיקום, הערה)..."
+            placeholder="חיפוש חכם בכל הכספת (פריט, מיקום, תגית)..."
             className="w-full rounded-2xl border border-slate-800 bg-slate-900/90 pr-10 pl-3 py-2 text-xs text-white placeholder:text-slate-400 focus:border-indigo-500/50 focus:outline-none"
           />
         </div>
       </div>
 
-      {needsPin && !showPinGate ? (
+      {tab === "family" ? (
+        <div className="rounded-3xl border border-indigo-500/30 bg-slate-900/85 p-6 sm:p-8 space-y-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+            <div className="space-y-1">
+              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-300">
+                <Users className="h-4 w-4" /> שיתוף משפחתי וסנכרון רב-מכשירים (My-Vault Pro)
+              </span>
+              <h3 className="text-lg sm:text-xl font-black text-white">ניהול בני משפחה ושותפים מורשים בכספת</h3>
+              <p className="text-xs sm:text-sm text-slate-300">
+                במסלול Pro כל הפריטים מסתנכרנים אוטומטית לענן וזמינים לבני המשפחה המורשים מכל טלפון ומחשב.
+              </p>
+            </div>
+            {!isPro && (
+              <Link href="/pricing" className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-l from-amber-500 to-orange-500 px-5 py-3 text-xs font-black text-slate-950 shrink-0">
+                <Crown className="h-4 w-4" /> פתיחת שיתוף משפחתי ב-Pro ←
+              </Link>
+            )}
+          </div>
+
+          {!isPro ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="rounded-2xl border border-slate-800 bg-slate-950/80 p-4 space-y-1">
+                <div className="text-xs font-extrabold text-white">☁️ סנכרון ענן אוטומטי</div>
+                <p className="text-xs text-slate-400">גיבוי מוצפן לענן בזמן אמת ללא תלות במכשיר בודד.</p>
+              </div>
+              <div className="rounded-2xl border border-slate-800 bg-slate-950/80 p-4 space-y-1">
+                <div className="text-xs font-extrabold text-white">👨‍👩‍👧‍👦 גישה לבני משפחה</div>
+                <p className="text-xs text-slate-400">שיתוף מיקום דרכונים, מפתחות רזרביים ומסמכי חירום.</p>
+              </div>
+              <div className="rounded-2xl border border-slate-800 bg-slate-950/80 p-4 space-y-1">
+                <div className="text-xs font-extrabold text-white">📦 גיבוי מלא ללא הגבלה</div>
+                <p className="text-xs text-slate-400">שמירת פריטים ותמונות ללא מגבלת 10 פריטים וייצוא JSON מלא.</p>
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <form onSubmit={handleAddFamilyMember} className="lg:col-span-5 space-y-3 rounded-2xl border border-slate-800 bg-slate-950/80 p-4">
+                <div className="text-xs font-extrabold text-white">הוספת בן משפחה / שותף מורשה</div>
+                <input value={familyNameInput} onChange={(e) => setFamilyNameInput(e.target.value)} placeholder="שם מלא או אימייל" className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white" required />
+                <select value={familyRoleInput} onChange={(e) => setFamilyRoleInput(e.target.value)} className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white">
+                  <option value="בן/בת זוג">בן/בת זוג (גישה מלאה)</option>
+                  <option value="בן משפחה">בן משפחה (צפייה וחיפוש)</option>
+                  <option value="שותף עסקי">שותף עסקי (אזור משרד)</option>
+                </select>
+                <button type="submit" className="w-full rounded-xl bg-indigo-600 py-2.5 text-xs font-extrabold text-white hover:bg-indigo-500">
+                  הוסף וסנכרן לענן
+                </button>
+              </form>
+              <div className="lg:col-span-7 space-y-2.5">
+                {familyMembers.length === 0 ? (
+                  <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-6 text-center text-xs text-slate-400">
+                    עדיין לא הוספת בני משפחה לכספת המשותפת.
+                  </div>
+                ) : (
+                  familyMembers.map((fm) => (
+                    <div key={fm.id} className="rounded-2xl border border-slate-800 bg-slate-950/80 p-3.5 flex items-center justify-between">
+                      <div>
+                        <div className="text-xs font-extrabold text-white">{fm.name}</div>
+                        <div className="text-[11px] text-slate-400">{fm.role} · נוסף ב-{fm.addedAt}</div>
+                      </div>
+                      <button type="button" onClick={() => persistAll(items, shares, familyMembers.filter((x) => x.id !== fm.id))} className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-2 text-rose-300">
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      ) : needsPin && !showPinGate ? (
         <div className="rounded-3xl border border-indigo-500/30 bg-slate-900/85 p-6 sm:p-8 space-y-6">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-5">
             <div className="space-y-1.5">
@@ -533,7 +737,7 @@ export default function MyVaultApp() {
               </select>
             </div>
             <button type="submit" className="w-full rounded-xl bg-indigo-600 py-2.5 text-xs font-extrabold text-white hover:bg-indigo-500">
-              צור כרטיס שיתוף וסנכרן לענן
+              {isPro ? "צור כרטיס שיתוף וסנכרן לענן" : "צור כרטיס שיתוף מקומי"}
             </button>
           </form>
 
@@ -604,13 +808,17 @@ export default function MyVaultApp() {
               </select>
             </div>
             <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="מיקום מדויק (חדר, ארון, מדף, קופסה...)" className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
+            <div className="relative">
+              <Tag className="h-3.5 w-3.5 text-slate-400 absolute right-3 top-2.5" />
+              <input value={tagsInput} onChange={(e) => setTagsInput(e.target.value)} placeholder="תגיות מופרדות בפסיק (למשל: דרכון, חירום, ביטוח)" className="w-full rounded-xl border border-slate-700 bg-slate-950 pr-9 pl-3 py-2 text-xs text-white" />
+            </div>
             {tab === "vault" && (
               <input type="password" value={secretValue} onChange={(e) => setSecretValue(e.target.value)} placeholder="ערך סודי / סיסמה / קוד (יוצפן ב-AES-256)" className="w-full rounded-xl border border-indigo-500/40 bg-slate-950 px-3 py-2 text-xs text-white" />
             )}
 
             <div className="rounded-2xl border border-slate-800 bg-slate-950/80 p-3 space-y-2.5">
               <div className="flex items-center justify-between text-[11px] font-bold text-slate-300">
-                <span>תיעוד חזותי (כיווץ חכם אוטומטי לחיסכון בנפח)</span>
+                <span>צילום מהיר / תיעוד חזותי (כיווץ אוטומטי)</span>
                 <span className="text-emerald-400">WebP / MP4</span>
               </div>
               <input ref={photoInputRef} type="file" accept="image/*" capture="environment" onChange={handleMediaSelect} className="hidden" />
@@ -641,7 +849,8 @@ export default function MyVaultApp() {
                   <button
                     type="button"
                     onClick={() => setMediaAttachment(null)}
-                    className="absolute top-3 left-3 z-10 rounded-lg bg-slate-950/90 p-1 text-slate-300 hover:text-white"
+                    className="absolute top-3 left-3 z-10 rounded-lg bg-slate-950/
+90 p-1 text-slate-300 hover:text-white"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -666,10 +875,9 @@ export default function MyVaultApp() {
               className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
             />
             <button type="submit" className="w-full rounded-xl bg-indigo-600 py-2.5 text-xs font-extrabold text-white hover:bg-indigo-500">
-              שמור בכספת וסנכרן לענן
+              {isPro ? "שמור בכספת וסנכרן לענן" : "שמור בכספת המקומית (חינם)"}
             </button>
           </form>
-
           <div className="lg:col-span-7 space-y-3">
             <div className="flex flex-wrap gap-2">
               <select
@@ -713,6 +921,15 @@ export default function MyVaultApp() {
                         <span className="rounded-md bg-slate-800 px-2 py-0.5 text-[11px] font-normal text-slate-300">{catObj?.label}</span>
                       </div>
                       {it.location && <div className="text-xs text-indigo-300 font-semibold">📍 מיקום: {it.location}</div>}
+                      {Array.isArray(it.tags) && it.tags.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {it.tags.map((tg, i) => (
+                            <span key={i} className="rounded-full bg-indigo-500/15 border border-indigo-500/30 px-2.5 py-0.5 text-[10px] font-bold text-indigo-200">
+                              #{tg}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                       {it.notes && <div className="text-xs text-slate-400">{it.notes}</div>}
                       {it.media && (
                         <div className="pt-1 max-w-sm">

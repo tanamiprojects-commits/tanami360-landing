@@ -43,6 +43,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       images: [`${base}/brand/tanami360_platforms.jpg`],
     },
     { url: `${base}/flow`, lastModified: now, changeFrequency: "daily", priority: 0.95, images: [`${base}/brand/flow-arcade-hero.webp`] },
+    { url: `${base}/vault`, lastModified: now, changeFrequency: "daily", priority: 0.95 },
+    { url: `${base}/blog`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/guides`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.85 },
     { url: `${base}/pricing`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },

@@ -91,7 +91,7 @@ function AppKitSessionBridge() {
     };
 
     try {
-      localStorage.setItem("tanami_web3_live_session_v1", JSON.stringify(profile));
+      localStorage.setItem("tanami_web3_session_v1", JSON.stringify(profile));
     } catch {}
     window.dispatchEvent(new CustomEvent("tanami:web3-session-changed", { detail: profile }));
 

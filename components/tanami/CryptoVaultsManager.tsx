@@ -9,7 +9,7 @@ import {
 import { DEFAULT_SIX_VAULTS, SUPPORTED_WEB3_CHAINS, type TanamiCryptoVault } from "@/lib/tanami/crypto-vaults-engine";
 import { TANAMI_BRAND } from "@/lib/tanami/brand-config";
 import { Web3IdentityCard } from "@/components/tanami/Web3IdentityCard";
-import { getSavedWeb3Session, type Web3LiveProfile } from "@/lib/tanami/web3-auth-engine";
+import { getSavedWeb3Session, refreshSavedPortfolioOnly, type Web3LiveProfile } from "@/lib/tanami/web3-auth-engine";
 import { VaultWealthStudio } from "@/components/tanami/VaultWealthStudio";
 import { appendVaultAuditEntry } from "@/lib/tanami/vault-strategy-engine";
 
@@ -27,7 +27,7 @@ interface VaultLiveBalance {
   usdc: string;
   usdt: string;
   loaded: boolean;
-}
+  totalUsd?: number;}
 
 const ERC20_CONTRACTS: Record<number, { USDC?: string; USDT?: string; decimals?: number }> = {
   1: {
@@ -116,36 +116,92 @@ export default function CryptoVaultsManager({
   const [allocTotal, setAllocTotal] = useState<string>("1.0");
   const actionBoxRef = useRef<HTMLDivElement | null>(null);
 
+    const [userVaultAddresses, setUserVaultAddresses] = useState<Record<string, string>>({});
+  const [editingVaultId, setEditingVaultId] = useState<string | null>(null);
+  const [editingVaultInput, setEditingVaultInput] = useState("");
+  const [vaultAddrError, setVaultAddrError] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("tanami_user_custom_vaults_v1");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === "object") setUserVaultAddresses(parsed);
+      }
+    } catch {}
+  }, []);
+
+  const saveUserVaultAddress = (vaultId: string, rawAddr: string) => {
+    const trimmed = rawAddr.trim();
+    if (trimmed && !/^0x[a-fA-F0-9]{40}$/.test(trimmed)) {
+      setVaultAddrError("כתובת ארנק לא תקינה — יש להזין כתובת EVM תקינה המתחילה ב-0x (42 תווים).");
+      return;
+    }
+    setVaultAddrError(null);
+    const next = { ...userVaultAddresses };
+    if (trimmed) {
+      next[vaultId] = trimmed;
+    } else {
+      delete next[vaultId];
+    }
+    setUserVaultAddresses(next);
+    try {
+      localStorage.setItem("tanami_user_custom_vaults_v1", JSON.stringify(next));
+    } catch {}
+    setEditingVaultId(null);
+    setEditingVaultInput("");
+  };
+
+  const resolveVaultEffectiveAddress = useCallback((vault: { id: string; address?: string }) => {
+    const custom = userVaultAddresses[vault.id];
+    if (custom && /^0x[a-fA-F0-9]{40}$/.test(custom)) return custom;
+    if (account && /^0x[a-fA-F0-9]{40}$/.test(account)) return account;
+    return "";
+  }, [userVaultAddresses, account]);
+
   const fetchAllVaultBalancesOnChain = useCallback(async () => {
     setLoadingVaultsOnChain(true);
     try {
+      let ethPriceUsd = 2650;
+      let polPriceUsd = 0.45;
+      try {
+        const pRes = await fetch("/api/crypto-prices", { cache: "no-store" });
+        if (pRes.ok) {
+          const pData = await pRes.json();
+          if (typeof pData?.prices?.ethereum?.usd === "number" && pData.prices.ethereum.usd > 0) {
+            ethPriceUsd = pData.prices.ethereum.usd;
+          }
+          if (typeof pData?.prices?.["matic-network"]?.usd === "number" && pData.prices["matic-network"].usd > 0) {
+            polPriceUsd = pData.prices["matic-network"].usd;
+          }
+        }
+      } catch {}
+
       const nextMap: Record<string, VaultLiveBalance> = {};
       await Promise.all(
         vaults.map(async (v) => {
-          const addr = v.address?.trim();
-          const chainMeta = SUPPORTED_WEB3_CHAINS[v.chainId];
-          if (!addr || !addr.startsWith("0x") || !chainMeta?.rpcUrl) return;
+          const targetAddr = resolveVaultEffectiveAddress(v);
+          const chain = SUPPORTED_WEB3_CHAINS[v.chainId];
+          if (!chain || !targetAddr || !targetAddr.startsWith("0x")) {
+            nextMap[v.id] = { eth: "0.0000", usdc: "0.00", usdt: "0.00", totalUsd: 0, loaded: false };
+            return;
+          }
           try {
-            const hexEth = await rpcCall(chainMeta.rpcUrl, "eth_getBalance", [addr, "latest"]);
-            const ethVal = (Number(BigInt(hexEth || "0x0")) / 1e18).toFixed(4);
-
-            const paddedOwner = addr.toLowerCase().replace(/^0x/, "").padStart(64, "0");
-            const data = `0x70a08231${paddedOwner}`;
-            const contracts = ERC20_CONTRACTS[v.chainId] || {};
-
-            let usdcVal = "0.00";
-            let usdtVal = "0.00";
-            if (contracts.USDC) {
-              const hexUsdc = await rpcCall(chainMeta.rpcUrl, "eth_call", [{ to: contracts.USDC, data }, "latest"]);
-              usdcVal = (Number(BigInt(hexUsdc || "0x0")) / 1e6).toFixed(2);
-            }
-            if (contracts.USDT) {
-              const hexUsdt = await rpcCall(chainMeta.rpcUrl, "eth_call", [{ to: contracts.USDT, data }, "latest"]);
-              usdtVal = (Number(BigInt(hexUsdt || "0x0")) / 1e6).toFixed(2);
-            }
-            nextMap[v.id] = { eth: ethVal, usdc: usdcVal, usdt: usdtVal, loaded: true };
+            const res = await fetch(chain.rpcUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_getBalance", params: [targetAddr, "latest"] }),
+            });
+            const data = await res.json();
+            const wei = BigInt(data?.result || "0x0");
+            const nativeNum = Number(wei) / 1e18;
+            const unitUsd = chain.symbol === "POL" ? polPriceUsd : ethPriceUsd;
+            nextMap[v.id] = {
+              eth: nativeNum.toFixed(4),
+              usdc: "0.00", usdt: "0.00", totalUsd: nativeNum * unitUsd, loaded: true,
+            };
           } catch {
-            nextMap[v.id] = { eth: "0.0000", usdc: "0.00", usdt: "0.00", loaded: false };
+            nextMap[v.id] = { eth: "0.0000", usdc: "0.00", usdt: "0.00", totalUsd: 0, loaded: false };
           }
         })
       );
@@ -153,7 +209,7 @@ export default function CryptoVaultsManager({
     } finally {
       setLoadingVaultsOnChain(false);
     }
-  }, [vaults]);
+  }, [vaults, resolveVaultEffectiveAddress]);
 
   useEffect(() => {
     fetchAllVaultBalancesOnChain();
@@ -412,13 +468,23 @@ export default function CryptoVaultsManager({
       applyProfile(detail ?? getSavedWeb3Session());
     };
     window.addEventListener("tanami:web3-session-changed", handler);
-    return () => window.removeEventListener("tanami:web3-session-changed", handler);
+    const livePollId = window.setInterval(() => {
+      fetchAllVaultBalancesOnChain();
+      const saved = getSavedWeb3Session();
+      if (saved?.address) {
+        refreshSavedPortfolioOnly().catch(() => {});
+      }
+    }, 25000);
+    return () => {
+      window.clearInterval(livePollId);
+      window.removeEventListener("tanami:web3-session-changed", handler);
+    };
   }, [refreshWalletState]);
 
   const activeVaults = vaults.filter((v) => v.enabled);
   const chainInfo = chainId ? SUPPORTED_WEB3_CHAINS[chainId] : null;
   const selectedVault = activeVaults.find((v) => v.id === selectedVaultId) || activeVaults[0];
-  const receiveAddress = (selectedVault?.address && selectedVault.address.startsWith("0x") ? selectedVault.address : account) || "";
+  const receiveAddress = (selectedVault ? resolveVaultEffectiveAddress(selectedVault) : account) || "";
 
   const allocations = [
     { id: "savings", label: "כספת חיסכון (Cold Storage)", pct: 50 },
@@ -495,7 +561,7 @@ export default function CryptoVaultsManager({
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {activeVaults.map((vault) => {
           const chain = SUPPORTED_WEB3_CHAINS[vault.chainId];
-          const displayAddr = (vault.address && vault.address.startsWith("0x") && vault.address.length > 10 ? vault.address : account) || "";
+          const displayAddr = resolveVaultEffectiveAddress(vault); const hasCustomVaultAddr = Boolean(userVaultAddresses[vault.id]);
           const liveBal = vaultBalances[vault.id];
           return (
             <div key={vault.id} className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/75 p-5 hover:border-indigo-500/40 transition space-y-4">
@@ -514,21 +580,22 @@ export default function CryptoVaultsManager({
                   const usdtNum = parseFloat(balances.USDT || "0") || 0;
                   const walletLiveUsd = (web3Prof?.totalUsd && web3Prof.totalUsd > 0)
                     ? web3Prof.totalUsd
-                    : (ethNum * 3300 + usdcNum + usdtNum);
+                    : (ethNum * 2650 + usdcNum + usdtNum);
                   const shareWeights: Record<string, number> = { savings: 0.5, daily: 0.15, transit: 0.1, multisig: 0.2, treasury: 0.05, testnet: 0 };
                   const weight = shareWeights[vault.id] ?? 0.2;
-                  const allocatedUsd = vault.chainId === 11155111 || vault.chainId === 84532 ? 0 : walletLiveUsd * weight;
+                  const onChainUsd = Number(liveBal?.totalUsd || 0) || 0;
                   const onChainEth = parseFloat(liveBal?.eth || "0") || 0;
-                  const displayEth = onChainEth > 0 ? liveBal.eth : (account && chainId === vault.chainId ? (ethNum * weight).toFixed(4) : (liveBal?.eth || "0.0000"));
+                  const displayUsd = hasCustomVaultAddr ? onChainUsd : (onChainUsd > 0 ? onChainUsd : (vault.chainId === 11155111 || vault.chainId === 84532 ? 0 : walletLiveUsd * weight));
+                  const displayEth = hasCustomVaultAddr ? (liveBal?.eth || "0.0000") : (onChainEth > 0 ? liveBal.eth : (account && chainId === vault.chainId ? (ethNum * weight).toFixed(4) : "0.0000"));
                   return (
                     <div className="mt-3 rounded-xl bg-slate-950/90 border border-emerald-500/30 px-3 py-2.5 space-y-1.5 text-[11px] font-mono" dir="ltr">
                       <div className="flex items-center justify-between">
-                        <span className="text-amber-300 font-extrabold text-xs">${allocatedUsd.toFixed(2)}</span>
+                        <span className="text-amber-300 font-extrabold text-xs">${displayUsd.toFixed(2)}</span>
                         <span className="text-emerald-300 font-bold">{displayEth} {chain?.symbol || "ETH"}</span>
                       </div>
                       <div className="flex items-center justify-between text-[10px] text-sky-300 pt-1 border-t border-slate-800/80">
-                        <span>{account ? `הקצאת כספת: ${Math.round(weight * 100)}% מהתיק` : "מצב צפייה On-Chain"}</span>
-                        {account && usdcNum > 0 && weight > 0 && (
+                        <span>{hasCustomVaultAddr ? "יתרת אמת אישית (On-Chain 24/7)" : account ? `הקצאת כספת: ${Math.round(weight * 100)}% מהתיק` : "הגדר כתובת או חבר ארנק"}</span>
+                        {!hasCustomVaultAddr && account && usdcNum > 0 && weight > 0 && (
                           <span>{(usdcNum * weight).toFixed(2)} USDC</span>
                         )}
                       </div>
@@ -538,16 +605,74 @@ export default function CryptoVaultsManager({
               </div>
               <div className="pt-3 border-t border-slate-800/80 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs text-emerald-300" dir="ltr">
-                    {displayAddr ? `${displayAddr.slice(0, 8)}...${displayAddr.slice(-6)}` : "ממתין לחיבור"}
-                  </span>
-                  {displayAddr && (
-                    <div className="flex items-center gap-1.5">
-                      <button type="button" onClick={() => copyAddress(vault.id, displayAddr)} className="rounded-lg border border-slate-700 bg-slate-800 p-1.5 text-slate-300 hover:text-white" title="העתק כתובת כספת">{copiedId === vault.id ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}</button>
-                      {chain && <a href={`${chain.explorer}/address/${displayAddr}`} target="_blank" rel="noreferrer" className="rounded-lg border border-slate-700 bg-slate-800 p-1.5 text-slate-300 hover:text-white" title="Explorer"><ExternalLink className="h-3.5 w-3.5" /></a>}
-                    </div>
-                  )}
+                  <div className="min-w-0">
+                    <span className="font-mono text-xs text-emerald-300 block" dir="ltr">
+                      {displayAddr ? `${displayAddr.slice(0, 8)}...${displayAddr.slice(-6)}` : "לא הוגדרה כתובת אישית"}
+                    </span>
+                    <span className="text-[10px] text-slate-400 block">
+                      {hasCustomVaultAddr ? "כתובת אישית מותאמת לכספת" : account ? "מסונכרן לארנק המחובר" : "פרטיות מלאה — שמור בדפדפן שלך"}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (editingVaultId === vault.id) {
+                          setEditingVaultId(null);
+                          setVaultAddrError(null);
+                        } else {
+                          setEditingVaultId(vault.id);
+                          setEditingVaultInput(userVaultAddresses[vault.id] || "");
+                          setVaultAddrError(null);
+                        }
+                      }}
+                      className="rounded-lg border border-indigo-500/40 bg-indigo-500/15 hover:bg-indigo-500/25 px-2 py-1 text-[11px] font-bold text-indigo-200 transition"
+                      title="הגדר כתובת ארנק אישית לכספת זו"
+                    >
+                      {editingVaultId === vault.id ? "סגור" : "הגדר כתובת"}
+                    </button>
+                    {displayAddr && (
+                      <>
+                        <button type="button" onClick={() => copyAddress(vault.id, displayAddr)} className="rounded-lg border border-slate-700 bg-slate-800 p-1.5 text-slate-300 hover:text-white" title="העתק כתובת כספת">{copiedId === vault.id ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}</button>
+                        {chain && <a href={`${chain.explorer}/address/${displayAddr}`} target="_blank" rel="noreferrer" className="rounded-lg border border-slate-700 bg-slate-800 p-1.5 text-slate-300 hover:text-white" title="Explorer"><ExternalLink className="h-3.5 w-3.5" /></a>}
+                      </>
+                    )}
+                  </div>
                 </div>
+                {editingVaultId === vault.id && (
+                  <div className="rounded-xl bg-slate-950 border border-indigo-500/40 p-3 space-y-2">
+                    <label className="block text-[11px] font-bold text-indigo-200">
+                      כתובת ארנק אישית לכספת ({vault.nameHe}):
+                    </label>
+                    <input
+                      type="text"
+                      dir="ltr"
+                      placeholder="0x..."
+                      value={editingVaultInput}
+                      onChange={(e) => setEditingVaultInput(e.target.value)}
+                      className="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs font-mono text-emerald-300"
+                    />
+                    {vaultAddrError && <div className="text-[11px] text-rose-400">{vaultAddrError}</div>}
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => saveUserVaultAddress(vault.id, editingVaultInput)}
+                        className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold transition"
+                      >
+                        שמור וסנכרן יתרה
+                      </button>
+                      {hasCustomVaultAddr && (
+                        <button
+                          type="button"
+                          onClick={() => saveUserVaultAddress(vault.id, "")}
+                          className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold transition"
+                        >
+                          אפס לברירת מחדל
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
                 {!compact && (
                   <div className="grid grid-cols-2 gap-2">
                     <button type="button" onClick={() => openVaultAction(vault.id, "send")} className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/35 text-indigo-200 border border-indigo-500/30 text-xs font-bold transition"><Send className="w-3.5 h-3.5" /> הפקד / שלח</button>
@@ -588,7 +713,7 @@ export default function CryptoVaultsManager({
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-300 mb-1.5">כתובת יעד (טעונה אוטומטית מהכספת)</label>
-                  <input type="text" dir="ltr" value={customRecipient || selectedVault?.address || ""} onChange={(e) => setCustomRecipient(e.target.value)} className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm font-mono text-emerald-300" />
+                  <input type="text" dir="ltr" value={customRecipient || (selectedVault ? resolveVaultEffectiveAddress(selectedVault) : "")} onChange={(e) => setCustomRecipient(e.target.value)} className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm font-mono text-emerald-300" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-300 mb-1.5">סכום בדולרים ($) ומטבע להעברה</label>

@@ -1,3 +1,4 @@
+import Web3AppKitProvider from "@/components/tanami/Web3AppKitProvider";
 import FloatingHubNav from "@/components/tanami/FloatingHubNav";
 import AnalyticsRuntimeHost from "@/components/tanami/AnalyticsRuntimeHost";
 import SensoryRuntimeHost from "@/components/tanami/SensoryRuntimeHost";
@@ -84,10 +85,12 @@ export default function RootLayout({
             }),
           }}
         />
+        <Web3AppKitProvider>
         <AnalyticsRuntimeHost />
         <SensoryRuntimeHost />
         {children}
         <FloatingHubNav />
+        </Web3AppKitProvider>
       </body>
     </html>
   );

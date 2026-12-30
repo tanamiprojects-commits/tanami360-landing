@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
+import { useAppKit } from "@reown/appkit/react";
 import Link from "next/link";
 import {
   Wallet, ShieldCheck, ExternalLink, Copy, Check, LogOut,
@@ -24,6 +25,7 @@ export function Web3IdentityCard({
   compact?: boolean;
   onVerified?: (profile: Web3LiveProfile) => void;
 }) {
+  const { open: openAppKit } = useAppKit();
   const [session, setSession] = useState<Web3LiveProfile | null>(null);
   const [providers, setProviders] = useState<DiscoveredWalletProvider[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -146,6 +148,15 @@ export function Web3IdentityCard({
           <p className="text-xs text-slate-300">
             זיהוי קריפטוגרפי מאובטח (Non-Custodial) — ללא עמלות גז וללא גישה לכספים.
           </p>
+
+          <button
+            type="button"
+            onClick={() => { setPickerOpen(false); playSensoryCue("click"); openAppKit(); }}
+            className="w-full flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-2xl bg-gradient-to-l from-indigo-600 via-blue-600 to-sky-500 hover:from-indigo-500 hover:to-sky-400 text-white text-sm font-black shadow-lg shadow-indigo-500/25 transition"
+          >
+            <Smartphone className="w-4 h-4" />
+            <span>WalletConnect / חיבור אוניברסלי (מובייל + 600 ארנקים)</span>
+          </button>
 
           <div className="space-y-2.5">
             {providers.length > 0 ? (

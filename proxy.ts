@@ -58,8 +58,8 @@ export function proxy(request: NextRequest) {
     `style-src 'self' 'unsafe-inline' ${gfontsCss}`,
     "img-src 'self' data: blob: https:",
     `font-src 'self' data: https: ${gfontsStatic}`,
-    `frame-src 'self' ${meshulamSite} ${meshulamSecure} ${meshulamSandbox} ${stripeCheckout} ${stripeJs} https://walletconnect.com https://walletconnect.org`,
-    `connect-src 'self' https://*.supabase.co ${ga} https://*.google-analytics.com https://*.analytics.google.com ${gtm} https://*.googletagmanager.com https://*.basescan.org https://*.etherscan.io https://*.polygonscan.com ${baseRpc} ${llamaRpc} ${polyRpc} https://cloudflare-eth.com https://walletconnect.com https://*.walletconnect.com wss://*.walletconnect.com https://*.walletconnect.org wss://*.walletconnect.org ${stripeApi} ${meshulamSite} ${meshulamSecure} ${meshulamSandbox} https://openphish.com`,
+    `frame-src 'self' ${meshulamSite} ${meshulamSecure} ${meshulamSandbox} ${stripeCheckout} ${stripeJs} https://walletconnect.com https://walletconnect.org https://*.reown.com https://*.web3modal.org`,
+    `connect-src 'self' https://*.supabase.co ${ga} https://*.google-analytics.com https://*.analytics.google.com ${gtm} https://*.googletagmanager.com https://*.basescan.org https://*.etherscan.io https://*.polygonscan.com ${baseRpc} ${llamaRpc} ${polyRpc} https://cloudflare-eth.com https://walletconnect.com https://*.walletconnect.com https://*.reown.com wss://*.reown.com https://walletconnect.org https://*.reown.com https://*.web3modal.org https://walletconnect.org https://*.reown.com https://*.web3modal.org https://*.web3modal.org https://*.web3modal.com wss://*.walletconnect.com https://*.walletconnect.org wss://*.walletconnect.org ${stripeApi} ${meshulamSite} ${meshulamSecure} ${meshulamSandbox} https://openphish.com`,
     "worker-src 'self' blob:",
     "media-src 'self' data: blob:",
   ].join("; ");

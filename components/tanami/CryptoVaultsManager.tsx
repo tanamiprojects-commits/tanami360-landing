@@ -1,5 +1,7 @@
 "use client";
 import React, { useState, useEffect, useRef, useCallback } from "react";
+import { useAppKit } from "@reown/appkit/react";
+import { useAccount } from "wagmi";
 import {
   Wallet, Shield, Copy, Check, ExternalLink, LogOut, Sparkles,
   AlertTriangle, Send, ArrowDownLeft, Repeat, PieChart, Layers, CheckCircle2, RefreshCw
@@ -86,6 +88,8 @@ export default function CryptoVaultsManager({
   acceptedTokens?: string[];
   compact?: boolean;
 }) {
+  const { open: openAppKit } = useAppKit();
+  const { address: wagmiAddress, connector: wagmiConnector } = useAccount();
   const [account, setAccount] = useState<string | null>(null);
   const [walletLabel, setWalletLabel] = useState<string>("Web3 Wallet");
   const [chainId, setChainId] = useState<number | null>(null);
@@ -205,16 +209,27 @@ export default function CryptoVaultsManager({
   }, []);
 
   useEffect(() => {
-    const eth = getEth();
-    if (!eth) return;
-    eth.request({ method: "eth_accounts" }).then((accs) => {
-      const list = accs as string[];
-      if (list && list[0]) {
-        setAccount(list[0]);
-        refreshWalletState(eth, list[0]);
-      }
-    }).catch(() => {});
-  }, [refreshWalletState]);
+    if (wagmiAddress) {
+      setAccount(wagmiAddress);
+    if (wagmiConnector?.name) setWalletLabel(wagmiConnector.name);
+    if (typeof wagmiConnector?.getProvider === "function") {
+      wagmiConnector.getProvider().then((prov) => {
+        const ethProv = prov as EthereumProvider | undefined;
+        if (ethProv?.request) refreshWalletState(ethProv, wagmiAddress);
+      }).catch(() => {});
+    }
+    return;
+  }
+  const eth = getEth();
+  if (!eth) return;
+  eth.request({ method: "eth_accounts" }).then((accs) => {
+    const list = accs as string[];
+    if (list && list[0]) {
+      setAccount(list[0]);
+      refreshWalletState(eth, list[0]);
+    }
+  }).catch(() => {});
+}, [wagmiAddress, wagmiConnector, refreshWalletState]);
 
   const connectWallet = async (preferredName?: string) => {
     setWalletError(null);

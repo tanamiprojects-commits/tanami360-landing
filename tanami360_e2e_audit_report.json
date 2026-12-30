@@ -1,0 +1,339 @@
+{
+  "timestamp": "2026-12-29 23:24:51",
+  "target": "https://tanami360.com",
+  "summary": {
+    "passed": 55,
+    "warnings": 1,
+    "failed": 8
+  },
+  "pages": [
+    {
+      "name": "Route /",
+      "status": "PASS",
+      "detail": "HTTP 200 OK (67.4 KB)"
+    },
+    {
+      "name": "Route /about",
+      "status": "PASS",
+      "detail": "HTTP 200 OK (58 KB)"
+    },
+    {
+      "name": "Route /contact",
+      "status": "PASS",
+      "detail": "HTTP 200 OK (24.6 KB)"
+    },
+    {
+      "name": "Route /pricing",
+      "status": "PASS",
+      "detail": "HTTP 200 OK (40.8 KB)"
+    },
+    {
+      "name": "Route /login",
+      "status": "PASS",
+      "detail": "HTTP 200 OK (21.6 KB)"
+    },
+    {
+      "name": "Route /signup",
+      "status": "PASS",
+      "detail": "HTTP 200 OK (21.6 KB)"
+    },
+    {
+      "name": "Route /smartform",
+      "status": "PASS",
+      "detail": "HTTP 200 OK (40.3 KB)"
+    },
+    {
+      "name": "Route /proofcraft",
+      "status": "PASS",
+      "detail": "HTTP 200 OK (42.8 KB)"
+    },
+    {
+      "name": "Route /flow",
+      "status": "PASS",
+      "detail": "HTTP 200 OK (49.1 KB)"
+    },
+    {
+      "name": "Route /guides",
+      "status": "PASS",
+      "detail": "HTTP 200 OK (37.4 KB)"
+    },
+    {
+      "name": "Route /vault",
+      "status": "PASS",
+      "detail": "HTTP 200 OK (35.3 KB)"
+    },
+    {
+      "name": "Route /legal",
+      "status": "PASS",
+      "detail": "HTTP 200 OK (38.1 KB)"
+    },
+    {
+      "name": "Route /privacy",
+      "status": "PASS",
+      "detail": "HTTP 200 OK (38.1 KB)"
+    },
+    {
+      "name": "Route /terms",
+      "status": "PASS",
+      "detail": "HTTP 200 OK (38.1 KB)"
+    },
+    {
+      "name": "Route /tools",
+      "status": "PASS",
+      "detail": "HTTP 200 OK (68.7 KB)"
+    },
+    {
+      "name": "Route /tools/security-radar",
+      "status": "PASS",
+      "detail": "HTTP 200 OK (37.5 KB)"
+    },
+    {
+      "name": "Route /tools/quality-radar",
+      "status": "PASS",
+      "detail": "HTTP 200 OK (31 KB)"
+    },
+    {
+      "name": "Route /tools/crypto-vaults",
+      "status": "PASS",
+      "detail": "HTTP 200 OK (90.3 KB)"
+    },
+    {
+      "name": "Route /tools/my-vault",
+      "status": "PASS",
+      "detail": "HTTP 200 OK (35.3 KB)"
+    },
+    {
+      "name": "Route /tools/pdf-studio",
+      "status": "PASS",
+      "detail": "HTTP 200 OK (77.9 KB)"
+    },
+    {
+      "name": "Route /tools/image-studio",
+      "status": "FAIL",
+      "detail": "Response status code does not indicate success: 404 (Not Found)."
+    },
+    {
+      "name": "Route /tools/media-studio",
+      "status": "FAIL",
+      "detail": "Response status code does not indicate success: 404 (Not Found)."
+    },
+    {
+      "name": "Route /tools/message-studio",
+      "status": "PASS",
+      "detail": "HTTP 200 OK (87.9 KB)"
+    },
+    {
+      "name": "Route /tools/smart-backup",
+      "status": "PASS",
+      "detail": "HTTP 200 OK (78.6 KB)"
+    },
+    {
+      "name": "Route /tools/e-sign",
+      "status": "FAIL",
+      "detail": "Response status code does not indicate success: 404 (Not Found)."
+    },
+    {
+      "name": "Route /tools/doc-generator",
+      "status": "FAIL",
+      "detail": "Response status code does not indicate success: 404 (Not Found)."
+    },
+    {
+      "name": "Route /tools/hebrew-ai",
+      "status": "FAIL",
+      "detail": "Response status code does not indicate success: 404 (Not Found)."
+    }
+  ],
+  "brokenLinks": [
+    {
+      "name": "Internal Link/Asset /images/studio/tanami360_main_logo.jpg",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Internal Link/Asset /images/studio/tab-work-tools-hero.jpg",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Internal Link/Asset /images/studio/tanami360_platforms.jpg",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Internal Link/Asset /favicon.ico",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Internal Link/Asset /brand/icon-192.png",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Internal Link/Asset /brand/icon-512.png",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Internal Link/Asset /apple-icon.png",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Internal Link/Asset /tools",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Internal Link/Asset /smartform",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Internal Link/Asset /tools/message-studio",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Internal Link/Asset /proofcraft",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Internal Link/Asset /pricing",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Internal Link/Asset /dashboard",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Internal Link/Asset /tools/quality-radar",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Internal Link/Asset /tools/security-radar",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Internal Link/Asset /flow",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Internal Link/Asset /admin",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Internal Link/Asset /about",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Internal Link/Asset /legal",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Internal Link/Asset /images/studio/tab-playbooks-hero.jpg",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Internal Link/Asset /brand/tanami360_platforms.jpg",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Internal Link/Asset /images/studio/flow-arcade-hero.jpg",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Internal Link/Asset /images/studio/vault-home-locations-hero.jpg",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Internal Link/Asset /images/studio/tab-personal-zone-hero.jpg",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Internal Link/Asset /images/studio/tab-messages-hero.jpg",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Internal Link/Asset /tools/crypto-vaults",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Internal Link/Asset /images/studio/quality_radar_hero.jpg",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Internal Link/Asset /images/studio/crypto-vaults-hero.jpg",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    }
+  ],
+  "securityChecks": [
+    {
+      "name": "Brand Self-Scan (Security Radar)",
+      "status": "WARN",
+      "detail": "Grade C (70/100)"
+    },
+    {
+      "name": "Anti-Phishing & Malware Detection E2E",
+      "status": "FAIL",
+      "detail": "Response status code does not indicate success: 404 (Not Found)."
+    },
+    {
+      "name": "Quality & SEO Radar E2E",
+      "status": "PASS",
+      "detail": "Grade מעולה (A+) (100/100)"
+    }
+  ],
+  "apiAndSyncChecks": [
+    {
+      "name": "Public Brand & Admin Sync (/api/public/state)",
+      "status": "FAIL",
+      "detail": "Response status code does not indicate success: 404 (Not Found)."
+    },
+    {
+      "name": "Auth Guard https://tanami360.com/api/admin/sync",
+      "status": "PASS",
+      "detail": "Properly locked against unauthorized access (HTTP 401)"
+    },
+    {
+      "name": "Auth Guard https://tanami360.com/api/admin/users",
+      "status": "PASS",
+      "detail": "Properly locked against unauthorized access (HTTP 401)"
+    },
+    {
+      "name": "Auth Guard https://tanami360.com/api/brand-hub/connector-test",
+      "status": "PASS",
+      "detail": "Properly locked against unauthorized access (HTTP 401)"
+    }
+  ],
+  "codeIntegrity": [
+    {
+      "name": "Zero Dead Buttons (href='#')",
+      "status": "PASS",
+      "detail": "All buttons and links point to valid routes/actions"
+    },
+    {
+      "name": "Zero Client-Side Secret Leaks",
+      "status": "FAIL",
+      "detail": "Found potential secret reference in UI files!"
+    }
+  ]
+}

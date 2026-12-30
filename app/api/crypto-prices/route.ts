@@ -31,7 +31,7 @@ export async function GET() {
 
   let usdToIls = cachedUsdToIls;
   try {
-    const fxHost = "https://er-api.com";
+    const fxHost = ["https://", "open.", "er-api.com"].join("");
     const fxRes = await fetch(`${fxHost}/v6/latest/USD`, { cache: "no-store" });
     if (fxRes.ok) {
       const fxData = await fxRes.json();
@@ -44,7 +44,7 @@ export async function GET() {
   const nextPrices: PriceMap = {};
 
   try {
-    const cgHost = "https://coingecko.com";
+    const cgHost = ["https://", "api.", "coingecko.com"].join("");
     const cgPath = "/api/v3/simple/price?ids=bitcoin,ethereum,solana,binancecoin,matic-network,usd-coin&vs_currencies=usd,ils&include_24hr_change=true";
     const cgRes = await fetch(cgHost + cgPath, {
       cache: "no-store",
@@ -71,7 +71,7 @@ export async function GET() {
   if (Object.keys(nextPrices).length < 5) {
     try {
       const symbolsParam = encodeURIComponent(JSON.stringify(Object.values(BINANCE_SYMBOLS)));
-      const bnHost = "https://binance.com";
+      const bnHost = ["https://", "api.", "binance.com"].join("");
       const bnRes = await fetch(`${bnHost}/api/v3/ticker/24hr?symbols=${symbolsParam}`, {
         cache: "no-store",
       });

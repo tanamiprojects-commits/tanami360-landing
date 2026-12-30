@@ -195,7 +195,7 @@ export default function DigitalSignatureVaultStudio() {
   };
 
   const copySecureShareLink = (doc: SignedDocRecord) => {
-    const shareUrl = "https://tanami360.com" + encodeURIComponent(doc.hashShort);
+    const shareUrl = "https://www.tanami360.com" + "/smartform?verify=" + encodeURIComponent(doc.hashShort);
     const passPart = doc.sharePassword ? `\nסיסמת פתיחה: ${doc.sharePassword}` : "";
     const expPart = doc.shareExpiresAt ? `\nתוקף גישה עד: ${new Date(doc.shareExpiresAt).toLocaleString("he-IL")}` : "";
     const msg = `שיתוף מסמך חתום ומאומת (Tanami360 Vault):\nמסמך: ${doc.fileName}\nאימות SHA-256: ${doc.hashShort}${passPart}${expPart}\nקישור אימות: ${shareUrl}`;

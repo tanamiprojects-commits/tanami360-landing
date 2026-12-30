@@ -34,7 +34,9 @@ const PRIMARY_NAV_ITEMS = [
   { href: "/tools", label: "כלי עבודה" },
   { href: "/smartform", label: "טפסים וחתימה" },
   { href: "/tools/message-studio", label: "מחולל מסרים" },
+  { href: "/vault", label: "My-Vault" },
   { href: "/proofcraft", label: "כספת AI" },
+  { href: "/blog", label: "בלוג ומדריכים" },
   { href: "/pricing", label: "מסלולים" },
 ];
 

@@ -42,23 +42,15 @@ export function Web3LeisureLab({ mode = "flow" }: { mode?: "flow" | "vaults" }) 
   const loadAllLiveIntelligence = async () => {
     setLoading(true);
     try {
-      const cgEndpoint = "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,binancecoin,matic-network,usd-coin&vs_currencies=usd,ils&include_24hr_change=true";
-      const res = await fetch(cgEndpoint, { cache: "no-store" });
+      const res = await fetch("/api/crypto-prices", { cache: "no-store" });
       if (res.ok) {
-        const data = await res.json();
-        const next: Record<string, { usd: number; ils: number; change24h: number }> = {};
-        for (const c of COINS) {
-          const item = data?.[c.cgId];
-          if (typeof item?.usd === "number") {
-            next[c.cgId] = {
-              usd: item.usd,
-              ils: typeof item.ils === "number" ? item.ils : item.usd * 3.65,
-              change24h: typeof item.usd_24h_change === "number" ? item.usd_24h_change : c.fallbackChange24h,
-            };
-          }
+        const payload = await res.json();
+        if (payload?.prices && typeof payload.prices === "object") {
+          setPrices(payload.prices);
         }
-        setPrices(next);
-        if (typeof data?.["usd-coin"]?.ils === "number") setUsdToIls(data["usd-coin"].ils);
+        if (typeof payload?.usdToIls === "number" && payload.usdToIls > 0) {
+          setUsdToIls(payload.usdToIls);
+        }
       }
     } catch {}
 
@@ -104,12 +96,18 @@ export function Web3LeisureLab({ mode = "flow" }: { mode?: "flow" | "vaults" }) 
   useEffect(() => {
     setProfile(getSavedWeb3Session());
     loadAllLiveIntelligence();
+    const intervalId = window.setInterval(() => {
+      loadAllLiveIntelligence();
+    }, 30000);
     const onSess = (e: Event) => {
       const detail = (e as CustomEvent<Web3LiveProfile | null>).detail;
       setProfile(detail ?? getSavedWeb3Session());
     };
     window.addEventListener("tanami:web3-session-changed", onSess);
-    return () => window.removeEventListener("tanami:web3-session-changed", onSess);
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener("tanami:web3-session-changed", onSess);
+    };
   }, []);
 
   const activeCoin = COINS.find((c) => c.id === selectedId) || COINS[1];

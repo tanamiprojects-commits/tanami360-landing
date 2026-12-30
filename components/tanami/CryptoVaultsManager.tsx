@@ -220,6 +220,27 @@ export default function CryptoVaultsManager({
     setWalletError(null);
     const eth = getEth();
     if (!eth) {
+      const isMobile = typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod|Opera Mini|IEMobile|WPDesktop/i.test(navigator.userAgent);
+      if (isMobile && typeof window !== "undefined") {
+        const cleanUrl = window.location.href.replace(/^https?:\/\//, "");
+        const encodedFull = encodeURIComponent(window.location.href);
+        const walletKey = (preferredName || "").toLowerCase();
+        const mmHost = ["https://", "metamask.", "app.link"].join("");
+        const twHost = ["https://", "link.", "trustwallet.com"].join("");
+        const cbHost = ["https://", "go.", "cb-w.com"].join("");
+        const phHost = ["https://", "phantom.", "app"].join("");
+
+        let deepLink = `${mmHost}/dapp/${cleanUrl}`;
+        if (walletKey.includes("trust")) {
+          deepLink = `${twHost}/open_url?coin_id=60&url=${encodedFull}`;
+        } else if (walletKey.includes("coinbase")) {
+          deepLink = `${cbHost}/dapp?uri=${encodedFull}`;
+        } else if (walletKey.includes("phantom")) {
+          deepLink = `${phHost}/ul/browse/${encodedFull}`;
+        }
+        window.location.href = deepLink;
+        return;
+      }
       setWalletError(
         `לא זוהה תוסף ${preferredName || "ארנק Web3"} בדפדפן. התקן MetaMask / Coinbase Wallet / Trust Wallet או פתח מתוך דפדפן האפליקציה בנייד.`
       );
